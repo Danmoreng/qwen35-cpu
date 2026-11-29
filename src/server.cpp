@@ -176,14 +176,7 @@ class Service {
           if (job->decision) {
             try { systemone::prepare(*job->decision, tokenizer_, *decision_, max_context_); }
             catch (const std::exception &e) { finish(job, failure(400, e.what())); continue; }
-            const auto &rows = job->decision->rows;
-            job->decision_prefix = rows.front().size();
-            for (const auto &row : rows) {
-              const auto n = std::min(job->decision_prefix, row.size());
-              std::size_t common = 0;
-              while (common < n && rows.front()[common] == row[common]) ++common;
-              job->decision_prefix = common;
-            }
+            job->decision_prefix = systemone::common_prefix_tokens(job->decision->rows);
             auto id = submit_decision(job, error);
             if (!id) { finish(job, failure(400, error)); continue; }
             active.push_back({id, job, {}}); continue;

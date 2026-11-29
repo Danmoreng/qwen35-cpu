@@ -1,0 +1,787 @@
+{
+  "baseline_source": "2c7bd99bc880b19de291d16873d7c9304160ba45",
+  "candidate_source": "Revision containing this report (exact WASM hashes below)",
+  "previous_space": {
+    "revision": "819c279b2aa4e9cc22c01e5827de996e61598fcf",
+    "source": "2f7faac466d7d9c969cb886ef174fe202497b7ee"
+  },
+  "models": {
+    "decision": {
+      "repo": "danmoreng/qev-0.8b-H128-Q4-G32-DOT4",
+      "revision": "eb167df11cbd6130513fedfcfdfb2ca11180b2de",
+      "sha256": "e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69"
+    },
+    "greedy_text": {
+      "repo": "danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4",
+      "revision": "f6cb5cf04a9094670f9041578a3f4e44b94a1395",
+      "sha256": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a"
+    }
+  },
+  "host": {
+    "cpu": "AMD Ryzen 5 7600",
+    "os": "Unix 7.2.9.1",
+    "chrome": "159.0.8154.6",
+    "emscripten": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)",
+    "node": "v24.21.0",
+    "affinity_mask": 63,
+    "logical_cpu_ids": "0-5, one hardware thread per physical core"
+  },
+  "runner": {
+    "script": "scripts/benchmark-inference-seq.ps1",
+    "runs": 3,
+    "process_warmups": 1,
+    "in_session_warmups": 1,
+    "alternating_order": true,
+    "chunk": 32,
+    "runtime": "fma-threads",
+    "matrix": [
+      {
+        "name": "decision-before",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "4",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/decisions.jsonl",
+          "--runtime-path",
+          "main-before"
+        ]
+      },
+      {
+        "name": "decision-after",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "4",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/decisions.jsonl",
+          "--runtime-path",
+          "fma-threads"
+        ]
+      },
+      {
+        "name": "decision-published-before",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "4",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/decisions.jsonl",
+          "--runtime-path",
+          "published-before"
+        ]
+      },
+      {
+        "name": "text-before",
+        "executable": "/usr/bin/node",
+        "args": [
+          "docs/results/wasm-prefix-argmax-2026-11-29/greedy.mjs",
+          "benchmarks/wasm-playground-2026-11-29/text-main-before",
+          "models/qwen3.5-0.8b",
+          "${PLAYWRIGHT}",
+          "${CHROME}"
+        ]
+      },
+      {
+        "name": "text-after",
+        "executable": "/usr/bin/node",
+        "args": [
+          "docs/results/wasm-prefix-argmax-2026-11-29/greedy.mjs",
+          "benchmarks/wasm-playground-2026-11-29/text-final",
+          "models/qwen3.5-0.8b",
+          "${PLAYWRIGHT}",
+          "${CHROME}"
+        ]
+      },
+      {
+        "name": "decision-before-six",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "6",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/decisions.jsonl",
+          "--runtime-path",
+          "main-before"
+        ]
+      },
+      {
+        "name": "decision-after-six",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "6",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/decisions.jsonl",
+          "--runtime-path",
+          "fma-threads"
+        ]
+      }
+    ],
+    "trace_matrix": [
+      {
+        "name": "decision-before",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "4",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/snake-trace.jsonl",
+          "--runtime-path",
+          "main-before"
+        ]
+      },
+      {
+        "name": "decision-after",
+        "executable": "/usr/bin/node",
+        "args": [
+          "scripts/benchmark-wasm.mjs",
+          "--playwright-module",
+          "${PLAYWRIGHT}",
+          "--browser",
+          "${CHROME}",
+          "--url",
+          "http://127.0.0.1:8768",
+          "--mode",
+          "fma-threads",
+          "--threads",
+          "4",
+          "--chunk",
+          "32",
+          "--requests-file",
+          "docs/results/wasm-prefix-argmax-2026-11-29/snake-trace.jsonl",
+          "--runtime-path",
+          "fma-threads"
+        ]
+      }
+    ]
+  },
+  "decision": {
+    "decision-before": {
+      "threads": 4,
+      "worker_ms": {
+        "single_ticket": {
+          "runs": [
+            331.205,
+            351.35,
+            311.445
+          ],
+          "median": 331.205
+        },
+        "first_board": {
+          "runs": [
+            1709.685,
+            1909.115,
+            1629.8
+          ],
+          "median": 1709.685
+        },
+        "repeated_board": {
+          "runs": [
+            1640.875,
+            1945.615,
+            1615.885
+          ],
+          "median": 1640.875
+        }
+      },
+      "evaluated": [
+        74,
+        387,
+        387
+      ],
+      "restored": [
+        0,
+        0,
+        0
+      ],
+      "heap_bytes": [
+        575406080,
+        575406080,
+        575406080
+      ]
+    },
+    "decision-after": {
+      "threads": 4,
+      "worker_ms": {
+        "single_ticket": {
+          "runs": [
+            322.93,
+            386.82,
+            319.83
+          ],
+          "median": 322.93
+        },
+        "first_board": {
+          "runs": [
+            864.865,
+            908.265,
+            851.6
+          ],
+          "median": 864.865
+        },
+        "repeated_board": {
+          "runs": [
+            431.66,
+            471.705,
+            428.88
+          ],
+          "median": 431.66
+        }
+      },
+      "evaluated": [
+        74,
+        195,
+        99
+      ],
+      "restored": [
+        0,
+        192,
+        288
+      ],
+      "heap_bytes": [
+        575406080,
+        575406080,
+        575406080
+      ]
+    },
+    "decision-published-before": {
+      "threads": 4,
+      "worker_ms": {
+        "single_ticket": {
+          "runs": [
+            314.27,
+            316.37,
+            313.835
+          ],
+          "median": 314.27
+        },
+        "first_board": {
+          "runs": [
+            1647.365,
+            1795.395,
+            1608.69
+          ],
+          "median": 1647.365
+        },
+        "repeated_board": {
+          "runs": [
+            1674.13,
+            1689.93,
+            1643.15
+          ],
+          "median": 1674.13
+        }
+      },
+      "evaluated": [
+        74,
+        387,
+        387
+      ],
+      "restored": [
+        0,
+        0,
+        0
+      ],
+      "heap_bytes": [
+        575209472,
+        575209472,
+        575209472
+      ]
+    },
+    "decision-before-six": {
+      "threads": 6,
+      "worker_ms": {
+        "single_ticket": {
+          "runs": [
+            229.655,
+            316.39,
+            229.525
+          ],
+          "median": 229.655
+        },
+        "first_board": {
+          "runs": [
+            1233.55,
+            1836.97,
+            1449.01
+          ],
+          "median": 1449.01
+        },
+        "repeated_board": {
+          "runs": [
+            1430.085,
+            1483.825,
+            1185.46
+          ],
+          "median": 1430.085
+        }
+      },
+      "evaluated": [
+        74,
+        387,
+        387
+      ],
+      "restored": [
+        0,
+        0,
+        0
+      ],
+      "heap_bytes": [
+        575406080,
+        575406080,
+        575406080
+      ]
+    },
+    "decision-after-six": {
+      "threads": 6,
+      "worker_ms": {
+        "single_ticket": {
+          "runs": [
+            269.59,
+            270.18,
+            270.735
+          ],
+          "median": 270.18
+        },
+        "first_board": {
+          "runs": [
+            651.955,
+            685.845,
+            649.88
+          ],
+          "median": 651.955
+        },
+        "repeated_board": {
+          "runs": [
+            328.35,
+            324.74,
+            342.385
+          ],
+          "median": 328.35
+        }
+      },
+      "evaluated": [
+        74,
+        195,
+        99
+      ],
+      "restored": [
+        0,
+        192,
+        288
+      ],
+      "heap_bytes": [
+        575406080,
+        575406080,
+        575406080
+      ]
+    }
+  },
+  "text": {
+    "text-before": {
+      "threads": 6,
+      "decode_tokens_per_second": {
+        "runs": [
+          44.569,
+          32.012,
+          45.733
+        ],
+        "median": 44.569
+      },
+      "first_token_ms": {
+        "runs": [
+          208.63,
+          296,
+          206.34
+        ],
+        "median": 208.63
+      },
+      "decode_ms": {
+        "runs": [
+          717.985,
+          999.64,
+          699.71
+        ],
+        "median": 717.985
+      }
+    },
+    "text-after": {
+      "threads": 6,
+      "decode_tokens_per_second": {
+        "runs": [
+          86.929,
+          72.803,
+          77.7
+        ],
+        "median": 77.7
+      },
+      "first_token_ms": {
+        "runs": [
+          194.535,
+          273.8,
+          269.515
+        ],
+        "median": 269.515
+      },
+      "decode_ms": {
+        "runs": [
+          368.115,
+          439.54,
+          411.84
+        ],
+        "median": 411.84
+      }
+    }
+  },
+  "trace": {
+    "before": {
+      "threads": 4,
+      "chosen_moves": [
+        "right",
+        "right",
+        "up",
+        "up",
+        "up",
+        "up",
+        "left",
+        "left"
+      ],
+      "mean_worker_ms_per_board": {
+        "runs": [
+          1526.336,
+          1514.239,
+          1553.776
+        ],
+        "median": 1526.336
+      },
+      "worker_ms_per_board_by_run": [
+        [
+          1629.265,
+          1502.23,
+          1518.89,
+          1394.04,
+          1500.065,
+          1643.445,
+          1522.805,
+          1499.945
+        ],
+        [
+          1610.25,
+          1495.745,
+          1477.65,
+          1385.29,
+          1508.24,
+          1632.77,
+          1506.33,
+          1497.64
+        ],
+        [
+          1616.545,
+          1579.955,
+          1534.8,
+          1418.52,
+          1504.79,
+          1695.31,
+          1557.795,
+          1522.49
+        ]
+      ],
+      "input_tokens": [
+        387,
+        354,
+        354,
+        336,
+        354,
+        390,
+        357,
+        354
+      ],
+      "evaluated": [
+        387,
+        354,
+        354,
+        336,
+        354,
+        390,
+        357,
+        354
+      ],
+      "restored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "threads": 4,
+      "chosen_moves": [
+        "right",
+        "right",
+        "up",
+        "up",
+        "up",
+        "up",
+        "left",
+        "left"
+      ],
+      "mean_worker_ms_per_board": {
+        "runs": [
+          943.169,
+          947.407,
+          956.279
+        ],
+        "median": 947.407
+      },
+      "worker_ms_per_board_by_run": [
+        [
+          845.625,
+          973.485,
+          972.47,
+          871.185,
+          987.955,
+          874.08,
+          1015.205,
+          1005.345
+        ],
+        [
+          869.585,
+          968.58,
+          975.32,
+          856.895,
+          990.69,
+          882.98,
+          1029.04,
+          1006.165
+        ],
+        [
+          869.7,
+          980.68,
+          993.24,
+          878.075,
+          998.96,
+          882.23,
+          1024.705,
+          1022.64
+        ]
+      ],
+      "input_tokens": [
+        387,
+        354,
+        354,
+        336,
+        354,
+        390,
+        357,
+        354
+      ],
+      "evaluated": [
+        195,
+        226,
+        226,
+        208,
+        226,
+        198,
+        229,
+        226
+      ],
+      "restored": [
+        192,
+        128,
+        128,
+        128,
+        128,
+        192,
+        128,
+        128
+      ]
+    }
+  },
+  "quality": {
+    "frozen": {
+      "questions": 24,
+      "requests": 18,
+      "checks": [
+        "malformed request",
+        "invalid encoding",
+        "context overflow",
+        "invalid thread/chunk/head/KV settings and unknown tuning rejected",
+        "cancel",
+        "fresh state after cancel",
+        "2 raw JSON protocol fixtures"
+      ],
+      "reference_checked": true,
+      "max_reference_probability_delta": 0.0040000000000000036,
+      "max_reference_logit_delta": 0.054369449615478516,
+      "request_sha256": "9e75ac4afb80b4468b6df7db8704b8ff52bdd998063969824de8e18d43f70c8a",
+      "baseline_bit_mismatches": [],
+      "choice_changes": [],
+      "option_logits": 80
+    },
+    "prefix_edges": {
+      "questions": 11,
+      "requests": 6,
+      "checks": [],
+      "reference_checked": false,
+      "max_reference_probability_delta": null,
+      "max_reference_logit_delta": null,
+      "request_sha256": "db4222a0163c5e21d6e8fd2df3aa04be85fe0980b7e4ecc5b58024f70404c82e",
+      "baseline_bit_mismatches": [],
+      "choice_changes": [],
+      "option_logits": 22,
+      "restored": [
+        128,
+        256,
+        128,
+        128,
+        0,
+        128
+      ]
+    }
+  },
+  "wasm": {
+    "dist/wasm/main-before/qev_wasm": {
+      "js": "1bf0d2abf87dc0ad7bd050434c6bbd3b8b83ecac4eafe9c23db1916c933e7417",
+      "wasm": "7296b5c84ad307613be33e13de8349da6fc6827ec000e99259a80b37caaaf57a"
+    },
+    "dist/wasm/published-before/qev_wasm": {
+      "js": "31853320647dc60e5268d7fc279bf549f8098f8a0389214d531b68876cb7ae4f",
+      "wasm": "0d81ca0e184690d7da738c0c338e443fe196c303331a108b38a9a1a2a25c6cb0"
+    },
+    "dist/wasm/fma-threads/qev_wasm": {
+      "js": "3dd9063992732837ce9d05d294d58ea44f611568b88a20250496029ee0b09d6e",
+      "wasm": "7ee593756cb4d714920558a7be30853a454bc79fc9d1823b8fe21d1a0dea5d97"
+    },
+    "benchmarks/wasm-playground-2026-11-29/text-final/greedy": {
+      "js": "b9149c083d64fe16697df2b5801ec7a9c37469cec1fb13bfc39ae6590b114252",
+      "wasm": "fdac5943137dae918aaac77921aeb564fb695b251f481afa13afb8c658341290"
+    },
+    "benchmarks/wasm-playground-2026-11-29/text-main-before/greedy": {
+      "js": "b9149c083d64fe16697df2b5801ec7a9c37469cec1fb13bfc39ae6590b114252",
+      "wasm": "c336cc420eb87900f02098da54084e5d6ba955b11e74b4cb333067a60d10a6c4"
+    }
+  },
+  "text_output_token_ids": [
+    998,
+    4800,
+    13,
+    11926,
+    2605,
+    369,
+    4393,
+    13,
+    27971,
+    9861,
+    998,
+    12238,
+    7544,
+    13,
+    2233,
+    5677,
+    5787,
+    466,
+    3638,
+    34942,
+    998,
+    4800,
+    13,
+    11926,
+    2605,
+    369,
+    4393,
+    13,
+    27971,
+    9861,
+    998,
+    12238,
+    7544
+  ],
+  "trace_actions": [
+    "right",
+    "right",
+    "up",
+    "up",
+    "up",
+    "up",
+    "left",
+    "left"
+  ],
+  "input_sha256": {
+    "docs/results/wasm-prefix-argmax-2026-11-29/prefix-cases.jsonl": "db4222a0163c5e21d6e8fd2df3aa04be85fe0980b7e4ecc5b58024f70404c82e",
+    "docs/results/wasm-prefix-argmax-2026-11-29/decisions.jsonl": "450b524d0b0f92e8136f353384b089e56819e274994147b11448b0b120894830",
+    "docs/results/wasm-prefix-argmax-2026-11-29/snake-trace.jsonl": "fcbe05bbd1ad1a84752ca8e6ef00d04a80ecce51ee4bf9057175ba02fa47557a",
+    "docs/results/wasm-prefix-argmax-2026-11-29/prompt.json": "3a0855d8d615cb26fac3033b5eafb36742309f018256b4a7b6d0eab0bd539875",
+    "configs/qev-wasm-check.jsonl": "9e75ac4afb80b4468b6df7db8704b8ff52bdd998063969824de8e18d43f70c8a"
+  }
+}

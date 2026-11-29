@@ -79,6 +79,20 @@ int main() {
         single[b].scales[0] = a[b].scales[0]; single[b].sums[0] = a[b].sums[0];
         std::copy_n(a[b].qs, 32, single[b].qs);
       }
+      const std::size_t offset = 13;
+      std::vector<int> counts(offset + rows);
+      for (std::size_t r = 0; r < rows; r += 2) counts[offset + r] = 1;
+      const int *histories[] = {nullptr, counts.data()};
+      for (const auto *history : histories) for (auto length : {rows, rows - 1, rows - 7}) {
+        for (float penalty : {1.0F, 1.25F}) {
+          const auto expected = q4_dot4_argmax(w.data(), single.data(), history, penalty, offset,
+                                                length, blocks, Q8_0Backend::scalar);
+          const auto actual = q4_dot4_argmax(w.data(), single.data(), history, penalty, offset,
+                                              length, blocks, Q8_0Backend::auto_select);
+          if (actual.index != expected.index || std::bit_cast<std::uint32_t>(actual.value) !=
+              std::bit_cast<std::uint32_t>(expected.value)) return 7;
+        }
+      }
       q4_dot4_matvec(w.data(), single.data(), ref.data(), rows, blocks, Q8_0Backend::scalar);
       q4_dot4_matvec(w.data(), single.data(), got.data(), rows, blocks);
       for (std::size_t i = 0; i < rows; ++i)

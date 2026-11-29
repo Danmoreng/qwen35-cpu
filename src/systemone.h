@@ -10,6 +10,7 @@
 #include <fstream>
 #include <numeric>
 #include <optional>
+#include <span>
 #include <stdexcept>
 
 namespace qwen35x::systemone {
@@ -146,6 +147,16 @@ struct Request {
   std::size_t input_tokens = 0;
   Json answers = Json::object();
 };
+inline std::size_t common_prefix_tokens(const std::vector<std::vector<std::int32_t>> &rows) {
+  if (rows.empty()) return 0;
+  const auto &first = rows.front();
+  auto count = first.size();
+  for (const auto &row : std::span(rows).subspan(1)) {
+    const auto end = first.begin() + std::min(count, row.size());
+    count = std::mismatch(first.begin(), end, row.begin()).first - first.begin();
+  }
+  return count;
+}
 inline Request parse(const std::string &body, const std::string &default_encoding) {
   auto j = Json::parse(body); require(j.is_object(), "Expected a JSON object");
   for (const auto &[k, v] : j.items())

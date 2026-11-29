@@ -4,7 +4,7 @@ The local page at `http://127.0.0.1:8765/` now offers seven interactive demos
 plus a custom System One JSON editor. The gallery is inspired by the
 [original qev examples](https://app.labqoat.com/e/qev/qev/), with independent
 local UI and game implementations. No videos, original site code or remote
-inference endpoints are embedded. Nothing was deployed or published.
+inference endpoints are embedded. The [hosted playground](https://huggingface.co/spaces/danmoreng/qev-0.8b-cpu-playground) runs the same engine.
 
 | Demo | Interaction | Model question |
 |---|---|---|
@@ -48,6 +48,12 @@ Snake repetition detection compares heading, ordered body, target and walls;
 head-position revisits alone do not stop play. Food collection and board edits
 reset this history. A repeated state pauses autoplay without declaring death.
 
+The result panel shows how many input tokens the engine evaluated and how many
+it reused from earlier questions. For example, the first Snake board has three
+direction questions with the same leading state. The first question saves that
+state and the next two restore it. Matching checks token IDs across requests.
+Unloading the engine clears these snapshots even when model-file caching is enabled.
+
 The inspector shows the next generated request. Each completed response also
 retains its exact evaluated request, so a probability distribution for a
 previous game state is distinguishable from the next turn's input. Custom JSON
@@ -56,8 +62,7 @@ edits clear obsolete results. Cancellation discards a pending result rather
 than applying a late game action; an already completed move is not undone.
 
 The initial set is text-only. Receipts/screenshots requiring an image encoder,
-Pac-Man, Tetris and Breakout have not been ported. No GPU backend, model weights,
-tokenizer, calibration, inference kernels or public benchmark tables changed.
+Pac-Man, Tetris and Breakout have not been ported.
 
 ## Local use
 

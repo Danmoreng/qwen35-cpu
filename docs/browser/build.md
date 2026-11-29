@@ -18,9 +18,9 @@ the System One request JSON. The server binds to loopback and serves static
 files and a fixed model-file allowlist. All model inference happens in a
 browser worker. Stop the server with Ctrl+C.
 
-The latest local timing and parity results are in
-[WASM kernel optimization](../benchmarks/wasm-kernels.md); earlier measurements
-below record the initial port.
+See the [prefix and greedy-decode comparison](../benchmarks/wasm-prefix-argmax.md)
+for the current build and [WASM kernel optimization](../benchmarks/wasm-kernels.md)
+for earlier kernel measurements.
 
 The default model directory is `dist/qev-h128-public-final`. Override it with
 `--model-dir PATH`; it must contain the existing published checkpoint named
@@ -111,9 +111,18 @@ the browser does not allocate an additional 425 MB ArrayBuffer to hash it.
 - `qev_debug()` returns diagnostic prompt IDs and raw option logits.
 
 Results and errors are JSON strings owned by the module until the next API
-call. Calls must be serialized. Each question owns fresh recurrent/KV state;
-there is no prefix reuse or simultaneous request batching. The engine uses
-32-token prefill chunks. The worker yields through MessageChannel between
+call. Calls run serially with one resident question. For multi-question requests,
+the first eligible row saves the recurrent state, attention KV state and final
+hidden vector at a shared token boundary. The boundary must cover at least 32
+tokens and coincide with a normal prefill boundary (default chunk size 32).
+Later questions and subsequent requests in the same worker can restore an
+exact token match into their own state. The engine keeps up to 64 MiB of
+snapshots and continues cold when a snapshot cannot fit. Retuning the engine
+or unloading the worker clears this in-memory cache.
+
+The result reports newly evaluated tokens and restored prefix tokens in
+`metrics.evaluated_tokens` and `metrics.cached_prefix_tokens`. System One
+logical usage retains its encoding-specific meaning. The worker yields through MessageChannel between
 chunks so cancellation can be handled without nested timer delays. Model
 loading can be aborted by unloading/terminating the worker.
 
@@ -172,7 +181,7 @@ default three measured runs and one process warmup. Each browser instance also
 warms the first request once after model readiness; loading/download time is
 excluded. The frozen performance input is `configs/qev-wasm-bench.jsonl`:
 short support routing, Snake, and long support routing. Every request runs
-serially, with fresh state and zero decode forwards. This measures B1 decision
+serially, with zero decode forwards. The current build can reuse matching prefixes. This measures B1 decision
 latency and input-token throughput, not generated tokens per second.
 
 Profiles retain per-request outputs, token IDs, option logits, worker timing,

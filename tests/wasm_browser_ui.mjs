@@ -37,8 +37,31 @@ try {
     assert.equal(await page.locator('#error').textContent(),'');
     results.push(result.answers); checks.push(demo);return result;
   }
-  await decide('snake','right');assert.equal(await page.locator('#demo-count').textContent(),'TURN 1');
+  const firstSnake = await decide('snake', 'right');
+  assert.equal(firstSnake.metrics.cached_prefix_tokens, 192);
+  assert.equal(firstSnake.metrics.evaluated_tokens + firstSnake.metrics.cached_prefix_tokens,
+    firstSnake.usage.input_tokens);
+  assert.match(await page.locator('#metrics').textContent(), /Prefix tokens reused/);
+  assert.equal(await page.locator('#demo-count').textContent(),'TURN 1');
   assert.match(await page.locator('#result-context').textContent(), /independent yes\/no/);
+  const originalRequest = JSON.parse(await page.locator('#evaluated-request').textContent());
+  await page.locator('#inspector').evaluate(e => { e.open = true; });
+  async function replay(request) {
+    await page.locator('#request').fill(JSON.stringify(request));
+    await page.locator('#run').click();
+    await page.locator('#run:not([disabled])').waitFor();
+    return JSON.parse(await page.locator('#raw').textContent());
+  }
+  const repeated = await replay(originalRequest);
+  assert.deepEqual(repeated.answers, firstSnake.answers);
+  assert.equal(repeated.metrics.cached_prefix_tokens, 288);
+  assert.equal(repeated.metrics.evaluated_tokens + repeated.metrics.cached_prefix_tokens,
+    repeated.usage.input_tokens);
+  const single = {state: 'Different board', questions: {up: originalRequest.questions.up}};
+  const miss = await replay(single);
+  assert.equal(miss.metrics.cached_prefix_tokens, 0);
+  assert.equal(miss.metrics.evaluated_tokens, miss.usage.input_tokens);
+  checks.push('Snake shares 96 tokens per matching question and rejects a changed state');
   for (let i = 1; i < 30; i++) {
     await page.locator('#demo-run').click();
     await page.locator('#demo-run:not([disabled])').waitFor();
@@ -67,6 +90,7 @@ try {
   await page.locator('#run').click(); await page.locator('#cancel').click();
   await page.waitForFunction(() => document.getElementById('status').textContent === 'Cancelled', null, {timeout: 180000}); checks.push('cancel in UI');
   await page.locator('#reset').click();
+  await page.locator('.engine-details > summary').click();
   await page.locator('#mode').selectOption('relaxed');
   await page.locator('#load').click();
   await page.waitForFunction(() => document.getElementById('status').textContent === 'Ready', null, {timeout: 180000});

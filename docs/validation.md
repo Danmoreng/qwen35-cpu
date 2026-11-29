@@ -100,6 +100,11 @@ For WASM kernel, quantizer, UI and full-model parity checks, follow the
 selected-logit model targets are enabled with `-DQWEN35_BUILD_WASM=ON`.
 Browser integration scripts require a local served bundle, model and Playwright;
 they are deliberately separate from the dependency-free Node contract tests.
+The UI suite exercises cold, repeated and changed Snake requests with the
+published qev checkpoint. All seven WASM kernel builds check greedy argmax
+against scalar results, including repetition penalties, offsets, ties and
+partial tiles. The [0.8B comparison](benchmarks/wasm-prefix-argmax.md) includes
+the opt-in browser text-generation harness and prompt for full-model replay.
 
 ## CI and release checks
 

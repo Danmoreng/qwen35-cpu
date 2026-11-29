@@ -243,7 +243,7 @@ function renderResult(result, workerMs, job) {
     $('answers').append(section);
   }
   const metrics = document.createElement('div'); metrics.className = 'metric-grid';
-  for (const [value, caption] of [[`${Math.round(workerMs)} ms`, 'Local decision'], [result.metrics.evaluated_tokens, 'Input tokens evaluated'], [`${Math.round(result.metrics.wasm_heap_bytes / 1048576)} MiB`, 'WASM heap · not total RAM']]) {
+  for (const [value, caption] of [[`${Math.round(workerMs)} ms`, 'Local decision'], [result.metrics.evaluated_tokens, 'Input tokens evaluated'], [result.metrics.cached_prefix_tokens, 'Prefix tokens reused'], [`${Math.round(result.metrics.wasm_heap_bytes / 1048576)} MiB`, 'WASM heap · not total RAM']]) {
     const cell = document.createElement('div'); cell.append(text('strong', value), text('span', caption)); metrics.append(cell);
   }
   $('metrics').replaceChildren(metrics); $('raw').textContent = JSON.stringify(result, null, 2);

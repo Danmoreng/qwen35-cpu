@@ -4,7 +4,9 @@
 #include "wasm_fma.h"
 #include "wasm_half.h"
 #include <wasm_simd128.h>
+#include <algorithm>
 #include <cstring>
+#include <limits>
 
 namespace qwen35x::cpu::detail {
 namespace {
@@ -177,6 +179,28 @@ void tile(const Q4_0BlockX8 *weights, const Block *vectors, std::size_t blocks,
   for (int t = 0; t < Tokens; ++t) for (int half = 0; half < 2; ++half)
     wasm_v128_store(output + t * stride + half * 4, acc[t][half]);
 }
+}
+Q4_0ArgmaxResult q4_dot4_argmax_wasm(const Q4_0BlockX8 *weights, const Q8_0BlockX1 *vector,
+    const int *counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
+  Q4_0ArgmaxResult best{-std::numeric_limits<float>::infinity(), offset};
+  for (std::size_t row = 0; row < rows; row += 8) {
+    float logits[8];
+    tile<1>(weights + row / 8 * blocks, vector, blocks, 0, logits, 8);
+    // A repetition penalty can only lower a score. Most tiles can be rejected
+    // before reading token histories or visiting individual vocabulary rows.
+    const auto threshold = wasm_f32x4_splat(best.value);
+    const auto low = wasm_f32x4_gt(wasm_v128_load(logits), threshold);
+    const auto high = wasm_f32x4_gt(wasm_v128_load(logits + 4), threshold);
+    if (!wasm_v128_any_true(wasm_v128_or(low, high))) continue;
+    for (std::size_t lane = 0; lane < std::min<std::size_t>(8, rows - row); ++lane) {
+      const auto index = offset + row + lane;
+      float value = logits[lane];
+      if (counts && counts[index] > 0 && penalty > 1.0F)
+        value = value > 0 ? value / penalty : value * penalty;
+      if (value > best.value) best = {value, index};
+    }
+  }
+  return best;
 }
 void q4_dot4_matvec_wasm(const Q4_0BlockX8 *w, const Q8_0BlockX1 *a, float *out,
                          std::size_t rows, std::size_t blocks) noexcept {

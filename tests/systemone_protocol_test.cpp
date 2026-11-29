@@ -4,6 +4,9 @@ using namespace qwen35x;
 using namespace qwen35x::systemone;
 int main(int argc, char **argv) try {
   if (argc == 1) {
+    require(common_prefix_tokens({}) == 0 && common_prefix_tokens({{3, 4}}) == 2 &&
+            common_prefix_tokens({{3, 4}, {3, 4, 5}, {3}}) == 1 &&
+            common_prefix_tokens({{3, 4}, {5, 4}}) == 0, "Incorrect shared token prefix");
     auto q = question("z", {{"type", "choice"}, {"instructions", "Pick"}, {"criteria", {{"z", nullptr}, {"a", "A"}}}});
     require(q.names == std::vector<std::string>{"z", "a"}, "Option order changed");
     auto result = answer(q, {0, 0}, Config{});

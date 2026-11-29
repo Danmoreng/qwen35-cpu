@@ -105,6 +105,10 @@ void q4_dot4_matmul(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, flo
     output[t*stride+r] = scalar_row(matrix, vectors+(t/4)*blocks, t%4, r, blocks);
 }
 Q4_0ArgmaxResult q4_dot4_argmax(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks, Q8_0Backend backend) noexcept {
+#if QWEN35X_HAS_WASM_SIMD_TU
+  if (q8_0_resolve_backend(backend) == Q8_0Backend::wasm_simd)
+    return detail::q4_dot4_argmax_wasm(matrix, vector, counts, penalty, offset, rows, blocks);
+#endif
 #if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
   if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni) return detail::q4_dot4_argmax_avx512(matrix, vector, counts, penalty, offset, rows, blocks);
 #endif

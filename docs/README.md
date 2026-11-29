@@ -14,6 +14,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 ## Browser playground
 
 - [Build and validate WebAssembly](browser/build.md).
+- [Browser prefix reuse and SIMD greedy decode on 0.8B](benchmarks/wasm-prefix-argmax.md).
 - [Interactive decision demos](browser/playground.md).
 - [Package and publish the Hugging Face Space](browser/hosting.md).
 

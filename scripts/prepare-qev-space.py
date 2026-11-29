@@ -103,7 +103,9 @@ the browser; the page downloads app files and the public model.
 
 Click **Load model**, then choose Snake, 2048, Guardrails, Inbox, Support desk,
 Tool routing or Moderation. Games also work manually before loading. Change the
-inputs and inspect the actual evaluated request and probabilities.
+inputs and inspect the actual evaluated request and probabilities. The results
+panel shows newly evaluated tokens and exact prefix tokens reused between questions.
+Prefix snapshots live in the loaded worker and are cleared on unload.
 
 The initial model/runtime-file transfer is about {sum(f['bytes'] for f in files)/1e6:.0f} MB
 ({files[0]['bytes']/1e6:.0f} MB of weights). Browser caching is optional; Unload releases the

@@ -3,6 +3,7 @@
 #include "qwen35x/runtime/cpu_engine.h"
 #include "qwen35x/runtime/browser_decision.h"
 #include "systemone.h"
+#include "runtime/prefill_chunk.h"
 #include <chrono>
 #include <bit>
 #ifdef __EMSCRIPTEN__
@@ -22,6 +23,7 @@ struct Session {
   std::optional<systemone::Request> request;
   CpuRequestId active = 0;
   std::size_t context = 2048, question = 0, steps = 0, evaluated = 0, decode = 0;
+  std::size_t prefix_boundary = 0, cached = 0;
   int loaded_threads = 1;
   double prefill_ms = 0;
   std::vector<float> logits;
@@ -40,7 +42,12 @@ struct Session {
       }
       s.logits.push_back(values[id]);
     }
+    s.record_kv_bytes();
     return true;
+  }
+  void record_kv_bytes() {
+    // Serving mode retires the sequence when this readout completes.
+    debug["kv_payload_bytes"].push_back(engine->stats().physical_kv_bytes);
   }
   static bool capture_selected(void *opaque,std::size_t,std::int32_t,
       const float *values,std::size_t size,std::string &error) {
@@ -49,7 +56,9 @@ struct Session {
        !std::all_of(values,values+size,[](float x){return std::isfinite(x);})) {
       error="Invalid selected decision logits";return false;
     }
-    s.logits.assign(values,values+size);return true;
+    s.logits.assign(values,values+size);
+    s.record_kv_bytes();
+    return true;
   }
   void cancel() {
     if (active) { engine->cancel(active); engine->release(active); active = 0; }
@@ -58,6 +67,13 @@ struct Session {
   void submit(bool selected_head) {
     CpuRequestSpec spec;
     spec.prompt_tokens = request->rows[question]; spec.max_new_tokens = 1;
+    spec.trust_namespace = "playground";
+    spec.prefix = engine->find_prefix(spec.prompt_tokens, spec.trust_namespace);
+    if (question + 1 < request->rows.size() && prefix_boundary >= 32 &&
+        (!spec.prefix || spec.prefix->token_count() < prefix_boundary)) {
+      spec.register_prefix_tokens = prefix_boundary;
+      prefix_boundary = 0; // At most one snapshot attempt per decision, even on a budget miss.
+    }
     spec.forced_output_tokens = {protocol.ids.front()};
     if(selected_head) {
       spec.selected_logit_tokens.assign(protocol.ids.begin(),
@@ -158,7 +174,8 @@ const char *qev_load(const char *directory, int threads, int context) try {
   config.max_resident_requests = 1; config.prefill_chunk_size = chunk_size;
   apply_tuning(config,threads);
   if (profiling) { config.operation_profile = &s->operations; config.prefill_profile = &s->stages; }
-  config.max_prefix_bytes = 0;
+  config.max_queued_requests = 1;
+  config.max_prefix_bytes = 64U * 1024U * 1024U;
   s->model = model; s->config = config;
   s->engine = CpuEngine::create(model, config, error); systemone::require(bool(s->engine), error);
   session = std::move(s);
@@ -178,6 +195,13 @@ const char *qev_begin(const char *body) try {
   auto request = systemone::parse(body, "per_question");
   systemone::prepare(request, s.tokenizer, s.protocol, s.context);
   s.request = std::move(request); s.question = s.steps = s.evaluated = s.decode = 0;
+  // Capture at a normal prefill boundary to preserve the uncached kernel shapes.
+  const auto common = s.request->rows.size() > 1 ? systemone::common_prefix_tokens(s.request->rows) : 0;
+  const auto chunk = s.config.prefill_chunk_size;
+  s.prefix_boundary = common - common % chunk;
+  if (common >= detail::prefill_attention_row_limit)
+    s.prefix_boundary = std::max(s.prefix_boundary, detail::prefill_attention_row_limit);
+  s.cached = 0;
   s.prefill_ms = 0; s.debug = {{"prompt_tokens", s.request->rows}, {"option_logits", Json::array()}, {"option_logit_bits", Json::array()}};
   s.operations.clear(); s.stages.clear();
   s.started = started; s.submit(tuning.value("selected_option_head",std::size_t{1})!=0);
@@ -185,7 +209,11 @@ const char *qev_begin(const char *body) try {
 } catch (const std::exception &e) { return failure(e); }
 const char *qev_step() try {
   systemone::require(session && session->request, "No decision is running"); auto &s = *session;
-  std::string error; systemone::require(s.engine->advance(s.active, error), error); ++s.steps;
+  std::string error;
+  bool progressed = false;
+  systemone::require(s.engine->step(progressed, error), error);
+  systemone::require(progressed, "Decision request stalled");
+  ++s.steps;
   CpuRequestResult result; systemone::require(s.engine->result(s.active, result), "Missing engine result");
   systemone::require(result.status != CpuRequestStatus::failed, result.error);
   if (result.status != CpuRequestStatus::complete)
@@ -196,7 +224,7 @@ const char *qev_step() try {
   std::vector<std::uint32_t> bits;
   for (float value : s.logits) bits.push_back(std::bit_cast<std::uint32_t>(value));
   s.debug["option_logit_bits"].push_back(bits);
-  s.debug["kv_payload_bytes"].push_back(s.engine->stats().physical_kv_bytes);
+  s.cached += result.cached_prefix_tokens;
   s.evaluated += result.prefill_tokens; s.prefill_ms += result.prefill_ms; s.decode += result.decode_forwards;
   s.engine->release(s.active); s.active = 0;
   if (++s.question < s.request->questions.size()) {
@@ -206,7 +234,7 @@ const char *qev_step() try {
   Json answer = {{"status", "complete"}, {"model", "qev-0.8b-H128-Q4-G32-DOT4"},
     {"answers", s.request->answers}, {"usage", {{"input_tokens", s.request->input_tokens}, {"output_tokens", 0}}},
     {"latency_ms", ms}, {"metrics", {{"prefill_ms", s.prefill_ms}, {"evaluated_tokens", s.evaluated},
-    {"decode_forwards", s.decode}, {"steps", s.steps}}}};
+    {"cached_prefix_tokens", s.cached}, {"decode_forwards", s.decode}, {"steps", s.steps}}}};
 #ifdef __EMSCRIPTEN__
   answer["metrics"]["wasm_heap_bytes"] = emscripten_get_heap_size();
 #endif
