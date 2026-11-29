@@ -14,6 +14,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 ## Browser playground
 
 - [Build and validate WebAssembly](browser/build.md).
+- [Qwen3.5-0.8B in qwen35-cpu and Tesseracted LLM.OS](benchmarks/llmos-cpu-wasm.md) compares native and browser prefill and greedy decode on six Ryzen cores with size-matched weights.
 - [Browser prefix reuse and SIMD greedy decode on 0.8B](benchmarks/wasm-prefix-argmax.md).
 - [Interactive decision demos](browser/playground.md).
 - [Package and publish the Hugging Face Space](browser/hosting.md).

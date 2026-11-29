@@ -1,0 +1,134 @@
+[
+  {
+    "test": "packing (precise)",
+    "prompt_tokens": 1,
+    "peak_abs_error": 0.0,
+    "rms": 0.0,
+    "pearson": 1.0,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "packing (precise)",
+    "prompt_tokens": 12,
+    "peak_abs_error": 0.0,
+    "rms": 0.0,
+    "pearson": 1.0,
+    "top1": [
+      220,
+      220
+    ]
+  },
+  {
+    "test": "packing (precise)",
+    "prompt_tokens": 32,
+    "peak_abs_error": 0.0,
+    "rms": 0.0,
+    "pearson": 0.9999999999999998,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "packing (fast)",
+    "prompt_tokens": 1,
+    "peak_abs_error": 0.3308696746826172,
+    "rms": 0.06639004253370837,
+    "pearson": 0.9995003603539612,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "packing (fast)",
+    "prompt_tokens": 12,
+    "peak_abs_error": 0.29232001304626465,
+    "rms": 0.06820260818825216,
+    "pearson": 0.999831879691139,
+    "top1": [
+      220,
+      220
+    ]
+  },
+  {
+    "test": "packing (fast)",
+    "prompt_tokens": 32,
+    "peak_abs_error": 0.3399686813354492,
+    "rms": 0.06352826999841409,
+    "pearson": 0.9997870393168737,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "llama.cpp vs pure (fast)",
+    "prompt_tokens": 1,
+    "peak_abs_error": 1.6007918268442154,
+    "rms": 0.31140307933666395,
+    "pearson": 0.9896937840502109,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "llama.cpp vs pure (fast)",
+    "prompt_tokens": 12,
+    "peak_abs_error": 0.5322320461273193,
+    "rms": 0.10665445215658433,
+    "pearson": 0.9991997280862296,
+    "top1": [
+      220,
+      220
+    ]
+  },
+  {
+    "test": "llama.cpp vs pure (fast)",
+    "prompt_tokens": 32,
+    "peak_abs_error": 0.8697538375854492,
+    "rms": 0.12490195076351558,
+    "pearson": 0.9991013311855255,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "llama.cpp vs stock (fast)",
+    "prompt_tokens": 1,
+    "peak_abs_error": 1.6505099534988403,
+    "rms": 0.31652108232182474,
+    "pearson": 0.9886760147174759,
+    "top1": [
+      279,
+      279
+    ]
+  },
+  {
+    "test": "llama.cpp vs stock (fast)",
+    "prompt_tokens": 12,
+    "peak_abs_error": 0.5733962059020996,
+    "rms": 0.13387133230602447,
+    "pearson": 0.9992506141737729,
+    "top1": [
+      220,
+      220
+    ]
+  },
+  {
+    "test": "llama.cpp vs stock (fast)",
+    "prompt_tokens": 32,
+    "peak_abs_error": 0.47733616828918457,
+    "rms": 0.09578655349201855,
+    "pearson": 0.9993778659533735,
+    "top1": [
+      279,
+      279
+    ]
+  }
+]

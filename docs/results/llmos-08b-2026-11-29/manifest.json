@@ -1,0 +1,265 @@
+{
+  "benchmark_utc": "2026-11-29T21:08:43.2310268Z",
+  "engine_revision": "cb4d37b479daad37d4992d566ed00ab41477003e",
+  "llama_cpp_quantizer_revision": "73a43d1f69345aee8bb186ef4b3172cef892f2e5",
+  "tesseracted_source": "https://tesseracted.com/experiments-llm-os/",
+  "tesseracted_runtime": "https://tesseracted.com/experiments-llm-os/inference_mt_rs.wasm",
+  "model_payloads": {
+    "h128": {
+      "count": 230,
+      "tensor_bytes": 424934656,
+      "file_bytes": 424964864
+    },
+    "pure": {
+      "file": "pure-q4k.asmbin",
+      "tensor_bytes": 424934656,
+      "file_bytes": 436169472,
+      "tensor_counts": {
+        "Q4_K": 187,
+        "F32": 133
+      },
+      "sha256": "99b616cf7f6620b428134466edcacae917b39d2ad01c9033d12a6714875dee64"
+    },
+    "stock": {
+      "tensor_bytes": 523287808,
+      "file_bytes": 534522624,
+      "GGUF_tensor_bytes": 521555200
+    }
+  },
+  "sources": {
+    "H128": "https://huggingface.co/danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4/tree/f6cb5cf04a9094670f9041578a3f4e44b94a1395",
+    "stock_shards": "https://tesseracted.com/experiments-llm-os/models/qwen3.5-0.8b-q4_k_m.asmbin.{00,01,02}",
+    "native_asm_ancestor": "https://github.com/alesha-pro/llm.asm/tree/677cd6c893ae884842c21d3776f44d4b0663148d/01-qwen3-inference",
+    "GGUF_files": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/tree/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0"
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 5 7600",
+    "threads": 6,
+    "logical_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "kernel": "7.2.9-1-MANJARO",
+    "chromium": "159.0.8154.6",
+    "node": "v24.21.0",
+    "emscripten": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)",
+    "cxx": "16.2.1",
+    "native_compiler_cmake": "/usr/bin/c++"
+  },
+  "hashes": {
+    "benchmarks/llmos-reddit-20261129/inference_mt_rs.wasm": {
+      "bytes": 76086,
+      "sha256": "9c44a072bda57244d7929439fe05ef2318217fc7fb125ad7f08e68f9e3754394"
+    },
+    "benchmarks/llmos-reddit-20261129/compare.wasm": {
+      "bytes": 772422,
+      "sha256": "c4a4238ab82d73fb892a7bf620135ca8ca374390f06a0302076dfc6f0eaa9436"
+    },
+    "benchmarks/llmos-reddit-20261129/compare.js": {
+      "bytes": 90811,
+      "sha256": "35b92469bb797050641e40e6990ed89ea6a75ce5882aeca699ece89488786c3a"
+    },
+    "benchmarks/llmos-reddit-20261129/native": {
+      "bytes": 1296080,
+      "sha256": "863224f9215b81e7864cc148c2459174d8380a9a44b7813bfd920501b0323742"
+    },
+    "benchmarks/llmos-reddit-20261129/browser.mjs": {
+      "bytes": 3343,
+      "sha256": "e97db458566c1801d7a39a9125a6bbbaf0cd73850295f42b9f53dc2aed8f6422"
+    },
+    "benchmarks/llmos-reddit-20261129/tesser-bench.js": {
+      "bytes": 1842,
+      "sha256": "118c0b710e13d3f30810e33a25bc73cf34f530b3a455005722418ebda34a2c89"
+    },
+    "benchmarks/llmos-reddit-20261129/our-bench.js": {
+      "bytes": 1271,
+      "sha256": "7259a0d7de44e26c2711d5392bfd551785e5d5d624070236db06ebadc69d2bd1"
+    },
+    "benchmarks/llmos-reddit-20261129/pure-q4k.asmbin": {
+      "bytes": 436169472,
+      "sha256": "99b616cf7f6620b428134466edcacae917b39d2ad01c9033d12a6714875dee64"
+    },
+    "benchmarks/llmos-reddit-20261129/Qwen3.5-0.8B-pure-Q4_K.gguf": {
+      "bytes": 435896352,
+      "sha256": "535bed12b4cf8ca68d004cec86126df5768df8d93f6eb56d930814c778e20464"
+    },
+    "benchmarks/llmos-reddit-20261129/prompt-128.json": {
+      "bytes": 738,
+      "sha256": "e2f2fd491c31bc35aafe604adee61005c18dd6a19a51e23fb388a0b7e46e2daa"
+    },
+    "benchmarks/llmos-reddit-20261129/prompt-512.json": {
+      "bytes": 2923,
+      "sha256": "a975f0b3bb4093978f3512115350b0e530aaaff97ca22d4bbc2c76f2e9e0b70f"
+    },
+    "benchmarks/llmos-reddit-20261129/input.txt": {
+      "bytes": 3263,
+      "sha256": "f0db9bdf900ad1dddca83fcab4d944cc335d0d10d6565cc914e0c85919669cf4"
+    },
+    "benchmarks/llmos-reddit-20261129/worker.js": {
+      "bytes": 23847,
+      "sha256": "2f720beacdf212a10de2899d0e2812815373d81c0d6155e5d8c90c24cc86b0ec"
+    },
+    "benchmarks/llmos-reddit-20261129/thread.js": {
+      "bytes": 428,
+      "sha256": "4741622d8096f9d59d79e4b596ab0addfd455cf106389068e6a21b1ff58a3710"
+    },
+    "benchmarks/llmos-reddit-20261129/chatfmt.js": {
+      "bytes": 9297,
+      "sha256": "24ae06f172d809a74a9a5e8bbd7e1c0528aae89efb549fd9994711847415f32a"
+    },
+    "benchmarks/llmos-reddit-20261129/pretok.js": {
+      "bytes": 802,
+      "sha256": "ac125aab96543c89b5f605b82c765105e56d34efb40326ec8b067c5bdfe61955"
+    },
+    "benchmarks/tesseracted-2026-11-29/source/qwen3.5-0.8b-q4_k_m.asmbin.01": {
+      "bytes": 209715200,
+      "sha256": "86776cc1928d6c30c86ae2d1588ed9b1a639ecc441e00c413def7b98b9bbf032"
+    },
+    "benchmarks/tesseracted-2026-11-29/source/qwen3.5-0.8b-q4_k_m.asmbin.00": {
+      "bytes": 209715200,
+      "sha256": "44cc87b90d3c7e4a5fa5128afaa575b051b3925ff8d145750906882ede727dcc"
+    },
+    "benchmarks/tesseracted-2026-11-29/source/qwen3.5-0.8b-q4_k_m.asmbin.02": {
+      "bytes": 115092224,
+      "sha256": "65d75d69e399c5161c59c348e2f013a212ac366bfb8237a240340bfe7f48d15b"
+    },
+    "benchmarks/tesseracted-2026-11-29/source/unsloth.gguf": {
+      "bytes": 532517120,
+      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+    },
+    "models/gguf/Qwen3.5-0.8B-BF16.gguf": {
+      "bytes": 1516744736,
+      "sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5"
+    },
+    "models/qwen3.5-0.8b/model.q35h": {
+      "bytes": 424964864,
+      "sha256": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a"
+    },
+    "models/qwen3.5-0.8b/config.json": {
+      "bytes": 2907,
+      "sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"
+    },
+    "build/libqwen35x_core.a": {
+      "bytes": 1908274,
+      "sha256": "adb426eeb6b3d7ee6bf5030751aeb54659872a43d82baac0fb05a4749037b0ae"
+    },
+    "build-wasm-fma-threads/libqwen35x_core.a": {
+      "bytes": 1255502,
+      "sha256": "962d29836284a238324f138274cdc122beab7bb3625e52e46d665efa2a447f85"
+    },
+    "build-llama/bin/llama-quantize": {
+      "bytes": 15976,
+      "sha256": "431e901b3bd3cb4d64dbc772175f32adb4eb439253ad7df852c696dbdbd18bff"
+    },
+    "scripts/benchmark-inference-seq.ps1": {
+      "bytes": 7176,
+      "sha256": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2"
+    }
+  },
+  "public_commands": [
+    {
+      "case": "LLM.OS WASM pure Q4_K PP128",
+      "executable": "node",
+      "args": [
+        "benchmarks/llmos-reddit-20261129/browser.mjs",
+        "pure",
+        "128",
+        "${PLAYWRIGHT_ENTRY}",
+        "${CHROMIUM_BIN}",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "LLM.OS WASM stock Q4_K_M PP128",
+      "executable": "node",
+      "args": [
+        "benchmarks/llmos-reddit-20261129/browser.mjs",
+        "tess",
+        "128",
+        "${PLAYWRIGHT_ENTRY}",
+        "${CHROMIUM_BIN}",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "qwen35-cpu WASM H128 PP128",
+      "executable": "node",
+      "args": [
+        "benchmarks/llmos-reddit-20261129/browser.mjs",
+        "h128",
+        "128",
+        "${PLAYWRIGHT_ENTRY}",
+        "${CHROMIUM_BIN}",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "qwen35-cpu native H128 PP128",
+      "executable": "benchmarks/llmos-reddit-20261129/native",
+      "args": [
+        "models/qwen3.5-0.8b",
+        "models/qwen3.5-0.8b/model.q35h",
+        "benchmarks/llmos-reddit-20261129/prompt-128.json",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "LLM.OS WASM pure Q4_K PP512",
+      "executable": "node",
+      "args": [
+        "benchmarks/llmos-reddit-20261129/browser.mjs",
+        "pure",
+        "512",
+        "${PLAYWRIGHT_ENTRY}",
+        "${CHROMIUM_BIN}",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "LLM.OS WASM stock Q4_K_M PP512",
+      "executable": "node",
+      "args": [
+        "benchmarks/llmos-reddit-20261129/browser.mjs",
+        "tess",
+        "512",
+        "${PLAYWRIGHT_ENTRY}",
+        "${CHROMIUM_BIN}",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "qwen35-cpu WASM H128 PP512",
+      "executable": "node",
+      "args": [
+        "benchmarks/llmos-reddit-20261129/browser.mjs",
+        "h128",
+        "512",
+        "${PLAYWRIGHT_ENTRY}",
+        "${CHROMIUM_BIN}",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    },
+    {
+      "case": "qwen35-cpu native H128 PP512",
+      "executable": "benchmarks/llmos-reddit-20261129/native",
+      "args": [
+        "models/qwen3.5-0.8b",
+        "models/qwen3.5-0.8b/model.q35h",
+        "benchmarks/llmos-reddit-20261129/prompt-512.json",
+        "--profile-json",
+        "${PROFILE_JSON}"
+      ]
+    }
+  ]
+}
