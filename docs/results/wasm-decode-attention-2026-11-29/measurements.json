@@ -1,0 +1,1458 @@
+{
+  "baseline_revision": "acdce8a6662f5c8188275f78a3410905d1c4831e",
+  "cpu": "AMD Ryzen 5 7600",
+  "environment": {
+    "cpu": "AMD Ryzen 5 7600",
+    "threads": 6,
+    "logical_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "kernel": "7.2.9-1-MANJARO",
+    "chromium": "159.0.8154.6",
+    "node": "v24.21.0",
+    "emscripten": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)",
+    "cxx": "16.2.1",
+    "native_compiler_cmake": "/usr/bin/c++"
+  },
+  "tensor_bytes_per_model": 424934656,
+  "h128": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a",
+  "pure_q4k": "99b616cf7f6620b428134466edcacae917b39d2ad01c9033d12a6714875dee64",
+  "tesseracted_wasm": "9c44a072bda57244d7929439fe05ef2318217fc7fb125ad7f08e68f9e3754394",
+  "wasm_sha256": {
+    "baseline": "2df969f6b412779fd649b86d4f6d229be8b26255a40836848a5c498467934d4e",
+    "SIMD": "2354b61d1c55f76418ecbf68c9eb28c1cbce9b3561ad3709292c2a09bebea871"
+  },
+  "initial_simd_wasm_sha256": "5779485cea182f028258f3388117675c5c9ea81b0cb61c8afb5a8e65762b1927",
+  "prompt_ids_sha256": {
+    "128": "e2f2fd491c31bc35aafe604adee61005c18dd6a19a51e23fb388a0b7e46e2daa",
+    "512": "a975f0b3bb4093978f3512115350b0e530aaaff97ca22d4bbc2c76f2e9e0b70f"
+  },
+  "source_sha256": {
+    "src/cpu/full_attention.cpp": "d8256a63e1b3696a1c969b67200e8d142f0b704ca54a286a7c6fffc0488cd86d",
+    "src/cpu/full_attention_wasm.cpp": "c860e51878a85d1fdb08566812e627c7217570ad323e3e8045df6ebfc310b81b",
+    "tests/wasm_quantization_test.cpp": "63a9094fc4bd19e3eb9e35943b4c106f747dd7cc19bb58303247d8df6fbedf9d"
+  },
+  "series": {
+    "initial": {
+      "started_utc": "2026-11-29T21:25:35.9974120Z",
+      "runs_per_case": 3,
+      "discarded_rounds": 1,
+      "affinity_mask": 63,
+      "timings": {
+        "baseline PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 539.63008,
+            "first32_ms": 347.99488,
+            "last96_ms": 1063.454976,
+            "decode_ms": 1411.449856
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 396.649728,
+            "first32_ms": 341.700096,
+            "last96_ms": 1042.299904,
+            "decode_ms": 1384
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 527.875072,
+            "first32_ms": 373.515008,
+            "last96_ms": 1224.724992,
+            "decode_ms": 1598.24
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 571.10016,
+            "first32_ms": 399.905024,
+            "last96_ms": 1273.10976,
+            "decode_ms": 1673.014784
+          }
+        ],
+        "Tesseracted PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 699.3500000014901,
+            "first32_ms": 360.3349999934435,
+            "last96_ms": 1090.320000000298,
+            "decode_ms": 1450.6549999937415
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 578.195000000298,
+            "first32_ms": 388.0299999937415,
+            "last96_ms": 1184.4750000014901,
+            "decode_ms": 1572.5049999952316
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 698.804999999702,
+            "first32_ms": 375.66999999433756,
+            "last96_ms": 1441.640000000596,
+            "decode_ms": 1817.3099999949336
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 631.1200000047684,
+            "first32_ms": 388.4049999937415,
+            "last96_ms": 1175.6150000020862,
+            "decode_ms": 1564.0199999958277
+          }
+        ],
+        "SIMD PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 394.08512,
+            "first32_ms": 401.545216,
+            "last96_ms": 1162.71488,
+            "decode_ms": 1564.260096
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 396.92032,
+            "first32_ms": 337.304832,
+            "last96_ms": 1030.020096,
+            "decode_ms": 1367.324928
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 598.534912,
+            "first32_ms": 405.459968,
+            "last96_ms": 1134.56,
+            "decode_ms": 1540.019968
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 551.140352,
+            "first32_ms": 388.495104,
+            "last96_ms": 1198.435072,
+            "decode_ms": 1586.930176
+          }
+        ],
+        "baseline PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 1614.589952,
+            "first32_ms": 442.200064,
+            "last96_ms": 1218.200064,
+            "decode_ms": 1660.400128
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 1701.2352,
+            "first32_ms": 381.220096,
+            "last96_ms": 1190.684928,
+            "decode_ms": 1571.905024
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 1818.089984,
+            "first32_ms": 454.98496,
+            "last96_ms": 1328.32,
+            "decode_ms": 1783.30496
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 2278.920192,
+            "first32_ms": 494.285056,
+            "last96_ms": 1376.944896,
+            "decode_ms": 1871.229952
+          }
+        ],
+        "Tesseracted PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 2399.365000002086,
+            "first32_ms": 372.85999999940395,
+            "last96_ms": 1143.515000000596,
+            "decode_ms": 1516.375
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 2397.3300000056624,
+            "first32_ms": 372.7450000047684,
+            "last96_ms": 1155.304999999702,
+            "decode_ms": 1528.0500000044703
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 2813.7050000056624,
+            "first32_ms": 427.1899999976158,
+            "last96_ms": 1281.1050000041723,
+            "decode_ms": 1708.2950000017881
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 2630.734999999404,
+            "first32_ms": 394.875,
+            "last96_ms": 1421.4900000020862,
+            "decode_ms": 1816.3650000020862
+          }
+        ],
+        "SIMD PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 1773.584896,
+            "first32_ms": 358.960128,
+            "last96_ms": 1073.524992,
+            "decode_ms": 1432.48512
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 1682.185216,
+            "first32_ms": 420.760064,
+            "last96_ms": 1101.999872,
+            "decode_ms": 1522.759936
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 1853.280256,
+            "first32_ms": 433.199872,
+            "last96_ms": 1368.035072,
+            "decode_ms": 1801.234944
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 2370.860032,
+            "first32_ms": 462.745088,
+            "last96_ms": 1359.334912,
+            "decode_ms": 1822.08
+          }
+        ]
+      }
+    },
+    "confirmation": {
+      "started_utc": "2026-11-29T21:33:22.7049923Z",
+      "runs_per_case": 3,
+      "discarded_rounds": 1,
+      "affinity_mask": 63,
+      "timings": {
+        "SIMD PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 2389.21984,
+            "first32_ms": 452.709888,
+            "last96_ms": 1370.674944,
+            "decode_ms": 1823.384832
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 1582.46528,
+            "first32_ms": 369.989888,
+            "last96_ms": 1115.77984,
+            "decode_ms": 1485.769728
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 1841.044992,
+            "first32_ms": 373.249792,
+            "last96_ms": 1121.280256,
+            "decode_ms": 1494.530048
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 1837.625088,
+            "first32_ms": 374.155008,
+            "last96_ms": 1104.515072,
+            "decode_ms": 1478.67008
+          }
+        ],
+        "Tesseracted PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 3078.865000002086,
+            "first32_ms": 941.0050000026822,
+            "last96_ms": 1269.7400000020862,
+            "decode_ms": 2210.7450000047684
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 2383.9500000029802,
+            "first32_ms": 440.5300000011921,
+            "last96_ms": 1213.085000000894,
+            "decode_ms": 1653.6150000020862
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 2391.420000001788,
+            "first32_ms": 591.0799999982119,
+            "last96_ms": 1126.2150000035763,
+            "decode_ms": 1717.2950000017881
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 2389.329999998212,
+            "first32_ms": 374.54500000178814,
+            "last96_ms": 1126.1599999964237,
+            "decode_ms": 1500.7049999982119
+          }
+        ],
+        "baseline PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 2461.27488,
+            "first32_ms": 476.100096,
+            "last96_ms": 1524.269824,
+            "decode_ms": 2000.36992
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 1821.640192,
+            "first32_ms": 388.029952,
+            "last96_ms": 1162.264832,
+            "decode_ms": 1550.294784
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 1592.015104,
+            "first32_ms": 384.589824,
+            "last96_ms": 1156.795136,
+            "decode_ms": 1541.38496
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 1610.329856,
+            "first32_ms": 382.705152,
+            "last96_ms": 1282.064896,
+            "decode_ms": 1664.770048
+          }
+        ],
+        "SIMD PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 586.434816,
+            "first32_ms": 408.894976,
+            "last96_ms": 1327.065088,
+            "decode_ms": 1735.960064
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 393.825024,
+            "first32_ms": 341.559808,
+            "last96_ms": 1021.404928,
+            "decode_ms": 1362.964736
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 393.92,
+            "first32_ms": 339.675136,
+            "last96_ms": 1082.034688,
+            "decode_ms": 1421.709824
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 511.215104,
+            "first32_ms": 346.384896,
+            "last96_ms": 1028.945152,
+            "decode_ms": 1375.330048
+          }
+        ],
+        "Tesseracted PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 730.8300000056624,
+            "first32_ms": 462.9399999976158,
+            "last96_ms": 1146.640000000596,
+            "decode_ms": 1609.5799999982119
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 583.0050000026822,
+            "first32_ms": 360.5899999961257,
+            "last96_ms": 1094.5350000038743,
+            "decode_ms": 1455.125
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 576.4900000020862,
+            "first32_ms": 362.1300000026822,
+            "last96_ms": 1099.2950000017881,
+            "decode_ms": 1461.4250000044703
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 604.2950000017881,
+            "first32_ms": 375.09999999403954,
+            "last96_ms": 1087,
+            "decode_ms": 1462.0999999940395
+          }
+        ],
+        "baseline PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 585.080064,
+            "first32_ms": 426.434816,
+            "last96_ms": 1298.710272,
+            "decode_ms": 1725.145088
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 391.600128,
+            "first32_ms": 344.329984,
+            "last96_ms": 1059.815168,
+            "decode_ms": 1404.145152
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 390.860288,
+            "first32_ms": 345.65504,
+            "last96_ms": 1168.884992,
+            "decode_ms": 1514.540032
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 524.089856,
+            "first32_ms": 396.809984,
+            "last96_ms": 1045.275136,
+            "decode_ms": 1442.08512
+          }
+        ]
+      }
+    },
+    "profile": {
+      "started_utc": "2026-11-29T21:33:22.7049923Z",
+      "runs_per_case": 3,
+      "discarded_rounds": 1,
+      "affinity_mask": 63,
+      "timings": {
+        "baseline PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 578.370048,
+            "first32_ms": 444.36992,
+            "last96_ms": 1354.814976,
+            "decode_ms": 1799.184896,
+            "stage_ms": {
+              "delta-net": 49.68627199999895,
+              "full-attention": 70.17344000000018,
+              "q4-argmax": 452.43340799999993,
+              "q4-matvec": 932.9441279999617
+            }
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 390.864896,
+            "first32_ms": 369.149952,
+            "last96_ms": 1103.524864,
+            "decode_ms": 1472.674816,
+            "stage_ms": {
+              "delta-net": 44.593919999999144,
+              "full-attention": 79.03846399999998,
+              "q4-argmax": 340.94771199999997,
+              "q4-matvec": 715.2442879999837
+            }
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 397.6448,
+            "first32_ms": 379.3152,
+            "last96_ms": 1187.429888,
+            "decode_ms": 1566.745088,
+            "stage_ms": {
+              "delta-net": 44.123391999999285,
+              "full-attention": 66.18214400000014,
+              "q4-argmax": 381.233408,
+              "q4-matvec": 783.9388159999727
+            }
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 396.710144,
+            "first32_ms": 379.069952,
+            "last96_ms": 1177.965056,
+            "decode_ms": 1557.035008,
+            "stage_ms": {
+              "delta-net": 43.10220799999946,
+              "full-attention": 62.83033600000013,
+              "q4-argmax": 383.4301439999998,
+              "q4-matvec": 775.8159359999698
+            }
+          }
+        ],
+        "SIMD PP128": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 579.670016,
+            "first32_ms": 424.045056,
+            "last96_ms": 1284.169984,
+            "decode_ms": 1708.21504,
+            "stage_ms": {
+              "delta-net": 48.14924799999912,
+              "full-attention": 33.083136000000074,
+              "q4-argmax": 431.40582400000005,
+              "q4-matvec": 902.6014719999705
+            }
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 443.399936,
+            "first32_ms": 349.999872,
+            "last96_ms": 1052.345088,
+            "decode_ms": 1402.34496,
+            "stage_ms": {
+              "delta-net": 43.31135999999932,
+              "full-attention": 26.23359999999996,
+              "q4-argmax": 334.047232,
+              "q4-matvec": 707.9068159999905
+            }
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 582.934784,
+            "first32_ms": 382.50496,
+            "last96_ms": 1085.23008,
+            "decode_ms": 1467.73504,
+            "stage_ms": {
+              "delta-net": 44.80767999999924,
+              "full-attention": 40.39168000000021,
+              "q4-argmax": 356.25164799999993,
+              "q4-matvec": 732.811263999988
+            }
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 395.35488,
+            "first32_ms": 347.63008,
+            "last96_ms": 1157.294848,
+            "decode_ms": 1504.924928,
+            "stage_ms": {
+              "delta-net": 44.05171199999929,
+              "full-attention": 28.45107199999996,
+              "q4-argmax": 373.44972800000005,
+              "q4-matvec": 767.7977599999857
+            }
+          }
+        ],
+        "baseline PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 2421.015296,
+            "first32_ms": 508.175104,
+            "last96_ms": 1526.4,
+            "decode_ms": 2034.575104,
+            "stage_ms": {
+              "delta-net": 53.378047999999175,
+              "full-attention": 247.58144000000007,
+              "q4-argmax": 434.62732799999986,
+              "q4-matvec": 919.7731839999664
+            }
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 1713.965312,
+            "first32_ms": 437.409792,
+            "last96_ms": 1187.550208,
+            "decode_ms": 1624.96,
+            "stage_ms": {
+              "delta-net": 43.514111999999315,
+              "full-attention": 200.70528000000078,
+              "q4-argmax": 354.3751679999998,
+              "q4-matvec": 733.56646399999
+            }
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 1589.87008,
+            "first32_ms": 386.729984,
+            "last96_ms": 1306.530048,
+            "decode_ms": 1693.260032,
+            "stage_ms": {
+              "delta-net": 45.31635199999909,
+              "full-attention": 204.81152000000026,
+              "q4-argmax": 365.93023999999986,
+              "q4-matvec": 758.0044799999905
+            }
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 1586.259968,
+            "first32_ms": 388.574976,
+            "last96_ms": 1222.390016,
+            "decode_ms": 1610.964992,
+            "stage_ms": {
+              "delta-net": 44.29209599999928,
+              "full-attention": 200.97843200000045,
+              "q4-argmax": 349.56518399999993,
+              "q4-matvec": 723.7631999999873
+            }
+          }
+        ],
+        "SIMD PP512": [
+          {
+            "run": 0,
+            "discarded": true,
+            "prefill_ms": 1909.719808,
+            "first32_ms": 371.03488,
+            "last96_ms": 1194.770176,
+            "decode_ms": 1565.805056,
+            "stage_ms": {
+              "delta-net": 46.019327999999234,
+              "full-attention": 105.08262399999983,
+              "q4-argmax": 355.02438399999994,
+              "q4-matvec": 750.2681599999861
+            }
+          },
+          {
+            "run": 1,
+            "discarded": false,
+            "prefill_ms": 1765.66016,
+            "first32_ms": 376.230144,
+            "last96_ms": 1132.940032,
+            "decode_ms": 1509.170176,
+            "stage_ms": {
+              "delta-net": 44.072703999999284,
+              "full-attention": 90.91532799999999,
+              "q4-argmax": 354.7681280000001,
+              "q4-matvec": 726.8095999999871
+            }
+          },
+          {
+            "run": 2,
+            "discarded": false,
+            "prefill_ms": 1650.575104,
+            "first32_ms": 363.18976,
+            "last96_ms": 1098.520064,
+            "decode_ms": 1461.709824,
+            "stage_ms": {
+              "delta-net": 43.68102399999928,
+              "full-attention": 90.36620800000009,
+              "q4-argmax": 335.5525120000001,
+              "q4-matvec": 700.1246719999864
+            }
+          },
+          {
+            "run": 3,
+            "discarded": false,
+            "prefill_ms": 1700.244992,
+            "first32_ms": 421.084928,
+            "last96_ms": 1099.224832,
+            "decode_ms": 1520.30976,
+            "stage_ms": {
+              "delta-net": 43.62009599999932,
+              "full-attention": 90.0487679999999,
+              "q4-argmax": 358.0213759999999,
+              "q4-matvec": 735.6344319999888
+            }
+          }
+        ]
+      }
+    }
+  },
+  "greedy_ids": {
+    "h128-pp128": [
+      760,
+      7803,
+      13236,
+      13874,
+      310,
+      264,
+      35935,
+      440,
+      264,
+      2321,
+      11,
+      264,
+      2919,
+      2119,
+      11,
+      321,
+      279,
+      75748,
+      314,
+      264,
+      2086,
+      21387,
+      383,
+      1396,
+      2081,
+      13,
+      561,
+      271,
+      248068,
+      271,
+      248069,
+      271,
+      27775,
+      383,
+      279,
+      1414,
+      3766,
+      11,
+      279,
+      7106,
+      9770,
+      279,
+      29541,
+      314,
+      836,
+      22980,
+      539,
+      2972,
+      27900,
+      5331,
+      776,
+      11045,
+      836,
+      795,
+      440,
+      264,
+      48330,
+      5604,
+      3150,
+      159034,
+      271,
+      8160,
+      369,
+      279,
+      11346,
+      15673,
+      314,
+      1204,
+      781,
+      1467,
+      411,
+      11,
+      7021,
+      539,
+      9989,
+      494,
+      279,
+      1414,
+      25,
+      271,
+      13962,
+      220,
+      16,
+      13,
+      561,
+      8483,
+      314,
+      279,
+      16699,
+      198,
+      760,
+      7106,
+      1467,
+      524,
+      16681,
+      383,
+      836,
+      1765,
+      8129,
+      466,
+      279,
+      7803,
+      13236,
+      579,
+      1765,
+      7189,
+      13,
+      11746,
+      11,
+      781,
+      1429,
+      264,
+      2972,
+      50067,
+      1452,
+      5604,
+      1785,
+      159034,
+      198,
+      9,
+      256,
+      2972,
+      760,
+      66333,
+      64700,
+      561,
+      7803,
+      13236,
+      17852
+    ],
+    "pure-pp128": [
+      760,
+      7803,
+      13236,
+      13874,
+      310,
+      264,
+      35935,
+      440,
+      264,
+      2321,
+      11,
+      264,
+      2919,
+      2119,
+      11,
+      321,
+      279,
+      75748,
+      314,
+      264,
+      2086,
+      21387,
+      383,
+      1396,
+      2081,
+      13,
+      561,
+      271,
+      248068,
+      271,
+      248069,
+      271,
+      27775,
+      383,
+      279,
+      1414,
+      3766,
+      11,
+      279,
+      7106,
+      9770,
+      279,
+      29541,
+      314,
+      836,
+      22980,
+      539,
+      2972,
+      27900,
+      5331,
+      776,
+      11045,
+      279,
+      795,
+      440,
+      264,
+      2086,
+      21387,
+      579,
+      8129,
+      159034,
+      271,
+      8160,
+      369,
+      279,
+      11346,
+      15673,
+      314,
+      1204,
+      411,
+      1817,
+      6237,
+      25,
+      271,
+      16,
+      13,
+      220,
+      2972,
+      760,
+      21397,
+      92217,
+      561,
+      7803,
+      13236,
+      10036,
+      421,
+      279,
+      13759,
+      1000,
+      3160,
+      413,
+      279,
+      2919,
+      9469,
+      279,
+      4688,
+      9506,
+      13,
+      1061,
+      557,
+      264,
+      8751,
+      6925,
+      1716,
+      13,
+      4213,
+      11,
+      279,
+      7803,
+      13236,
+      1048,
+      10036,
+      421,
+      2843,
+      44980,
+      12215,
+      279,
+      9663,
+      440,
+      264,
+      19919,
+      1324,
+      321,
+      1179,
+      449,
+      16465,
+      8028,
+      13,
+      1061
+    ],
+    "h128-pp512": [
+      814,
+      20139,
+      3069,
+      279,
+      2235,
+      64291,
+      557,
+      6306,
+      14294,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306,
+      63799,
+      13,
+      198,
+      814,
+      20139,
+      3069,
+      279,
+      491,
+      29877,
+      557,
+      6306
+    ],
+    "pure-pp512": [
+      814,
+      20139,
+      1204,
+      279,
+      7106,
+      9770,
+      279,
+      29541,
+      314,
+      836,
+      7189,
+      13,
+      20052,
+      264,
+      11346,
+      4087,
+      440,
+      9989,
+      13,
+      198,
+      814,
+      20139,
+      1204,
+      279,
+      7106,
+      9770,
+      279,
+      29541,
+      314,
+      836,
+      7189,
+      13,
+      20052,
+      264,
+      11346,
+      4087,
+      440,
+      9989,
+      13,
+      271,
+      248068,
+      271,
+      8160,
+      369,
+      449,
+      15673,
+      314,
+      1204,
+      279,
+      37714,
+      7106,
+      9770,
+      279,
+      29541,
+      314,
+      836,
+      22980,
+      321,
+      7189,
+      11,
+      3018,
+      383,
+      279,
+      18641,
+      3766,
+      303,
+      279,
+      1414,
+      13,
+      271,
+      13962,
+      220,
+      16,
+      13,
+      44555,
+      279,
+      6309,
+      75656,
+      314,
+      29833,
+      778,
+      198,
+      760,
+      7106,
+      9770,
+      279,
+      29541,
+      314,
+      836,
+      22980,
+      539,
+      37281,
+      383,
+      2972,
+      258,
+      36312,
+      22188,
+      321,
+      5144,
+      5331,
+      776,
+      11045,
+      332,
+      314,
+      795,
+      13,
+      271,
+      9,
+      256,
+      2972,
+      760,
+      328,
+      35750,
+      32913,
+      1,
+      6519,
+      64700,
+      561,
+      1414,
+      5134,
+      421,
+      279,
+      35935,
+      8280,
+      421,
+      279,
+      2235,
+      64291,
+      579
+    ]
+  },
+  "additional_hashes": {
+    "benchmarks/wasm-decode-attention-20261129/before.a": "962d29836284a238324f138274cdc122beab7bb3625e52e46d665efa2a447f85",
+    "build-wasm-fma-threads/libqwen35x_core.a": "d33d39f3a6f8bf5e68ac1bb0b08f52b635feb339f4309ca119a12da387b7304e",
+    "benchmarks/wasm-decode-attention-20261129/before/window.js": "423c9c7821cc3e2071c738ab015142b6a8382697e5abe46d392b3b7a55e85b38",
+    "benchmarks/wasm-decode-attention-20261129/after2/window.js": "423c9c7821cc3e2071c738ab015142b6a8382697e5abe46d392b3b7a55e85b38",
+    "benchmarks/wasm-decode-attention-20261129/after2/initial-window.js": "423c9c7821cc3e2071c738ab015142b6a8382697e5abe46d392b3b7a55e85b38",
+    "benchmarks/llmos-reddit-20261129/window.cpp": "c4deb67d37b23c72f9d14b5ae870cb709c9a4cc385f82fe3a0173f5dc08e807d",
+    "benchmarks/llmos-reddit-20261129/window-own.js": "9975e66ca39a064722fb17c27e406e48dca73a848230bb4ec0b33b121923d8ee",
+    "benchmarks/llmos-reddit-20261129/window-tess.js": "a4181342a141136b991530827cc38d31c7d91d7ca1f8f7343d761486d019dcd6",
+    "scripts/benchmark-inference-seq.ps1": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2"
+  },
+  "tesseracted_runtime_url": "https://tesseracted.com/experiments-llm-os/inference_mt_rs.wasm",
+  "commands": {
+    "confirmation": [
+      {
+        "case": "after2 PP512",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "after2",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "pure PP512",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "pure",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "before PP512",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "before",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "after2 PP128",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "after2",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "pure PP128",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "pure",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "before PP128",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "before",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "before PP128 profile",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "before-profile",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "after2 PP128 profile",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "after2-profile",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "before PP512 profile",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "before-profile",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "after2 PP512 profile",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "after2-profile",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      }
+    ],
+    "initial": [
+      {
+        "case": "before PP128",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "before",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "pure PP128",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "pure",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "after2 PP128",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "after2",
+          "128",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "before PP512",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "before",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "pure PP512",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "pure",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      },
+      {
+        "case": "after2 PP512",
+        "executable": "node",
+        "args": [
+          "benchmarks/wasm-decode-attention-20261129/benchmark2.mjs",
+          "after2",
+          "512",
+          "${PLAYWRIGHT_ENTRY}",
+          "${CHROMIUM_BIN}",
+          "--profile-json",
+          "${CASE_PROFILE}"
+        ]
+      }
+    ]
+  }
+}

@@ -12,6 +12,9 @@ namespace qwen35x::cpu {
 
 namespace detail {
 #if QWEN35X_HAS_WASM_SIMD_TU
+void causal_attention_decode_pair_wasm(const float *query, const float *gate,
+    const float *keys, const float *values, std::size_t stride, std::size_t length,
+    float scale, float *s0, float *s1, float *output) noexcept;
 void causal_attention_gqa4_rows_wasm(const Gqa4Attention &,std::size_t,std::size_t,Gqa4AttentionTimes *) noexcept;
 #endif
 
@@ -312,6 +315,21 @@ void causal_attention_decode_gqa_pairs(
       pair_end > pair_count) {
     return;
   }
+#if QWEN35X_HAS_WASM_SIMD_TU
+  if (head_dim == 256 && !k_cache_f16 && !v_cache_f16 && !pages &&
+      q8_0_resolve_backend(backend) == Q8_0Backend::wasm_simd) {
+    const int heads_per_kv = head_count / kv_head_count;
+    for (std::size_t pair = pair_begin; pair < pair_end; ++pair) {
+      const std::size_t head = 2 * pair;
+      const std::size_t offset = head * head_dim;
+      const std::size_t kv_offset = (head / heads_per_kv) * head_dim;
+      detail::causal_attention_decode_pair_wasm(queries + offset, gates + offset,
+          k_cache + kv_offset, v_cache + kv_offset, kv_width, sequence_length, attention_scale,
+          scores + head * context_stride, scores + (head + 1) * context_stride, output + offset);
+    }
+    return;
+  }
+#endif
 #if QWEN35X_Q8_0_HAS_AVX2_TU
   if (q8_0_backend_uses_avx2(backend)) {
     detail::causal_attention_decode_gqa_pairs_avx2(

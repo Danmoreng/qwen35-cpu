@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
-// SIMD lanes span independent query heads. FP32 QK/PV reduction order is fixed.
+// SIMD lanes span query heads during prefill and head/position pairs during decode.
+// Both paths preserve the scalar FP32 QK and PV reduction order.
 #include "qwen35x/cpu/full_attention.h"
 #include <wasm_simd128.h>
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <limits>
@@ -83,5 +85,86 @@ void causal_attention_gqa4_rows_wasm(const Gqa4Attention &a,
     for(std::size_t c=0;c<1024;++c)o0[c]*=sigmoid(a.gates[qoffset+c]);
     if(times)times->gate_ms+=std::chrono::duration<double,std::milli>(Clock::now()-mark).count();
   }
+}
+
+// Query lanes alternate heads. The low and high halves accumulate two
+// different cache positions, each in the original scalar column order.
+static inline v128_t dot_key_pair(v128_t dot, v128_t a, v128_t b, const v128_t *q) noexcept {
+  dot = wasm_f32x4_add(dot, wasm_f32x4_mul(q[0], wasm_i32x4_shuffle(a, b, 0, 0, 4, 4)));
+  dot = wasm_f32x4_add(dot, wasm_f32x4_mul(q[1], wasm_i32x4_shuffle(a, b, 1, 1, 5, 5)));
+  dot = wasm_f32x4_add(dot, wasm_f32x4_mul(q[2], wasm_i32x4_shuffle(a, b, 2, 2, 6, 6)));
+  return wasm_f32x4_add(dot, wasm_f32x4_mul(q[3], wasm_i32x4_shuffle(a, b, 3, 3, 7, 7)));
+}
+
+static void decode_pair_scores(const float *query, const float *keys, std::size_t stride,
+                               std::size_t length, float scale, float *s0, float *s1) noexcept {
+  constexpr std::size_t dim = 256;
+  alignas(16) v128_t packed[dim];
+  for (std::size_t c = 0; c < dim; c += 4) {
+    const auto a = wasm_v128_load(query + c), b = wasm_v128_load(query + dim + c);
+    packed[c] = wasm_i32x4_shuffle(a, b, 0, 4, 0, 4);
+    packed[c + 1] = wasm_i32x4_shuffle(a, b, 1, 5, 1, 5);
+    packed[c + 2] = wasm_i32x4_shuffle(a, b, 2, 6, 2, 6);
+    packed[c + 3] = wasm_i32x4_shuffle(a, b, 3, 7, 3, 7);
+  }
+  const auto factor = wasm_f32x4_splat(scale);
+  std::size_t t = 0;
+  for (; t + 8 <= length; t += 8) {
+    const float *key = keys + t * stride;
+    v128_t dots[4] = {};
+    for (std::size_t c = 0; c < dim; c += 4) {
+      for (std::size_t pair = 0; pair < 4; ++pair) {
+        const float *k = key + (2 * pair) * stride + c;
+        dots[pair] = dot_key_pair(dots[pair], wasm_v128_load(k), wasm_v128_load(k + stride), packed + c);
+      }
+    }
+    for (std::size_t pair = 0; pair < 4; pair += 2) {
+      const auto a = wasm_f32x4_mul(dots[pair], factor), b = wasm_f32x4_mul(dots[pair + 1], factor);
+      wasm_v128_store(s0 + t + 2 * pair, wasm_i32x4_shuffle(a, b, 0, 2, 4, 6));
+      wasm_v128_store(s1 + t + 2 * pair, wasm_i32x4_shuffle(a, b, 1, 3, 5, 7));
+    }
+  }
+  for (; t < length; ++t) {
+    float dot0 = 0, dot1 = 0;
+    for (std::size_t c = 0; c < dim; ++c) {
+      const float k = keys[t * stride + c];
+      dot0 += query[c] * k;
+      dot1 += query[dim + c] * k;
+    }
+    s0[t] = dot0 * scale;
+    s1[t] = dot1 * scale;
+  }
+}
+
+static float decode_softmax(float *scores, std::size_t length) noexcept {
+  float maximum = -std::numeric_limits<float>::infinity();
+  for (std::size_t t = 0; t < length; ++t)
+    maximum = std::max(maximum, scores[t]);
+  float sum = 0;
+  for (std::size_t t = 0; t < length; ++t) {
+    scores[t] = std::exp(scores[t] - maximum);
+    sum += scores[t];
+  }
+  return 1.F / (sum > 0.F ? sum : 1.F);
+}
+
+void causal_attention_decode_pair_wasm(const float *query, const float *gate, const float *keys,
+                                       const float *values, std::size_t stride, std::size_t length,
+                                       float scale, float *s0, float *s1, float *output) noexcept {
+  constexpr std::size_t dim = 256;
+  decode_pair_scores(query, keys, stride, length, scale, s0, s1);
+  const float inv0 = decode_softmax(s0, length), inv1 = decode_softmax(s1, length);
+  std::fill_n(output, 2 * dim, 0.F);
+  for (std::size_t t = 0; t < length; ++t) {
+    const auto p0 = wasm_f32x4_splat(s0[t] * inv0), p1 = wasm_f32x4_splat(s1[t] * inv1);
+    for (std::size_t c = 0; c < dim; c += 4) {
+      const auto v = wasm_v128_load(values + t * stride + c);
+      wasm_v128_store(output + c, wasm_f32x4_add(wasm_v128_load(output + c), wasm_f32x4_mul(p0, v)));
+      wasm_v128_store(output + dim + c,
+                      wasm_f32x4_add(wasm_v128_load(output + dim + c), wasm_f32x4_mul(p1, v)));
+    }
+  }
+  for (std::size_t c = 0; c < 2 * dim; ++c)
+    output[c] *= sigmoid(gate[c]);
 }
 } // namespace qwen35x::cpu::detail

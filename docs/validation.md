@@ -106,6 +106,11 @@ against scalar results, including repetition penalties, offsets, ties and
 partial tiles. The [0.8B comparison](benchmarks/wasm-prefix-argmax.md) includes
 the opt-in browser text-generation harness and prompt for full-model replay.
 
+The WASM quantization test also compares the decode full-attention outputs and
+score scratch bit for bit with the scalar backend. Cases cover disjoint head
+pairs, unaligned output, padded score rows and context lengths on either side
+of the SIMD tile boundary, up to 513 tokens.
+
 ## CI and release checks
 
 The [workflow](../.github/workflows/build-release.yml) builds on Windows/MSVC

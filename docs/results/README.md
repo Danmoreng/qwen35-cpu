@@ -6,6 +6,7 @@ build versions. Existing evidence files are preserved byte for byte.
 
 | Directories | Used by |
 | --- | --- |
+| `wasm-decode-attention-2026-11-29` | [WASM SIMD full attention during decode](../benchmarks/wasm-decode-attention.md), per-run throughput, before/after token parity and paired-head kernel timing |
 | `llmos-08b-2026-11-29` | [Qwen3.5-0.8B native and browser throughput](../benchmarks/llmos-cpu-wasm.md), two complete series, artifact hashes, repack validation and English chart |
 | `wasm-prefix-argmax-2026-11-29` | [Browser prefix reuse and greedy decode](../benchmarks/wasm-prefix-argmax.md), paired Snake requests, token IDs, timings and replay harness |
 | `julia2-transfer-2026-11-22` | [Julia-2 and Qev outside Jev Skills](../benchmarks/julia2-transfer.md), source-filtered When2Call results, fresh German cases, paired predictions and reproduction |

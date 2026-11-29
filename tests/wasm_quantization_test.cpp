@@ -128,5 +128,32 @@ int main() {
             return 12;
           }
         }
-  std::cout<<"WASM Q8 exact scalar parity: rounding neighbours, exceptional inputs, X1/X4, H128 widths/seeds fused SiLU fields and FP16 KV widening and GQA4 attention bits passed\n";
+  // Compare the public decode dispatch against scalar, including score row
+  // padding and disjoint head-pair tasks writing to the same output buffer.
+  for (const int length : {1, 3, 4, 5, 7, 8, 9, 15, 128, 513}) {
+    constexpr int heads = 8, kv_heads = 2, dim = 256;
+    const int width = heads * dim, kv_width = kv_heads * dim, stride = length + 3;
+    std::vector<float> query(width), gate(width), keys(length * kv_width), values(keys.size());
+    for (auto *data : {&query, &gate, &keys, &values})
+      for (float &x : *data) x = (static_cast<int>(rng() % 20001) - 10000) * .0003F;
+    // A non-finite key in the first position must not poison the max used
+    // for the remaining finite scores in that head's scratch row.
+    if (length == 15)
+      keys[0] = std::numeric_limits<float>::quiet_NaN();
+    std::vector<float> expected(width + 2, -999.F), actual(expected);
+    std::vector<float> expected_scores(heads * stride, -999.F), actual_scores(expected_scores);
+    causal_attention_decode_gqa_pairs(query.data(), gate.data(), keys.data(), values.data(),
+        nullptr, nullptr, expected_scores.data(), expected.data() + 1, stride, width, kv_width,
+        length, heads, kv_heads, dim, 1.F / 16, 0, heads / 2, Q8_0Backend::scalar);
+    for (int pair : {2, 1, 3, 0})
+      causal_attention_decode_gqa_pairs(query.data(), gate.data(), keys.data(), values.data(),
+          nullptr, nullptr, actual_scores.data(), actual.data() + 1, stride, width, kv_width,
+          length, heads, kv_heads, dim, 1.F / 16, pair, pair + 1);
+    if (std::memcmp(actual.data(), expected.data(), actual.size() * sizeof(float)) ||
+        std::memcmp(actual_scores.data(), expected_scores.data(), actual_scores.size() * sizeof(float))) {
+      std::cerr << "WASM decode attention differs from scalar at context " << length << '\n';
+      return 13;
+    }
+  }
+  std::cout<<"WASM Q8 exact scalar parity: rounding neighbours, exceptional inputs, X1/X4, H128 widths/seeds fused SiLU fields and FP16 KV widening and GQA4 prefill and paired decode attention bits passed\n";
 }
