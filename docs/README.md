@@ -72,6 +72,7 @@ dates. They are not measurements of every subsequent commit.
 
 ## Contribute and release
 
+- [CPU inference performance plan](cpu-performance-plan.md) details AVX2 and AVX-512 optimization workstreams focused on Qwen3.5-0.8B prefill and decode.
 - [Liquid d1-2B CPU port feasibility](liquid-d1-port.md) covers the text architecture, the first native mixer test and a proposed implementation scope.
 - [Julia-2 text port feasibility](julia-2-port.md) covers the native H128 trunk probe, the Julia decision head and the serving changes.
 - [Validation](validation.md): automated checks and optional model/browser suites.
