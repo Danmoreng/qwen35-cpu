@@ -115,6 +115,71 @@ int main(int argc, char **argv) try {
     };
     compare(8, {5, 8, 11, 14});
     compare(128, {5, 67, 128, 193});
+    if (profile->text.hidden_size == 1024 && profile->text.interleaved_rope_sections[0] > 0) {
+      auto image_run = [&](std::size_t width) {
+        auto cfg = config;
+        cfg.max_resident_requests = 3;
+        cfg.max_prefill_requests = width;
+        auto test = CpuEngine::create(model, cfg, error);
+        check(bool(test));
+        std::array<std::vector<float>, 3> logits;
+        std::array<CpuRequestSpec, 3> requests;
+        std::vector<CpuRequestId> pending;
+        constexpr std::size_t image_offset = 7;
+        for (std::size_t i = 0; i < requests.size(); ++i) {
+          auto &req = requests[i];
+          req.prompt_tokens.assign(23 + i * 6, 1234 + static_cast<int>(i));
+          req.trust_namespace = "image-suffix-test";
+          req.selected_logit_tokens = {123, 456, 789};
+          req.forced_output_tokens = {123};
+          req.max_new_tokens = 1;
+          req.selected_logits_callback = capture;
+          req.selected_logits_callback_context = &logits[i];
+          if (i < 2) {
+            const std::size_t grid_width = 2 + i, grid_height = 2;
+            auto projected = std::make_shared<std::vector<float>>(grid_width * grid_height * 1024);
+            for (std::size_t k = 0; k < projected->size(); ++k)
+              (*projected)[k] = (static_cast<int>(k % (13 + i * 2)) - 6) * 0.01F;
+            req.image = CpuImagePrompt{image_offset, grid_width, grid_height, std::move(projected)};
+            req.register_prefix_tokens = image_offset + grid_width * grid_height;
+            const auto builder = test->submit(req, error);
+            check(builder != 0);
+            for (;;) {
+              CpuRequestResult result;
+              check(test->result(builder, result));
+              if (result.status == CpuRequestStatus::complete) break;
+              bool advanced;
+              check(test->step(advanced, error) && advanced);
+            }
+            req.prefix = test->find_prefix(std::span(req.prompt_tokens).first(req.register_prefix_tokens),
+                                           req.trust_namespace);
+            check(bool(req.prefix));
+            req.register_prefix_tokens = 0;
+            check(test->release(builder));
+            logits[i].clear();
+          }
+        }
+        const auto initial_ticks = test->stats().shared_prefill_ticks;
+        for (auto &req : requests) {
+          pending.push_back(test->submit(req, error));
+          check(pending.back() != 0);
+        }
+        for (int tick = 0; tick < 32; ++tick) {
+          bool advanced;
+          check(test->step(advanced, error));
+          if (!advanced) break;
+        }
+        for (auto id : pending) {
+          CpuRequestResult result;
+          check(test->result(id, result) && result.status == CpuRequestStatus::complete);
+        }
+        check((test->stats().shared_prefill_ticks > initial_ticks) == (width > 1));
+        return logits;
+      };
+      const auto single = image_run(1), shared = image_run(3);
+      for (std::size_t i = 0; i < single.size(); ++i)
+        check(single[i].size() == 3 && single[i] == shared[i]);
+    }
   }
   auto engine = CpuEngine::create(model, config, error);
   check(bool(engine));

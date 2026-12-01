@@ -653,7 +653,13 @@ struct CpuEngine::Impl {
 
   bool short_readout(const Sequence &s) const {
     auto remaining = s.spec.prompt_tokens.size() - s.result.committed_tokens;
-    return !s.spec.image && !s.spec.selected_logit_tokens.empty() && remaining > 0 && remaining <= 128;
+    if (s.spec.selected_logit_tokens.empty() || !remaining || remaining > 128)
+      return false;
+    if (!s.spec.image) return true;
+    const auto &image = *s.spec.image;
+    // Prefill segments use their own RoPE tables and KV state. Share the
+    // projection only once every image embedding is already in that state.
+    return s.result.committed_tokens >= image.token_offset + image.width * image.height;
   }
 
   bool shared_prefill(const std::vector<CpuRequestId> &ids, std::string &error) {

@@ -1,0 +1,457 @@
+{
+  "screens": {
+    "summary": {
+      "init-p74": {
+        "std": {
+          "latency_ms": {
+            "median": 1.771502,
+            "samples": [
+              1.743891,
+              1.771502,
+              1.788344
+            ],
+            "change_pct": 0.0
+          }
+        },
+        "d1": {
+          "latency_ms": {
+            "median": 1.743861,
+            "samples": [
+              1.743861,
+              1.755854,
+              1.707413
+            ],
+            "change_pct": -1.5603143547114118
+          }
+        }
+      },
+      "init-p4096": {
+        "std": {
+          "latency_ms": {
+            "median": 4.45455,
+            "samples": [
+              4.45455,
+              4.42224,
+              4.841314
+            ],
+            "change_pct": 0.0
+          }
+        },
+        "d1": {
+          "latency_ms": {
+            "median": 4.381073,
+            "samples": [
+              4.381073,
+              4.359872,
+              4.439501
+            ],
+            "change_pct": -1.6494819903245084
+          }
+        }
+      },
+      "readout-p74": {
+        "std": {
+          "latency_ms": {
+            "median": 27.01659,
+            "samples": [
+              27.01659,
+              26.981063,
+              27.041427
+            ],
+            "change_pct": 0.0
+          }
+        },
+        "d1": {
+          "latency_ms": {
+            "median": 27.005689,
+            "samples": [
+              26.999748,
+              27.007754,
+              27.005689
+            ],
+            "change_pct": -0.04034928168210605
+          }
+        }
+      },
+      "mixed-images-p74": {
+        "std": {
+          "latency_ms": {
+            "median": 73.733649,
+            "samples": [
+              73.715745,
+              73.733649,
+              73.949673
+            ],
+            "change_pct": 0.0
+          }
+        },
+        "d2": {
+          "latency_ms": {
+            "median": 57.905741,
+            "samples": [
+              57.857832,
+              57.905741,
+              57.961947
+            ],
+            "change_pct": -21.46632943664568
+          }
+        }
+      }
+    },
+    "binary_sha256": {
+      "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-d1/d-readout": "58B22D6AE1EB5B0238524A652DD681A3D51A1C8F97D934E257B1A6348DC83364",
+      "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-std/d-readout": "13D46DF21AA28D7FFC75F8A188C73EBCC4CA6C1D1E39257F70A28CEF0860AC33",
+      "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-d2/d-readout": "BB1EC2CF69444F097127EEAE50BE043B4BF4C9F5CBBFBBF388A4EEA2FAD85303"
+    },
+    "captures": {
+      "init-p74-build-std": [
+        {
+          "latency_ms": 1.743891,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 1.771502,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 1.788344,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        }
+      ],
+      "init-p74-build-d1": [
+        {
+          "latency_ms": 1.743861,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 1.755854,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 1.707413,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        }
+      ],
+      "init-p4096-build-std": [
+        {
+          "latency_ms": 4.45455,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 4.42224,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 4.841314,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        }
+      ],
+      "init-p4096-build-d1": [
+        {
+          "latency_ms": 4.381073,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 4.359872,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        },
+        {
+          "latency_ms": 4.439501,
+          "shared_prefill_ticks": 0,
+          "logits": []
+        }
+      ],
+      "readout-p74-build-std": [
+        {
+          "latency_ms": 27.01659,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 26.981063,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 27.041427,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        }
+      ],
+      "readout-p74-build-d1": [
+        {
+          "latency_ms": 26.999748,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 27.007754,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 27.005689,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        }
+      ],
+      "mixed-images-p74-build-std": [
+        {
+          "latency_ms": 73.715745,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 73.733649,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 73.949673,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        }
+      ],
+      "mixed-images-p74-build-d2": [
+        {
+          "latency_ms": 57.857832,
+          "shared_prefill_ticks": 26,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 57.905741,
+          "shared_prefill_ticks": 26,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 57.961947,
+          "shared_prefill_ticks": 26,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        }
+      ]
+    }
+  },
+  "combined": {
+    "summary": {
+      "mixed-images-p74": {
+        "c13": {
+          "latency_ms": {
+            "median": 68.861288,
+            "samples": [
+              69.114471,
+              68.861288,
+              68.688855
+            ],
+            "change_pct": 0.0
+          }
+        },
+        "c13-d2": {
+          "latency_ms": {
+            "median": 56.045042,
+            "samples": [
+              56.045042,
+              56.131323,
+              56.004907
+            ],
+            "change_pct": -18.611684986200082
+          }
+        }
+      }
+    },
+    "binary_sha256": {
+      "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c13-d2/d-readout": "FF8536B9272254C36007DD05C361DBC0DB4B81D70A93655AC5A9B56DFE865B73",
+      "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c13/d-readout": "DABE2D964E0FEBA9479A2FE0F3F031E815CEE55B81D4909530BEC8158C3DE0E7"
+    },
+    "captures": {
+      "mixed-images-p74-build-c13": [
+        {
+          "latency_ms": 69.114471,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 68.861288,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 68.688855,
+          "shared_prefill_ticks": 0,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        }
+      ],
+      "mixed-images-p74-build-c13-d2": [
+        {
+          "latency_ms": 56.045042,
+          "shared_prefill_ticks": 26,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 56.131323,
+          "shared_prefill_ticks": 26,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        },
+        {
+          "latency_ms": 56.004907,
+          "shared_prefill_ticks": 26,
+          "logits": [
+            3.185367823,
+            8.133134842,
+            6.390165806,
+            2.761529207,
+            6.295061111,
+            7.444283485,
+            3.934914112,
+            3.150118828,
+            5.083885193
+          ]
+        }
+      ]
+    }
+  }
+}

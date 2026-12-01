@@ -78,3 +78,17 @@ used two outputs to measure prefill.
 | 4B | +1.75% | +1.85% | +1.77% | -0.01% | +0.06% |
 
 [Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/prefill-preparation.json)
+
+## Request setup and cached image suffixes
+
+The shared 1D RoPE table changed the median 74-token selected readout
+from 27.0166 ms to 27.0057 ms. The engine keeps its existing RoPE setup.
+
+The scheduler now shares projection work after the image embeddings
+are already reflected in each request's state. In the native-engine
+probe with two cached image requests and one text request, the combined
+runtime reduced median completion time from 68.86 ms to
+56.05 ms (18.6%). All selected logits matched
+bitwise. The two image grids represent 180 and 196 projected rows.
+
+[Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/request-prefill.json)

@@ -455,8 +455,8 @@ OMP_NUM_THREADS=8 taskset -c 0-7 .cache/powershell/pwsh -NoLogo -NoProfile \
 - [x] **C1** Fused prefill RMSNorm and residual addition into existing H128 activation-pack workers.
 - [x] **C2** Benchmarked the AVX-512 DeltaNet gate packing variant. The existing head-range gate remains the default.
 - [x] **C3** Selected zero-copy and parallel full-attention token preparation for contiguous and paged KV.
-- [ ] **D1** Cache 1D RoPE `cos`/`sin` tables on `CpuEngine::Impl` (skip per-request `std::cos`/`std::sin`).
-- [ ] **D2** Enable `shared_prefill` for post-image prefix-restored Vision suffixes.
+- [x] **D1** Screened a shared 1D RoPE table. The end-to-end 74-token readout changed by 0.01 ms.
+- [x] **D2** Enabled shared prefill for text suffixes after cached image rows. Verified bitwise selected logits with two image grids and text.
 - [ ] **E1** Native 16-wide AVX-512 GQA-4 decode attention kernel (`full_attention_avx512.cpp`) for 4K–16K decode.
 - [ ] **E2** 16-wide FP16 KV packing + long-context `R=6`/`R=8` tiled attention trial.
 - [ ] **F1** Evaluate `-flto=auto` Release builds (verify ISA isolation + `--avx2` tests).
