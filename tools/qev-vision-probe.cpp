@@ -1,6 +1,6 @@
 #include "qwen35x/compiler/compiler.h"
 #include "qwen35x/runtime/cpu_engine.h"
-#include "systemone.h"
+#include "systemone_vision.h"
 #include "qev_vision_sidecar.h"
 
 #include <chrono>
@@ -98,11 +98,6 @@ int benchmark(int argc, char **argv) {
   return 0;
 }
 
-std::int32_t special(const QwenTokenizer &tokenizer, const std::string &text) {
-  auto tokens = systemone::encode(tokenizer, text);
-  require(tokens.size() == 1, "Qwen tokenizer did not encode " + text + " as a single token");
-  return tokens.front();
-}
 } // namespace
 
 int main(int argc, char **argv) try {
@@ -138,38 +133,22 @@ int main(int argc, char **argv) try {
   const auto cap = argc == 8 ? std::stoi(argv[7]) : QevVisionSidecar::max_supported_image_tokens;
   const auto weights = expand ? QevVisionWeights::expand_q8_to_f16 : QevVisionWeights::stored;
   QevVisionSidecar projector(argv[2], threads, cap, weights);
-  const auto vision_start = special(tokenizer, "<|vision_start|>");
-  const auto vision_end = special(tokenizer, "<|vision_end|>");
-  const auto image_pad = special(tokenizer, "<|image_pad|>");
-  constexpr std::string_view marker = "<image:bench>";
+  const auto vision_tokens = systemone::VisionTokens::load(tokenizer);
   std::ifstream input(argv[3]);
   require(bool(input), "Could not open requests file");
   for (std::string line; std::getline(input, line);) {
     if (line.empty()) continue;
     auto row = Json::parse(line);
     auto request = systemone::parse(row.at("request").dump(), "per_question");
-    require(request.encoding == "per_question", "The image probe uses one row per question");
-    auto state = systemone::state_text(request.state);
-    const auto place = state.find(marker);
-    require(place != std::string::npos && state.find(marker, place + marker.size()) == std::string::npos,
-            "Expected one <image:bench> marker in the state");
-    state.replace(place, marker.size(), "<|vision_start|><|image_pad|><|vision_end|>");
-    request.state = std::move(state);
+    systemone::place_image(request, true);
     systemone::prepare(request, tokenizer, *protocol, settings.max_context);
     const auto path = std::filesystem::path(argv[4]) / row.at("image").get<std::string>();
     const auto projected = projector.encode(read_image(path));
     auto image = projected.grid();
     const auto count = image.width * image.height;
-    std::size_t inputs = 0;
+    image.token_offset = systemone::expand_image_rows(request, vision_tokens, count, settings.max_context);
     for (std::size_t i = 0; i < request.rows.size(); ++i) {
-      auto &tokens = request.rows[i];
-      const auto pad = std::find(tokens.begin(), tokens.end(), image_pad);
-      require(pad != tokens.end() && pad != tokens.begin() && pad + 1 != tokens.end() &&
-              *(pad - 1) == vision_start && *(pad + 1) == vision_end &&
-              std::find(pad + 1, tokens.end(), image_pad) == tokens.end(), "Invalid Qwen image marker layout");
-      image.token_offset = static_cast<std::size_t>(pad - tokens.begin());
-      tokens.insert(pad + 1, count - 1, image_pad);
-      inputs += tokens.size();
+      const auto &tokens = request.rows[i];
       const auto &question = request.questions[i];
       const auto selected = std::span(protocol->ids).first(question.options.size());
       std::vector<float> logits;
@@ -177,7 +156,7 @@ int main(int argc, char **argv) try {
       request.answers[question.id] = systemone::answer(question, logits, *protocol);
     }
     std::cout << Json{{"id", row.at("id")}, {"answers", request.answers}, {"image_tokens", count},
-                     {"image_grid", {image.width, image.height}}, {"input_tokens", inputs}}.dump() << '\n';
+                     {"image_grid", {image.width, image.height}}, {"input_tokens", request.input_tokens}}.dump() << '\n';
   }
   if (input.bad() || !std::cout) throw std::runtime_error("Image probe input or output failed");
   return 0;

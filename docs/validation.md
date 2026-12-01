@@ -37,6 +37,16 @@ python tests/qev_vision_probe_test.py --probe build-vision/qev-vision-probe \
   --model-dir models/qev --projector /path/to/mmproj-qev-0.8b-Q8_0.gguf
 ```
 
+The HTTP test requires Pillow and the patched vision HTTP build. It compares
+CLI and HTTP decisions, uploads 4K PNG and JPEG inputs, and checks resized
+dimensions, cache reuse, mixed traffic and rejected uploads.
+
+```sh
+python tests/qev_vision_server_test.py --server build-vision/qwen35_cpu_server \
+  --probe build-vision/qev-vision-probe --model-dir models/qev \
+  --projector /path/to/mmproj-qev-0.8b-Q8_0.gguf
+```
+
 ## Browser contracts without model downloads
 
 ```sh

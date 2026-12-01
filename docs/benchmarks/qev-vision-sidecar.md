@@ -153,20 +153,17 @@ The runner appends `--profile-json`.
 
 ## Native HTTP integration
 
-Use the same encoder component in the native server behind an explicit startup
-option such as `--vision-sidecar PATH`. Verify the Qev profile and bind the
-sidecar and preprocessing settings to the configured native model identity.
-Load one projector per server instance. Accept a single inline PNG or JPEG
-through `POST /v1/systemone` and resolve its marker using the same projected
-grid as the probe. Have a bounded encoder worker own the projector and submit
-the resulting grid to the native inference queue. Give the worker its own
-CPU budget, measured against the server's mixed text and image workload.
+With the patched library and `QWEN35_LLAMA_VISION_EXPAND_Q8=ON` as shown
+above, configure `QWEN35_BUILD_SERVER_VISION=ON` and build
+`qwen35_cpu_server`. The server loads the original Q8_0 sidecar at startup
+and expands it to F16 by default. A dedicated worker passes owned
+embeddings to chunked prefill in the existing native scheduler. Concurrent
+text requests can continue through the scheduler while the image worker
+decodes, resizes and projects an upload.
 
-For repeated frames, cache the projected grid by the image bytes, projector
-identity, precision mode and preprocessing settings. A 196-token F32 grid is
-at most 802,816 bytes for embeddings. A 32-entry cache would require at most
-24.5 MiB for those rows. Share a single owned grid across the questions of
-one request. Extend native text prefix reuse only after image-aware request
-state and keys include the grid identity. Measure mixed text/image load,
-startup, memory, uncached latency and cache hits when the endpoint lands.
-The current implementation exercises local decisions and encoder benchmarks.
+The server shares projected rows across questions and caches up to 32 grids
+by their uploaded bytes. A maximum-sized F32 grid holds 802,816 bytes of
+embeddings, for at most 24.5 MiB across the 32 cached grids. The HTTP
+regression exercises 3840 × 2160 PNG and JPEG uploads and mixed traffic.
+The timing table above measures the standalone image encoder. See the
+[HTTP build and request examples](../server.md#qev-image-decisions).

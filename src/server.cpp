@@ -11,6 +11,7 @@
 #include "server_responses.h"
 #include "server_batch_db.h"
 #include "server_batch_tuning.h"
+#include "server_vision.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -54,6 +55,7 @@ struct Job : server::Request {
   std::atomic<bool> cancelled{false};
   std::size_t prompt_count = 0, limit = 0;
   std::optional<systemone::Request> decision;
+  std::unique_ptr<server::VisionRequest> vision;
   bool classify = false;
   std::size_t question = 0;
   std::size_t decision_prefix = 0, cached_tokens = 0;
@@ -89,6 +91,7 @@ class Service {
   std::shared_ptr<const server::TokenVocabulary> vocabulary_;
   std::unique_ptr<CpuEngine> engine_;
   std::optional<systemone::Config> decision_;
+  std::optional<systemone::VisionTokens> vision_tokens_;
   server::Classifier classifier_;
   std::size_t max_context_;
   server::BatchTuning tuning_;
@@ -99,10 +102,42 @@ class Service {
   Json cache_snapshot_;
   std::mutex mutex_;
   std::condition_variable wake_;
-  std::deque<std::shared_ptr<Job>> pending_;
+  std::list<std::shared_ptr<Job>> pending_;
   bool stopping_ = false;
-  std::size_t outstanding_ = 0;
+  std::size_t outstanding_ = 0, outstanding_images_ = 0;
   std::thread worker_;
+#ifdef QWEN35_BUILD_SERVER_VISION
+  std::unique_ptr<QevVisionSidecar> encoder_;
+  std::list<std::shared_ptr<Job>> images_waiting_;
+  std::condition_variable_any image_wake_;
+  std::jthread image_worker_;
+
+  void encode_images(std::stop_token stop) {
+    server::VisionCache cache;
+    for (;;) {
+      std::list<std::shared_ptr<Job>> ready;
+      {
+        std::unique_lock lock(mutex_);
+        if (!image_wake_.wait(lock, stop, [&] { return !images_waiting_.empty(); })) return;
+        ready.splice(ready.end(), images_waiting_, images_waiting_.begin());
+      }
+      auto &job = ready.front();
+      auto &request = *job->vision;
+      if (!stop.stop_requested() && !job->cancelled) {
+        try { cache.encode(request, *encoder_); }
+        catch (const std::invalid_argument &e) { request.error_status = 400; request.error = e.what(); }
+        catch (const std::exception &e) { request.error_status = 500; request.error = e.what(); }
+      }
+      if (stop.stop_requested()) job->cancelled = true;
+      {
+        std::lock_guard lock(mutex_);
+        pending_.splice(pending_.end(), ready);
+      }
+      wake_.notify_one();
+    }
+  }
+#endif
+
   void configure_cache(CpuRequestSpec &spec, std::size_t candidate) {
     if (!automatic_prefix_ || !prefix_budget_) return;
     spec.prefix = engine_->find_prefix(spec.prompt_tokens, spec.trust_namespace, spec.draft_mode);
@@ -128,7 +163,7 @@ class Service {
   void configure_readout(CpuRequestSpec &spec, const std::shared_ptr<Job> &job) {
     spec.max_new_tokens = 1;
     spec.forced_output_tokens = {job->readout_ids.front()};
-    if (selected_decision_head_) {
+    if (selected_decision_head_ || job->vision) {
       spec.selected_logit_tokens = job->readout_ids;
       spec.selected_logits_callback = Job::capture_selected;
       spec.selected_logits_callback_context = job.get();
@@ -142,8 +177,14 @@ class Service {
     job->option_logits.clear();
     CpuRequestSpec spec;
     spec.prompt_tokens = job->decision->rows[job->question];
-    spec.trust_namespace = "local-server-qev";
-    configure_cache(spec, job->decision_prefix);
+    if (job->vision) {
+      const auto &image = job->vision->image;
+      spec.image = CpuImagePrompt{job->vision->offset, image->width, image->height,
+                                 std::shared_ptr<const std::vector<float>>(image, &image->rows)};
+    } else {
+      spec.trust_namespace = "local-server-qev";
+      configure_cache(spec, job->decision_prefix);
+    }
     configure_readout(spec, job);
     return engine_->submit(std::move(spec), error);
   }
@@ -151,6 +192,7 @@ class Service {
     {
       const auto snapshot = cache_stats();
       std::lock_guard lock(mutex_); cache_snapshot_ = snapshot; --outstanding_;
+      if (job->vision) --outstanding_images_;
     }
     if (job->response_record) job->response_record->finish(reply);
     job->ready(reply);
@@ -160,7 +202,7 @@ class Service {
   void run() {
     std::vector<Active> active;
     for (;;) {
-      std::deque<std::shared_ptr<Job>> pending;
+      std::list<std::shared_ptr<Job>> pending;
       bool stopping;
       {
         std::unique_lock lock(mutex_);
@@ -174,9 +216,18 @@ class Service {
         try {
           std::string error;
           if (job->decision) {
-            try { systemone::prepare(*job->decision, tokenizer_, *decision_, max_context_); }
+            if (job->vision && job->vision->error_status) {
+              finish(job, failure(job->vision->error_status, job->vision->error)); continue;
+            }
+            try {
+              systemone::prepare(*job->decision, tokenizer_, *decision_, max_context_);
+              if (job->vision) {
+                const auto &image = *job->vision->image;
+                job->vision->offset = systemone::expand_image_rows(*job->decision, *vision_tokens_,
+                                                                  image.width * image.height, max_context_);
+              } else job->decision_prefix = systemone::common_prefix_tokens(job->decision->rows);
+            }
             catch (const std::exception &e) { finish(job, failure(400, e.what())); continue; }
-            job->decision_prefix = systemone::common_prefix_tokens(job->decision->rows);
             auto id = submit_decision(job, error);
             if (!id) { finish(job, failure(400, error)); continue; }
             active.push_back({id, job, {}}); continue;
@@ -347,6 +398,12 @@ class Service {
                   {"model", model_name}, {"answers", decision.answers},
                   {"usage", {{"input_tokens", decision.input_tokens}, {"output_tokens", 0}}},
                   {"cache", {{"read_tokens", job->cached_tokens}}}, {"latency_ms", elapsed}}};
+                if (reply.status == 200 && job->vision) {
+                  const auto &image = *job->vision->image;
+                  constexpr auto pixels = QevVisionSidecar::pixels_per_image_token_side;
+                  reply.body["image"] = {{"width", image.width * pixels}, {"height", image.height * pixels},
+                                         {"tokens", image.width * image.height}, {"cached", job->vision->cached}};
+                }
               } catch (const std::exception &e) { reply = failure(500, e.what()); }
             } else {
             try {
@@ -380,7 +437,8 @@ class Service {
     }
   }
 public:
-  Service(const CpuLoadOptions &load, CpuEngineConfig &config, bool auto_decision_head, bool automatic_prefix, std::size_t fixed_width, bool tune_chunk)
+  Service(const CpuLoadOptions &load, CpuEngineConfig &config, bool auto_decision_head, bool automatic_prefix,
+          std::size_t fixed_width, bool tune_chunk, const server::VisionOptions &vision)
       : max_context_(config.max_context), automatic_prefix_(automatic_prefix),
         prefix_budget_(config.max_prefix_bytes), mtp_enabled_(!load.mtp_weights_path.empty()) {
     std::string error;
@@ -392,6 +450,20 @@ public:
     auto model = CpuModel::load(*profile, load, error);
     if (!model) throw std::runtime_error(error);
     const auto architecture = text_architecture(*profile);
+    if (!vision.sidecar.empty()) {
+#ifdef QWEN35_BUILD_SERVER_VISION
+      if (!decision_ || architecture != TextArchitecture::qwen35_0_8b || !model->supports_selected_logits() ||
+          profile->text.interleaved_rope_sections != std::array<int, 3>{11, 11, 10})
+        throw std::runtime_error("Vision requires a native Qev 0.8B model with multimodal RoPE and selected logits");
+      vision_tokens_ = systemone::VisionTokens::load(tokenizer_);
+      encoder_ = std::make_unique<QevVisionSidecar>(vision.sidecar, vision.threads,
+                  QevVisionSidecar::max_supported_image_tokens, vision.weights);
+      std::cout << "System One vision: " << vision.threads << " encoder threads, "
+                << (vision.weights == QevVisionWeights::stored ? "stored weights" : "Q8_0 expanded to F16") << '\n';
+#else
+      throw std::runtime_error("Rebuild with QWEN35_BUILD_SERVER_VISION=ON to use --vision-sidecar");
+#endif
+    }
     if (std::string(model->weight_format()).starts_with("gguf-"))
       model_name = "Qwen3.5-0.8B-GGUF";
     else if (architecture == TextArchitecture::qwen35_2b)
@@ -405,20 +477,38 @@ public:
     engine_ = CpuEngine::create(model, config, error);
     if (!engine_) throw std::runtime_error(error);
     cache_snapshot_ = cache_stats();
+#ifdef QWEN35_BUILD_SERVER_VISION
+    if (encoder_) image_worker_ = std::jthread([this](std::stop_token stop) { encode_images(stop); });
+#endif
     worker_ = std::thread([this] { run(); });
   }
   ~Service() {
+#ifdef QWEN35_BUILD_SERVER_VISION
+    if (image_worker_.joinable()) { image_worker_.request_stop(); image_worker_.join(); }
+#endif
     { std::lock_guard lock(mutex_); stopping_ = true; }
     wake_.notify_one(); worker_.join();
   }
   bool enqueue(std::shared_ptr<Job> job) {
     std::lock_guard lock(mutex_);
     if (stopping_ || outstanding_ >= 64) return false;
-    ++outstanding_; pending_.push_back(std::move(job)); wake_.notify_one(); return true;
+#ifdef QWEN35_BUILD_SERVER_VISION
+    if (job->vision) {
+      if (outstanding_images_ >= server::vision_request_slots) return false;
+      images_waiting_.push_back(std::move(job));
+      ++outstanding_images_;
+      ++outstanding_;
+      image_wake_.notify_one();
+      return true;
+    }
+#endif
+    pending_.push_back(std::move(job));
+    ++outstanding_; wake_.notify_one(); return true;
   }
   const server::BatchTuning &batch_tuning() const { return tuning_; }
   bool classifier_enabled() const { return !classifier_.tokens.empty(); }
   bool decisions_enabled() const { return decision_.has_value(); }
+  bool vision_enabled() const { return vision_tokens_.has_value(); }
   Json cache_status() { std::lock_guard lock(mutex_); return cache_snapshot_; }
 };
 
@@ -441,6 +531,7 @@ int main(int argc, char **argv) try {
   config.max_decode_batch_size = 16; config.shared_kv_pages = true;
   std::string host = "127.0.0.1";
   std::string decision_encoding = "joint";
+  server::VisionOptions vision;
   bool auto_decision_head = true, automatic_prefix = true, tune_chunk = false;
   int port = 8080;
   for (int i = 1; i < argc; ++i) {
@@ -450,6 +541,7 @@ int main(int argc, char **argv) try {
         "[--mtp-weights FILE] [--mtp-depth 1..4] (4B MTP only)\n"
         "[--host 127.0.0.1] [--port 8080] [--max-context 8192] [--residents 16]\n"
         "[--decision-encoding joint|per_question] (qev_config.json required)\n"
+        "[--vision-sidecar FILE] [--vision-threads N] [--vision-weights expand-q8|stored] (vision build)\n"
         "[--prefill-requests 1..8] [--decision-head auto|full] [--prefill-chunk auto|N] (auto probes short qev decisions; default adaptive)\n"
         "[--prefix-cache auto|off] [--prefix-cache-mib 256]\n"
         "GET /health, GET /v1/models, GET /v1/cache, POST /v1/responses (stored response subresources available)\n"
@@ -468,6 +560,16 @@ int main(int argc, char **argv) try {
     else if (key == "--mtp-weights") load.mtp_weights_path = value;
     else if (key == "--mtp-depth") config.mtp_max_tokens = number();
     else if (key == "--threads") config.threads = value == "auto" ? 0 : number();
+    else if (key == "--vision-sidecar") vision.sidecar = value;
+    else if (key == "--vision-threads") {
+      vision.threads = number();
+      if (vision.threads > 64) throw std::runtime_error("--vision-threads must be <=64");
+    }
+    else if (key == "--vision-weights") {
+      if (value == "expand-q8") vision.weights = QevVisionWeights::expand_q8_to_f16;
+      else if (value == "stored") vision.weights = QevVisionWeights::stored;
+      else throw std::runtime_error("Invalid vision weight mode");
+    }
     else if (key == "--batch-width") batch_width = value == "auto" ? 0 : number();
     else if (key == "--batch-db") batch_db = value;
     else if (key == "--prefix-cache") {
@@ -509,12 +611,14 @@ int main(int argc, char **argv) try {
     throw std::runtime_error("Set QWEN35_API_KEY before binding a non-loopback interface");
   if (batch_width > config.max_resident_requests) throw std::runtime_error("--batch-width exceeds --residents");
   server::load_chat_template(load.model_dir);
-  Service service(load, config, auto_decision_head, automatic_prefix, batch_width, tune_chunk);
+  Service service(load, config, auto_decision_head, automatic_prefix, batch_width, tune_chunk, vision);
   BatchService batches(service, batch_db, config.max_context, service.batch_tuning().width, decision_encoding);
   server::ResponseStore responses;
   httplib::Server http;
   http.new_task_queue = [] { return new httplib::ThreadPool(32, 32, 64); };
-  http.set_payload_max_length(4 * 1024 * 1024 + 16384);
+  constexpr std::size_t upload_body_limit = 4 * 1024 * 1024 + 16384;
+  constexpr std::size_t json_body_limit = 256 * 1024;
+  http.set_payload_max_length(upload_body_limit);
   http.set_read_timeout(10, 0); http.set_write_timeout(10, 0); http.set_keep_alive_max_count(1);
   auto send = [](httplib::Response &response, const Reply &reply, bool messages = false) {
     response.status = reply.status;
@@ -526,14 +630,19 @@ int main(int argc, char **argv) try {
     send(response, failure(401, "Unauthorized"), messages); return false;
   };
   http.set_pre_routing_handler([&](const httplib::Request &req, httplib::Response &res) {
-    if (req.method == "POST" && req.path != "/v1/files" &&
-        req.get_header_value_u64("Content-Length") > 262144) {
-      send(res,failure(413,"Request body exceeds 256 KiB")); return httplib::Server::HandlerResponse::Handled;
+    if (req.method == "POST" && req.path != "/v1/files") {
+      const bool image_route = service.vision_enabled() && req.path == "/v1/systemone";
+      if (image_route && !authorized(req, res)) return httplib::Server::HandlerResponse::Handled;
+      if (req.get_header_value_u64("Content-Length") > (image_route ? upload_body_limit : json_body_limit)) {
+        send(res, failure(413, image_route ? "System One upload body exceeds its limit" : "Request body exceeds 256 KiB"));
+        return httplib::Server::HandlerResponse::Handled;
+      }
     }
     return httplib::Server::HandlerResponse::Unhandled;
   });
   http.set_pre_request_handler([&](const httplib::Request &req, httplib::Response &res) {
-    if (req.path != "/v1/files" && (req.body.size()>262144 || req.is_multipart_form_data())) {
+    const bool image_route = service.vision_enabled() && req.path == "/v1/systemone";
+    if (req.path != "/v1/files" && (req.is_multipart_form_data() || (!image_route && req.body.size() > json_body_limit))) {
       send(res,failure(413,"Invalid or oversized request body")); return httplib::Server::HandlerResponse::Handled;
     }
     return httplib::Server::HandlerResponse::Unhandled;
@@ -679,7 +788,27 @@ int main(int argc, char **argv) try {
     if (!authorized(request, response)) return;
     if (!service.decisions_enabled()) { send(response, failure(400, "This model has no supported qev_config.json")); return; }
     auto job = std::make_shared<Job>();
-    try { job->decision = systemone::parse(request.body, decision_encoding); }
+    try {
+      auto body = Json::parse(request.body);
+      if (auto images = body.find("images"); images != body.end()) {
+        systemone::require(service.vision_enabled(), "System One images require a configured vision sidecar");
+        systemone::require(images->is_array() && images->size() == 1 && (*images)[0].is_string(),
+                           "Expected exactly one image data URL");
+        const auto &url = (*images)[0].get_ref<const std::string &>();
+        if (request.body.size() - url.size() > json_body_limit)
+          throw server::VisionUploadTooLarge("System One metadata exceeds 256 KiB");
+        job->vision = std::make_unique<server::VisionRequest>();
+        job->vision->bytes = server::parse_image_data_url(url);
+        body.erase(images);
+        job->decision = systemone::parse_request(body, "per_question");
+        systemone::place_image(*job->decision);
+      } else {
+        if (request.body.size() > json_body_limit)
+          throw server::VisionUploadTooLarge("Request body exceeds 256 KiB");
+        job->decision = systemone::parse_request(body, decision_encoding);
+      }
+    }
+    catch (const server::VisionUploadTooLarge &e) { send(response, failure(413, e.what())); return; }
     catch (const std::exception &e) { send(response, failure(400, e.what())); return; }
     dispatch(job, request, response);
   });

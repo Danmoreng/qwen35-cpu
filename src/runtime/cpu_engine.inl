@@ -79,6 +79,65 @@ struct CpuPrefix::Impl {
   bool has_mtp() const noexcept { return !mtp_keys.empty(); }
 };
 
+namespace {
+bool image_profile(const ModelProfile &profile, const RuntimeDims &dims) {
+  return text_architecture(profile) == TextArchitecture::qwen35_0_8b &&
+         dims.rope_dim == 64 && profile.text.interleaved_rope_sections == std::array<int, 3>{11, 11, 10};
+}
+
+bool valid_image_grid(const CpuImagePatchGrid &image, std::size_t tokens, std::size_t hidden, std::string &error) {
+  if (image.width == 0 || image.height == 0 || image.token_offset == 0 || image.token_offset >= tokens ||
+      image.width > (tokens - image.token_offset - 1) / image.height) {
+    error = "Image grid must fit between text tokens in the prompt.";
+    return false;
+  }
+  if (image.embeddings.size() % hidden != 0 || image.embeddings.size() / hidden != image.width * image.height ||
+      !std::all_of(image.embeddings.begin(), image.embeddings.end(), [](float v) { return std::isfinite(v); })) {
+    error = "Image embeddings must contain one finite model-width row per image patch.";
+    return false;
+  }
+  return true;
+}
+
+void set_image_rope(ModelState &state, const CpuImagePatchGrid &image, std::size_t tokens,
+                    const std::array<int, 3> &sections) {
+  const auto pairs = state.rope_inverse_frequency.size();
+  const auto image_end = image.token_offset + image.width * image.height;
+  const auto text_after_image = image.token_offset + std::max(image.width, image.height);
+  // KV and recurrent cursors advance by row count. The following text rotary
+  // position starts after the largest side of the merged image grid.
+  for (auto position = image.token_offset; position < tokens; ++position) {
+    std::array<std::size_t, 3> coordinates;
+    if (position < image_end) {
+      const auto patch = position - image.token_offset;
+      coordinates = {image.token_offset, image.token_offset + patch / image.width,
+                     image.token_offset + patch % image.width};
+    } else {
+      coordinates.fill(text_after_image + (position - image_end));
+    }
+    for (std::size_t pair = 0; pair < pairs; ++pair) {
+      const auto axis = pair % 3;
+      const auto coordinate = coordinates[pair / 3 < static_cast<std::size_t>(sections[axis]) ? axis : 0];
+      const auto angle = static_cast<float>(coordinate) * state.rope_inverse_frequency[pair];
+      state.rope_cosine[position * pairs + pair] = std::cos(angle);
+      state.rope_sine[position * pairs + pair] = std::sin(angle);
+    }
+  }
+}
+
+struct ImageChunk {
+  std::span<const float> rows;
+  std::size_t offset = 0;
+};
+
+ImageChunk image_chunk(const CpuImagePatchGrid &image, std::size_t start, std::size_t count, std::size_t hidden) {
+  const auto first = std::max(start, image.token_offset);
+  const auto last = std::min(start + count, image.token_offset + image.width * image.height);
+  if (first >= last) return {};
+  return {image.embeddings.subspan((first - image.token_offset) * hidden, (last - first) * hidden), first - start};
+}
+} // namespace
+
 struct CpuEngine::Impl {
   struct Sequence {
     CpuRequestSpec spec;
@@ -345,6 +404,9 @@ struct CpuEngine::Impl {
         s.state.rope_cosine[p * half + i] = std::cos(angle);
         s.state.rope_sine[p * half + i] = std::sin(angle);
       }
+    if (s.spec.image)
+      set_image_rope(s.state, s.spec.image->grid(), s.spec.prompt_tokens.size(),
+                     model->impl_->profile.text.interleaved_rope_sections);
     for (const auto &layer : model->impl_->weights.layers) {
       if (layer.is_linear) {
         auto &state = s.state.linear_states.emplace_back();
@@ -622,7 +684,7 @@ struct CpuEngine::Impl {
 
   bool short_readout(const Sequence &s) const {
     auto remaining = s.spec.prompt_tokens.size() - s.result.committed_tokens;
-    return !s.spec.selected_logit_tokens.empty() && remaining > 0 && remaining <= 128;
+    return !s.spec.image && !s.spec.selected_logit_tokens.empty() && remaining > 0 && remaining <= 128;
   }
 
   bool shared_prefill(const std::vector<CpuRequestId> &ids, std::string &error) {
@@ -738,12 +800,13 @@ struct CpuEngine::Impl {
           s.result.committed_tokens + count == s.spec.prompt_tokens.size();
       const auto position = s.result.committed_tokens;
       const auto *tokens = s.spec.prompt_tokens.data() + position;
+      const auto image = s.spec.image ? image_chunk(s.spec.image->grid(), position, count, d.hidden) : ImageChunk{};
       ok = run_forward_cpu_q8_batch(
           context.get(), w, d, s.state,
           tokens, count, static_cast<int>(position), predict && !selected, s.logits,
           greedy ? &sampling : nullptr, nullptr, error,
           (publish || (selected && predict)) ? &prefix_hidden : nullptr, {},
-          s.mtp ? &mtp_prefill_hidden : nullptr);
+          s.mtp ? &mtp_prefill_hidden : nullptr, image.rows, image.offset);
       if (ok && s.mtp)
         ok = advance_mtp_cache(s, position, {tokens, count}, mtp_prefill_hidden, stats.mtp_prefill_ms, error);
       if(ok && selected && predict)
@@ -868,6 +931,14 @@ CpuRequestId CpuEngine::submit(CpuRequestSpec spec, std::string &error) {
       !impl_->model->supports_selected_logits())) {
     error="Selected readout requires a Q4 DOT4 head, valid token IDs, its own callback and one forced token.";
     return 0;
+  }
+  if (spec.image) {
+    if (!selected || spec.prefix || spec.register_prefix_tokens || spec.draft_mode != CpuDraftMode::off ||
+        !image_profile(impl_->model->impl_->profile, d)) {
+      error = "Image prompts require fresh Qwen3.5-0.8B selected-logit prefill.";
+      return 0;
+    }
+    if (!valid_image_grid(spec.image->grid(), spec.prompt_tokens.size(), d.hidden, error)) return 0;
   }
   if (impl_->config.max_queued_requests) {
     const auto queued = std::count_if(impl_->requests.begin(), impl_->requests.end(),

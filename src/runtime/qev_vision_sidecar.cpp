@@ -1,5 +1,6 @@
 #include "qev_vision_sidecar.h"
 
+#include <hash/hash.h>
 #include <mtmd-image.h>
 #include <stb/stb_image.h>
 
@@ -8,7 +9,6 @@
 namespace qwen35x {
 namespace {
 constexpr int decoder_width = 1024;
-constexpr int merged_patch_size = 32;
 constexpr std::int64_t max_image_pixels = 20'000'000;
 constexpr int max_image_dimension = 46'000; // clip_image_size::area limit
 using Clip = std::unique_ptr<clip_ctx, decltype(&clip_free)>;
@@ -60,6 +60,10 @@ QevVisionSidecar::QevVisionSidecar(const std::filesystem::path &path, int thread
 
 QevVisionSidecar::~QevVisionSidecar() = default;
 
+std::string qev_image_digest(std::span<const unsigned char> image_bytes) {
+  return hash_sha256_hex(image_bytes.data(), image_bytes.size());
+}
+
 QevImageEmbeddings QevVisionSidecar::encode(std::span<const unsigned char> image_bytes) {
   if (image_bytes.empty() || image_bytes.size() > max_image_bytes) {
     throw std::invalid_argument("Expected an image of at most 16 MiB");
@@ -74,7 +78,8 @@ QevImageEmbeddings QevVisionSidecar::encode(std::span<const unsigned char> image
   const auto target = mtmd_image_preprocessor_dyn_size::get_target_size(
       impl_->preprocess.hparams, {width, height});
   if (target.width <= 0 || target.height <= 0 ||
-      std::int64_t{target.width} * target.height > impl_->max_image_tokens * merged_patch_size * merged_patch_size) {
+      std::int64_t{target.width} * target.height >
+          impl_->max_image_tokens * pixels_per_image_token_side * pixels_per_image_token_side) {
     throw std::invalid_argument("Image aspect ratio exceeds the Qev image token budget");
   }
   int x = 0, y = 0;

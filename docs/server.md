@@ -123,7 +123,7 @@ print(response.output_text)
 | Tool calls | Client functions using the documented object schemas, up to eight definitions and one call per turn. Parallel calls and hosted tools require additional orchestration. |
 | Log probabilities | Positive `top_logprobs` and `message.output_text.logprobs` are unsupported. Full logits exist internally. The server needs the selected token and normalized alternatives from the sampler, including alignment with decoded output and streaming. |
 | Reasoning and compaction | This formatter uses thinking-disabled Qwen text generation. Effort budgets, reasoning output and compatible opaque compaction items require different model/runtime behavior. The compact endpoint returns 501. |
-| Images, audio and files | The text checkpoint has no vision/audio frontend. File extraction, retrieval, ASR and TTS require separate processing or models. |
+| Images, audio and files | The optional Qev sidecar enables images for System One Decisions. File extraction, retrieval, ASR and TTS require separate processing or models. |
 | Hosted services | Web/file search, code execution, managed prompts, vector stores, external MCP and cloud service tiers require service integrations. Requests for unsupported options return an error. |
 | State and transport | The HTTP/SSE implementation supports process-local response IDs. Durable conversations, cross-replica routing, 24-hour cache retention, WebSocket sessions and webhooks need storage or transport work. |
 
@@ -386,9 +386,10 @@ curl http://127.0.0.1:8080/v1/systemone -H 'Content-Type: application/json' -d '
   }}'
 ```
 
-The request accepts `state` (string/object/array), `questions` (1..32 named
+The text request accepts `state` (string/object/array), `questions` (1..32 named
 questions), optional `encoding`, and optional `model` (accepted and ignored,
-as in the publisher's System One API). Other top-level fields are rejected.
+as in the publisher's System One API). A configured vision server also accepts
+the image field described [below](#qev-image-decisions).
 Question and option insertion order is preserved. Structured states use the
 publisher's JSON spacing and index annotation for arrays of eight or more
 elements. Tokenization uses NFC and the model's Qwen regex variant.
@@ -456,11 +457,76 @@ tiled attention and could change probabilities and scores. See the
 [AVX2 tuning study](benchmarks/qev-avx2-cloud.md) for the regression and measurements.
 
 The existing body/context bounds apply. Rendered state <=64 KiB and evaluated
-input tokens <=131,072 per request; context overflow fails explicitly, without
-truncation. Images, streaming and chat templates are unsupported for decisions.
-The server uses only native CPU code; Python and decider-ai are optional test
-dependencies. Build the engine revision named by the model card, since earlier
-release binaries predate this endpoint.
+input tokens <=131,072 per request. Requests that exceed the context receive
+an error. System One returns one JSON response per request.
+
+### Qev image Decisions
+
+Build the patched CPU vision library and configure the native server with
+`QWEN35_BUILD_SERVER_VISION=ON` using the
+[sidecar build instructions](benchmarks/qev-vision-sidecar.md#run-the-encoder).
+Download the original `mmproj-qev-0.8b-Q8_0.gguf` alongside the existing
+native Qev model directory. The server expands its Q8_0 matrices to F16 in
+RAM at startup. The same file can run in its stored precision with
+`--vision-weights stored`. [Pinned Labqoat Q8_0 sidecar](https://huggingface.co/labqoat/qev-0.8b-GGUF/blob/9550cc0d3f0e8f651cced8469ddfb89acc58c26d/mmproj-qev-0.8b-Q8_0.gguf)
+
+```sh
+cmake -S . -B build-vision -DQWEN35_BUILD_SERVER_VISION=ON
+cmake --build build-vision --target qwen35_cpu_server
+build-vision/qwen35_cpu_server --model-dir models/qev --threads 8 \
+  --vision-sidecar /path/to/mmproj-qev-0.8b-Q8_0.gguf --vision-threads 8
+```
+
+For an installed vision binary, make the matching shared libraries from
+`llama-build/bin` available to the loader, for example through
+`LD_LIBRARY_PATH` on Linux.
+
+`--vision-threads` defaults to 4. The example gives the text and image
+workers eight threads each on a host with at least 16 physical cores.
+The image worker decodes, resizes and projects one image at a time. It
+hands the projected grid to the native inference queue. All questions in
+the request share that grid. The worker keeps up to 32 projected grids in
+a process-local cache keyed by the SHA-256 of the uploaded image bytes.
+Up to eight image jobs can be outstanding, inside the server's overall
+64-job limit.
+
+Send a single `data:image/png;base64,...` or `data:image/jpeg;base64,...`
+string in the top-level `images` array. Put one `<image:name>` marker where
+the image belongs in the state, or omit it to append the image after the
+state. Image requests use `per_question` encoding and the selected-logit
+readout.
+
+```sh
+python3 - screenshot.png <<'PY'
+import base64, json, os, sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+path = Path(sys.argv[1])
+mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+url = f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+payload = {
+    "state": "Use this screenshot to answer. <image:shot>",
+    "images": [url],
+    "questions": {"error": {"type": "noul", "instructions": "Is an error dialog visible?"}},
+}
+headers = {"Content-Type": "application/json"}
+if key := os.getenv("QWEN35_API_KEY"):
+    headers["Authorization"] = f"Bearer {key}"
+req = Request("http://127.0.0.1:8080/v1/systemone", json.dumps(payload).encode(), headers)
+with urlopen(req) as response:
+    print(response.read().decode())
+PY
+```
+
+The upload can contain up to 3 MiB of compressed image data and 20 megapixels.
+The complete JSON body is capped at 4 MiB plus 16 KiB, including base64.
+The encoder resizes the decoded pixels to multiples of 32 with approximately
+the original aspect ratio and a cap of 196 image tokens. Large square images
+become 448 × 448. A 3840 × 2160 image becomes 576 × 320 with 180 tokens.
+The response's `image` object gives the resized `width` and `height`,
+`tokens`, and whether the projected grid came from the cache (`cached`).
+Use these dimensions when evaluating decisions on small screenshot text.
 
 ## Sampling (v0.1.1+)
 
@@ -487,7 +553,7 @@ API extensions, not standard OpenAI completions parameters.
 
 - Default 16 residents and decode batch limit 16; `--residents` accepts 1..64.
 - At most 64 outstanding service jobs; HTTP pool has 32 workers and 64 queued sockets.
-- Request body <=256 KiB except batch file uploads; raw prompt <=64 KiB; context includes generated inputs.
+- Request body <=256 KiB for ordinary JSON requests. Batch files and configured System One image uploads have separate limits. Raw prompt <=64 KiB. Context includes generated inputs.
 - Default context 8192, adjustable with `--max-context`.
 - Five-minute HTTP request deadline; disconnects and deadlines cancel engine work
   at a scheduler boundary. JSON responses accumulate output up to the requested

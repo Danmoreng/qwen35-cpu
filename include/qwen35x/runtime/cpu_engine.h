@@ -2,6 +2,7 @@
 
 #include "qwen35x/runtime/options.h"
 #include <array>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <stdexcept>
@@ -112,6 +113,18 @@ struct CpuImagePatchGrid {
   std::span<const float> embeddings;
 };
 
+// Shared, immutable rows keep an image alive across queued prefill steps.
+struct CpuImagePrompt {
+  std::size_t token_offset = 0;
+  std::size_t width = 0;
+  std::size_t height = 0;
+  std::shared_ptr<const std::vector<float>> embeddings;
+
+  CpuImagePatchGrid grid() const {
+    return {token_offset, width, height, embeddings ? std::span<const float>(*embeddings) : std::span<const float>{}};
+  }
+};
+
 struct CpuRequestSpec {
   std::vector<std::int32_t> prompt_tokens;
   std::vector<std::int32_t> forced_output_tokens;
@@ -138,6 +151,8 @@ struct CpuRequestSpec {
   std::size_t register_prefix_tokens = 0;
   CpuDraftMode draft_mode = CpuDraftMode::off;
   std::vector<std::int32_t> draft_source_tokens;
+  // Single-image selected readout with fresh prefill state.
+  std::optional<CpuImagePrompt> image;
 };
 struct CpuRequestResult {
   CpuRequestStatus status = CpuRequestStatus::prefill;

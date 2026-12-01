@@ -5,11 +5,7 @@ bool CpuEngine::prefill_image_logits(std::span<const std::int32_t> tokens, const
   logits.clear();
   const auto &model = *impl_->model->impl_;
   const auto &dims = model.dims;
-  const auto &sections = model.profile.text.interleaved_rope_sections;
-  const auto rotary_pairs = static_cast<std::size_t>(dims.rope_dim / 2);
-  if (text_architecture(model.profile) != TextArchitecture::qwen35_0_8b ||
-      !impl_->model->supports_selected_logits() || rotary_pairs != 32 ||
-      sections != std::array<int, 3>{11, 11, 10}) {
+  if (!image_profile(model.profile, dims) || !impl_->model->supports_selected_logits()) {
     error = "Image prefill requires the native Qwen3.5-0.8B interleaved RoPE profile and selected logits.";
     return false;
   }
@@ -20,18 +16,7 @@ bool CpuEngine::prefill_image_logits(std::span<const std::int32_t> tokens, const
     error = "Invalid image prompt or selected output token IDs.";
     return false;
   }
-  if (image.width == 0 || image.height == 0 || image.token_offset == 0 || image.token_offset >= tokens.size() ||
-      image.width > (tokens.size() - image.token_offset - 1) / image.height) {
-    error = "Image grid must fit between text tokens in the prompt.";
-    return false;
-  }
-  const auto image_rows = image.width * image.height;
-  const auto hidden_size = static_cast<std::size_t>(dims.hidden);
-  if (image.embeddings.size() % hidden_size != 0 || image.embeddings.size() / hidden_size != image_rows ||
-      !std::all_of(image.embeddings.begin(), image.embeddings.end(), [](float v) { return std::isfinite(v); })) {
-    error = "Image embeddings must contain one finite model-width row per image patch.";
-    return false;
-  }
+  if (!valid_image_grid(image, tokens.size(), dims.hidden, error)) return false;
 
   try {
     Impl::Sequence sequence;
@@ -40,28 +25,7 @@ bool CpuEngine::prefill_image_logits(std::span<const std::int32_t> tokens, const
     sequence.spec.sampling.seed = 0;
     if (!impl_->initialize(sequence, error)) return false;
     auto &state = sequence.state;
-    const auto image_end = image.token_offset + image_rows;
-    const auto text_after_image = image.token_offset + std::max(image.width, image.height);
-    // The KV and recurrent cursors advance by row count. The rotary text
-    // position resumes after the largest side of the merged image grid.
-    for (auto position = image.token_offset; position < tokens.size(); ++position) {
-      std::array<std::size_t, 3> coordinates;
-      if (position < image_end) {
-        const auto patch = position - image.token_offset;
-        coordinates = {image.token_offset, image.token_offset + patch / image.width,
-                       image.token_offset + patch % image.width};
-      } else {
-        const auto suffix_position = text_after_image + (position - image_end);
-        coordinates.fill(suffix_position);
-      }
-      for (std::size_t pair = 0; pair < rotary_pairs; ++pair) {
-        const auto axis = pair % 3;
-        const auto coordinate = coordinates[pair / 3 < static_cast<std::size_t>(sections[axis]) ? axis : 0];
-        const auto angle = static_cast<float>(coordinate) * state.rope_inverse_frequency[pair];
-        state.rope_cosine[position * rotary_pairs + pair] = std::cos(angle);
-        state.rope_sine[position * rotary_pairs + pair] = std::sin(angle);
-      }
-    }
+    set_image_rope(state, image, tokens.size(), model.profile.text.interleaved_rope_sections);
 
     const auto chunk = impl_->config.prefill_chunk_size ? impl_->config.prefill_chunk_size :
                        (tokens.size() <= 128 ? 64U : 128U);
@@ -69,18 +33,10 @@ bool CpuEngine::prefill_image_logits(std::span<const std::int32_t> tokens, const
     for (std::size_t position = 0; position < tokens.size();) {
       const auto count = detail::prefill_chunk_token_count(position, tokens.size() - position, chunk);
       const auto end = position + count;
-      const auto first_patch = std::max(position, image.token_offset);
-      const auto last_patch = std::min(end, image_end);
-      std::span<const float> rows;
-      std::size_t offset = 0;
-      if (first_patch < last_patch) {
-        offset = first_patch - position;
-        rows = image.embeddings.subspan((first_patch - image.token_offset) * hidden_size,
-                                         (last_patch - first_patch) * hidden_size);
-      }
+      const auto projected = image_chunk(image, position, count, dims.hidden);
       if (!run_forward_cpu_q8_batch(impl_->context.get(), model.weights, dims, state,
               tokens.data() + position, count, static_cast<int>(position), false, sequence.logits,
-              nullptr, nullptr, error, end == tokens.size() ? &hidden : nullptr, {}, nullptr, rows, offset))
+              nullptr, nullptr, error, end == tokens.size() ? &hidden : nullptr, {}, nullptr, projected.rows, projected.offset))
         return false;
       position = end;
     }

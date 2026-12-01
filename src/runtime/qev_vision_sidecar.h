@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <memory>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace qwen35x {
@@ -20,6 +21,8 @@ struct QevImageEmbeddings {
 
 enum class QevVisionWeights { stored, expand_q8_to_f16 };
 
+std::string qev_image_digest(std::span<const unsigned char> image_bytes);
+
 class QevVisionSidecar {
 public:
   QevVisionSidecar(const std::filesystem::path &path, int threads,
@@ -30,6 +33,7 @@ public:
   QevImageEmbeddings encode(std::span<const unsigned char> image_bytes);
 
   static constexpr std::size_t max_image_bytes = 16 * 1024 * 1024;
+  static constexpr int pixels_per_image_token_side = 32;
   static constexpr int max_supported_image_tokens = 196;
 
 private:

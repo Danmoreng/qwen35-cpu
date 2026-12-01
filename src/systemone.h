@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Text-only qev System One protocol, adapted from decider-ai 1.9.0
+// Qev System One text protocol, adapted from decider-ai 1.9.0
 // (https://github.com/Mapika/decider). See licenses/decider-ai.txt.
 // Prompt/answer code is independent of the scheduler and inference executor.
 #pragma once
@@ -157,8 +157,8 @@ inline std::size_t common_prefix_tokens(const std::vector<std::vector<std::int32
   }
   return count;
 }
-inline Request parse(const std::string &body, const std::string &default_encoding) {
-  auto j = Json::parse(body); require(j.is_object(), "Expected a JSON object");
+inline Request parse_request(const Json &j, const std::string &default_encoding) {
+  require(j.is_object(), "Expected a JSON object");
   for (const auto &[k, v] : j.items())
     require(k == "model" || k == "state" || k == "questions" || k == "encoding", "Unsupported System One field: " + k);
   if (j.contains("model")) require(j["model"].is_string(), "model must be a string"); // Accepted and ignored, as upstream.
@@ -171,6 +171,9 @@ inline Request parse(const std::string &body, const std::string &default_encodin
   require(qs.is_object() && !qs.empty() && qs.size() <= 32, "questions must be an object with 1..32 questions");
   for (const auto &[id, spec] : qs.items()) r.questions.push_back(question(id, spec));
   return r;
+}
+inline Request parse(const std::string &body, const std::string &default_encoding) {
+  return parse_request(Json::parse(body), default_encoding);
 }
 inline void prepare(Request &r, const QwenTokenizer &tok, const Config &cfg, std::size_t max_context) {
   auto context = encode(tok, "Context:\n" + state_text(r.state));
