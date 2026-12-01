@@ -28,7 +28,7 @@ bool test_split_merge(TiledAttention args, Q8_0Backend backend) {
   const auto * expected = args.output;
   std::vector<float> scratch(tiled_attention_scratch_floats(args));
   std::vector<float> partial(heads * dim), combined(partial.size());
-  std::vector<float> maxima(heads), sums(heads), combined_max(heads), combined_sum(heads);
+  std::vector<float> maxima(heads), sums(heads), combined_max(heads, -std::numeric_limits<float>::infinity()), combined_sum(heads);
   args.output = partial.data();
   args.partial_maxima = maxima.data();
   args.partial_sums = sums.data();

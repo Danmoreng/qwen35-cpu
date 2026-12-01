@@ -430,9 +430,11 @@ struct CpuEngine::Impl {
         }
       }
     }
-    s.counts.resize(d.vocab_size);
-    for (auto token : s.spec.prompt_tokens)
-      ++s.counts[token];
+    if (s.spec.sampling.repetition_penalty > 1.0F && s.spec.selected_logit_tokens.empty()) {
+      s.counts.resize(d.vocab_size);
+      for (auto token : s.spec.prompt_tokens)
+        ++s.counts[token];
+    }
     s.rng.seed(s.spec.sampling.seed < 0
                    ? std::random_device{}()
                    : static_cast<std::uint32_t>(s.spec.sampling.seed));
@@ -523,7 +525,7 @@ struct CpuEngine::Impl {
     if (s.spec.sampling_constraint && !s.spec.sampling_constraint->accept(token, error)) return false;
     ++s.result.generated_tokens;
     s.result.output_tokens.push_back(token);
-    ++s.counts[token];
+    if (!s.counts.empty()) ++s.counts[token];
     s.pending_token = token;
     std::size_t trim =
         std::find(s.spec.stop_token_ids.begin(), s.spec.stop_token_ids.end(),

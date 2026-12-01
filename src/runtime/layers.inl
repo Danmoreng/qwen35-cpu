@@ -426,8 +426,8 @@ bool run_full_attention_step(CpuExecutionContext *cpu_context,
   job.pages=state.pages.width()?&page_rows:nullptr;
   CpuExecutionContext * const runtime = cpu_context;
   const bool split_gqa = !return_core && runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
-    dims.hidden == 1024 && dims.head_dim == 256 && dims.n_heads == 8 && dims.n_kv_heads == 2 && seq_len >= 2048 &&
-    cpu::q8_0_backend_uses_avx512(job.backend);
+    dims.head_dim == 256 && dims.n_heads == 8 && dims.n_kv_heads == 2 && seq_len >= 2048 &&
+    cpu::q8_0_backend_uses_avx2(job.backend);
   if (split_gqa) {
     if (!run_split_decode(*runtime, job, workspace, error_message)) return false;
   } else if (runtime != nullptr && runtime->executor != nullptr) {

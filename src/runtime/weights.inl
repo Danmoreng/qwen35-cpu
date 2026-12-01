@@ -1250,11 +1250,11 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
   if (!weights.g16_tiles.empty() || !weights.gguf_parts.empty() || weights.is_q8_0()) {
     std::vector<float> logits;
     if(!matvec_2d(cpu_context,weights,input,logits,error_message))return false;
-    if(token_counts.size()<logits.size()) {error_message="Token count size mismatch.";return false;}
+    if(repetition_penalty>1 && token_counts.size()<logits.size()) {error_message="Token count size mismatch.";return false;}
     float best=-std::numeric_limits<float>::infinity();out_token=0;
     for(std::size_t i=0;i<logits.size();++i) {
       float v=logits[i];
-      if(token_counts[i]>0 && repetition_penalty>1) v=v>0?v/repetition_penalty:v*repetition_penalty;
+      if(repetition_penalty>1 && token_counts[i]>0) v=v>0?v/repetition_penalty:v*repetition_penalty;
       if(v>best) {best=v;out_token=static_cast<int>(i);}
     }
     return true;
@@ -1266,7 +1266,7 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
   }
   const std::size_t rows = static_cast<std::size_t>(weights.shape[0]);
   const std::size_t cols = static_cast<std::size_t>(weights.shape[1]);
-  if (input.size() != cols || token_counts.size() < rows ||
+  if (input.size() != cols || (repetition_penalty > 1.0F && token_counts.size() < rows) ||
       (rows % cpu::q4_0_packed_rows) != 0 ||
       (cols % cpu::q4_0_values_per_block) != 0) {
     error_message = "Fused greedy Q4 selection received incompatible dimensions.";
@@ -1294,7 +1294,7 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
   PackedQ4ArgmaxJob job{
     weights.packed_q4_0_blocks.data(),
     runtime.prepared_q4_input.data(),
-    token_counts.data(),
+    repetition_penalty > 1.0F ? token_counts.data() : nullptr,
     runtime.greedy_results.data(),
     repetition_penalty,
     blocks_per_row,
@@ -1471,6 +1471,10 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
 
     const std::size_t tail_vector_count = batch_size - packed_vector_count;
     if (tail_vector_count != 0) {
+      if (delta_gate != nullptr) {
+        error_message = "Fused DeltaNet gate packing requires a multiple of four vectors.";
+        return false;
+      }
       CpuDecodeProbe probe(cpu_context, "q4-matvec-tail", rows, cols, tail_vector_count);
       auto & prepared = cpu_context->prepared_q4_input;
       prepared.resize(tail_vector_count * blocks_per_row);
