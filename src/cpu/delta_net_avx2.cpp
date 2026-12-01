@@ -228,48 +228,26 @@ void gated_delta_net_update_rows_avx2(
   const std::size_t value_dim,
   const std::size_t row_begin,
   const std::size_t row_end) noexcept {
-  for (std::size_t flat_row = row_begin; flat_row < row_end; ++flat_row) {
+  // Process up to four value rows per head together to reuse k/q loads, hide
+  // FMA latency, and write each state element once instead of twice.
+  std::size_t flat_row = row_begin;
+  while (flat_row < row_end) {
     const std::size_t head = flat_row / value_dim;
-    const std::size_t value_row = flat_row - head * value_dim;
-    float * state_row = state + flat_row * key_dim;
-    const float * q_head = q + head * key_dim;
-    const float * k_head = k + head * key_dim;
-    const __m256 decay = _mm256_set1_ps(alpha[head]);
-
-    __m256 state_dot_k_vector = _mm256_setzero_ps();
-    std::size_t column = 0;
-    for (; column + 8 <= key_dim; column += 8) {
-      const __m256 decayed = _mm256_mul_ps(_mm256_loadu_ps(state_row + column), decay);
-      _mm256_storeu_ps(state_row + column, decayed);
-      state_dot_k_vector = _mm256_fmadd_ps(
-        decayed, _mm256_loadu_ps(k_head + column), state_dot_k_vector);
-    }
-    float state_dot_k = horizontal_sum_f32(state_dot_k_vector);
-    for (; column < key_dim; ++column) {
-      const float decayed = state_row[column] * alpha[head];
-      state_row[column] = decayed;
-      state_dot_k += decayed * k_head[column];
-    }
-
-    const float delta_scalar =
-      (v[head * value_dim + value_row] - state_dot_k) * beta[head];
-    const __m256 delta = _mm256_set1_ps(delta_scalar);
-    __m256 state_dot_q_vector = _mm256_setzero_ps();
-    column = 0;
-    for (; column + 8 <= key_dim; column += 8) {
-      const __m256 updated = _mm256_fmadd_ps(
-        delta, _mm256_loadu_ps(k_head + column), _mm256_loadu_ps(state_row + column));
-      _mm256_storeu_ps(state_row + column, updated);
-      state_dot_q_vector = _mm256_fmadd_ps(
-        updated, _mm256_loadu_ps(q_head + column), state_dot_q_vector);
-    }
-    float state_dot_q = horizontal_sum_f32(state_dot_q_vector);
-    for (; column < key_dim; ++column) {
-      const float updated = state_row[column] + delta_scalar * k_head[column];
-      state_row[column] = updated;
-      state_dot_q += updated * q_head[column];
-    }
-    output[head * value_dim + value_row] = state_dot_q;
+    const std::size_t head_end = (head + 1) * value_dim;
+    const std::size_t limit = row_end < head_end ? row_end : head_end;
+    const std::size_t remaining = limit - flat_row;
+    const std::size_t tile_rows = remaining >= 4 ? 4 : remaining;
+    update_value_row_tile(
+      tile_rows,
+      state + flat_row * key_dim,
+      q + head * key_dim,
+      k + head * key_dim,
+      v + flat_row,
+      alpha[head],
+      beta[head],
+      output + flat_row,
+      key_dim);
+    flat_row += tile_rows;
   }
 }
 
