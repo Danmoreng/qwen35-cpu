@@ -1,0 +1,454 @@
+{
+  "utc": "2026-12-01T17:50:01.8674959Z",
+  "runs": 3,
+  "warmup_runs": 1,
+  "affinity": 255,
+  "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "binaries": {
+    "benchmarks/phase2/build-c13-d2/qwen35_cpu_bench": "CFF0E44122141B4672651A1408DF5CB815FFE06D8DBB8E35A1B9915445AFCB46",
+    "benchmarks/phase2/build-e-final/qwen35_cpu_bench": "B295F0B2A2D9B6C476B8D9CEBA218C47DD8D7A024D573854471D095368095E7A"
+  },
+  "inputs": {
+    "models/qwen3.5-4b/tokenizer_config.json": {
+      "bytes": 16710,
+      "sha256": "316230D6A809701F4DB5EA8F8FC862BC3A6F3229C937C174E674FF3CA0A64AC8"
+    },
+    "models/qwen3.5-4b/model-mse16.q35h": {
+      "bytes": 2369080576,
+      "sha256": "7DB1DD7BE2E74444465F833D6B639D895FF09E0B8226FB06EB925A5729A85EAE"
+    },
+    "models/qwen3.5-0.8b-linux/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+      "bytes": 18715,
+      "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435"
+    },
+    "models/qwen3.5-0.8b-linux/model.q35h": {
+      "bytes": 424964864,
+      "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A"
+    },
+    "models/qwen3.5-0.8b-linux/config.json": {
+      "bytes": 2907,
+      "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204"
+    },
+    "models/qwen3.5-4b/config.json": {
+      "bytes": 3161,
+      "sha256": "DDC63E1C717AFA86C865BB5E01313D89D72BB53B97AD4A8A03BA8510C0621670"
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+      "bytes": 2311,
+      "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81"
+    },
+    "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+      "bytes": 16709,
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C"
+    },
+    "models/qwen3.5-4b/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+    }
+  },
+  "runner_checkout": "4b04280cfbaf52f2dd038c381d37b76b51e50606",
+  "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+  "raw_folder": "benchmarks/phase2/e-final-short-runs",
+  "measurements": [
+    {
+      "case": "0.8B-native-H128-linux-b16-t8-p4096-n32-build-c13-d2",
+      "command": [
+        "benchmarks/phase2/build-c13-d2/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "models/qwen3.5-0.8b-linux",
+        "--cpu-q4-h128",
+        "models/qwen3.5-0.8b-linux/model.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "32",
+        "--cpu-registered-prefix",
+        "4095"
+      ],
+      "medians": {
+        "tokens_per_second": 361.032150856,
+        "cached_prefix_tokens": 65520
+      },
+      "profiles": [
+        {
+          "run": 0,
+          "warmup": true,
+          "sha256": "bbc050ad2b3329aa90ffacc1dac761d5778f9d42a814b9d51e7cc2f092c277a4",
+          "values": {
+            "tokens_per_second": 362.032767362,
+            "cached_prefix_tokens": 65520
+          }
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "sha256": "8aed5e0127ff461f9290f763ff0a6ba853d8d7122024d14f4a2f574e33d3d8c2",
+          "values": {
+            "tokens_per_second": 361.078850083,
+            "cached_prefix_tokens": 65520
+          }
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "sha256": "e4fbb126e8ee12be9084ca107dfbe5197d96895bca63bbe827fb7fedcf87be37",
+          "values": {
+            "tokens_per_second": 360.763914797,
+            "cached_prefix_tokens": 65520
+          }
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "sha256": "3feed6608d080c20528fdffd5c394472db51b187da6ffedeb9be7acf6e33440f",
+          "values": {
+            "tokens_per_second": 361.032150856,
+            "cached_prefix_tokens": 65520
+          }
+        }
+      ]
+    },
+    {
+      "case": "0.8B-native-H128-linux-b16-t8-p4096-n32-build-e-final",
+      "command": [
+        "benchmarks/phase2/build-e-final/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "models/qwen3.5-0.8b-linux",
+        "--cpu-q4-h128",
+        "models/qwen3.5-0.8b-linux/model.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "32",
+        "--cpu-registered-prefix",
+        "4095"
+      ],
+      "medians": {
+        "tokens_per_second": 408.739627535,
+        "cached_prefix_tokens": 65520
+      },
+      "profiles": [
+        {
+          "run": 0,
+          "warmup": true,
+          "sha256": "ff999852c2abd4f68db1293b93623858a09688870ebd74320d3455fef7e03d83",
+          "values": {
+            "tokens_per_second": 410.392198139,
+            "cached_prefix_tokens": 65520
+          }
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "sha256": "7a8adcac437eed138fc9036b74d615e1ef67bf6cd9f8232794aa8c1dafad52eb",
+          "values": {
+            "tokens_per_second": 408.739627535,
+            "cached_prefix_tokens": 65520
+          }
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "sha256": "fc40d864bd165fdc187833c6efb1600d985b01b91bd233938bc17f29ab187ab0",
+          "values": {
+            "tokens_per_second": 409.189148161,
+            "cached_prefix_tokens": 65520
+          }
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "sha256": "57ce3139fc118eafcf9db51b6f958c78f7d801afe57132bc9a2c9be74935c897",
+          "values": {
+            "tokens_per_second": 407.971959291,
+            "cached_prefix_tokens": 65520
+          }
+        }
+      ]
+    },
+    {
+      "case": "4B-native-H128-linux-b16-t8-p512-n32-build-c13-d2",
+      "command": [
+        "benchmarks/phase2/build-c13-d2/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "models/qwen3.5-4b",
+        "--cpu-q4-h128",
+        "models/qwen3.5-4b/model-mse16.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "32"
+      ],
+      "medians": {
+        "tokens_per_second": 189.917062537,
+        "cached_prefix_tokens": 0
+      },
+      "profiles": [
+        {
+          "run": 0,
+          "warmup": true,
+          "sha256": "2639bffd47bc4c9fb016eed694e5c9e6e92213bcf25f51427e3c43f80e4fb63c",
+          "values": {
+            "tokens_per_second": 186.650826725,
+            "cached_prefix_tokens": 0
+          }
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "sha256": "cb2f7803eeaa13afcf0ded572127414d8f801968875bcfaf771e8608a30c0c53",
+          "values": {
+            "tokens_per_second": 189.917062537,
+            "cached_prefix_tokens": 0
+          }
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "sha256": "3eab22d9632eafecadbea46655ad302b95dfe2d684698f3b1288c1234382f45e",
+          "values": {
+            "tokens_per_second": 189.91749456,
+            "cached_prefix_tokens": 0
+          }
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "sha256": "d11c2f2c979e78282b7d8bb4d5287a7d976eba5df192b9c4de097a18327b2122",
+          "values": {
+            "tokens_per_second": 189.402529868,
+            "cached_prefix_tokens": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "4B-native-H128-linux-b16-t8-p512-n32-build-e-final",
+      "command": [
+        "benchmarks/phase2/build-e-final/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "models/qwen3.5-4b",
+        "--cpu-q4-h128",
+        "models/qwen3.5-4b/model-mse16.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "32"
+      ],
+      "medians": {
+        "tokens_per_second": 186.907369957,
+        "cached_prefix_tokens": 0
+      },
+      "profiles": [
+        {
+          "run": 0,
+          "warmup": true,
+          "sha256": "ba4ffff26653b862b83f12b897b85c5f718cb378d4df2d28e939c79cee4605c4",
+          "values": {
+            "tokens_per_second": 185.968188537,
+            "cached_prefix_tokens": 0
+          }
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "sha256": "b4938eb86e53d52caf0c20da921fc7614c31826d9e787c79908c55d2c6063b58",
+          "values": {
+            "tokens_per_second": 180.297708966,
+            "cached_prefix_tokens": 0
+          }
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "sha256": "0213497ffcb2d45426573d5a21dffac90c412eecc8868f9706713f9a28a058ac",
+          "values": {
+            "tokens_per_second": 186.907369957,
+            "cached_prefix_tokens": 0
+          }
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "sha256": "fc553a42c2d1290401bd51c1b4af5ddf3c2dd585333fdd56df03cc45a4ac9598",
+          "values": {
+            "tokens_per_second": 189.649049475,
+            "cached_prefix_tokens": 0
+          }
+        }
+      ]
+    }
+  ],
+  "source_baseline": "4b04280",
+  "candidate_minimum_context_tokens": 2048,
+  "full_vocabulary_parity": [
+    {
+      "model": "qwen3.5-4b",
+      "prompt_tokens": 4096,
+      "paged": false,
+      "backend": "native",
+      "exact": true,
+      "measurements": [
+        {
+          "variant": "build-c13-d2",
+          "command": [
+            "taskset",
+            "-c",
+            "0-7",
+            "benchmarks/phase2/build-c13-d2/qwen35_cpu_context_parity",
+            "--model-dir",
+            "models/qwen3.5-4b",
+            "--weights",
+            "models/qwen3.5-4b/model-mse16.q35h",
+            "--tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--forced-tokens-file",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/forced.csv",
+            "--max-new-tokens",
+            "4",
+            "--threads",
+            "8",
+            "--max-context",
+            "16384",
+            "--logits-out",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/qwen3.5-4b-4096-False-native-build-c13-d2.logits"
+          ],
+          "sha256": "249c4e8de5f55bae08b596caca0b9fbbbe001f76ad90ea0b7b6019f519d2184a",
+          "logit_bytes": 3973160
+        },
+        {
+          "variant": "build-e-final",
+          "command": [
+            "taskset",
+            "-c",
+            "0-7",
+            "benchmarks/phase2/build-e-final/qwen35_cpu_context_parity",
+            "--model-dir",
+            "models/qwen3.5-4b",
+            "--weights",
+            "models/qwen3.5-4b/model-mse16.q35h",
+            "--tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--forced-tokens-file",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/forced.csv",
+            "--max-new-tokens",
+            "4",
+            "--threads",
+            "8",
+            "--max-context",
+            "16384",
+            "--logits-out",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/qwen3.5-4b-4096-False-native-build-e-final.logits"
+          ],
+          "sha256": "249c4e8de5f55bae08b596caca0b9fbbbe001f76ad90ea0b7b6019f519d2184a",
+          "logit_bytes": 3973160
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5-4b",
+      "prompt_tokens": 4096,
+      "paged": true,
+      "backend": "native",
+      "exact": true,
+      "measurements": [
+        {
+          "variant": "build-c13-d2",
+          "command": [
+            "taskset",
+            "-c",
+            "0-7",
+            "benchmarks/phase2/build-c13-d2/qwen35_cpu_context_parity",
+            "--model-dir",
+            "models/qwen3.5-4b",
+            "--weights",
+            "models/qwen3.5-4b/model-mse16.q35h",
+            "--tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--forced-tokens-file",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/forced.csv",
+            "--max-new-tokens",
+            "4",
+            "--threads",
+            "8",
+            "--max-context",
+            "16384",
+            "--logits-out",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/qwen3.5-4b-4096-True-native-build-c13-d2.logits",
+            "--pages"
+          ],
+          "sha256": "249c4e8de5f55bae08b596caca0b9fbbbe001f76ad90ea0b7b6019f519d2184a",
+          "logit_bytes": 3973160
+        },
+        {
+          "variant": "build-e-final",
+          "command": [
+            "taskset",
+            "-c",
+            "0-7",
+            "benchmarks/phase2/build-e-final/qwen35_cpu_context_parity",
+            "--model-dir",
+            "models/qwen3.5-4b",
+            "--weights",
+            "models/qwen3.5-4b/model-mse16.q35h",
+            "--tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--forced-tokens-file",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/forced.csv",
+            "--max-new-tokens",
+            "4",
+            "--threads",
+            "8",
+            "--max-context",
+            "16384",
+            "--logits-out",
+            "benchmarks/phase2/extended-parity-build-c13-d2-build-e-final/qwen3.5-4b-4096-True-native-build-e-final.logits",
+            "--pages"
+          ],
+          "sha256": "249c4e8de5f55bae08b596caca0b9fbbbe001f76ad90ea0b7b6019f519d2184a",
+          "logit_bytes": 3973160
+        }
+      ]
+    }
+  ]
+}

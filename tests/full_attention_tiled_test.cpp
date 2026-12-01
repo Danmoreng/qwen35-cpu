@@ -4,6 +4,7 @@
 #include "qwen35x/cpu/full_attention_tiled.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <iostream>
 #include <random>
 #include <vector>
@@ -50,7 +51,63 @@ bool test_split_merge(TiledAttention args, Q8_0Backend backend) {
   return true;
 }
 
+bool test_decode_fp16_gqa4() {
+  if (!q8_0_backend_available(Q8_0Backend::avx512) ||
+      !q8_0_backend_available(Q8_0Backend::avx2))
+    return true;
+  constexpr int dimension = 256;
+  std::mt19937 rng(914);
+  std::uniform_real_distribution<float> distribution(-0.2F, 0.2F);
+  for (const int head_count : {8, 16}) {
+    const auto query_width = head_count * dimension;
+    const auto kv_heads = head_count / 4;
+    const auto kv_width = kv_heads * dimension;
+    std::vector<float> q(query_width), g(query_width);
+    for (auto *vec : {&q, &g})
+      for (float &v : *vec) v = distribution(rng);
+    for (const int tokens : {2047, 2048, 4099}) {
+      std::vector<float> keys(tokens * kv_width), values(keys.size());
+      for (auto *vec : {&keys, &values})
+        for (float &v : *vec) v = distribution(rng);
+      std::vector<std::uint16_t> half_keys(keys.size()), half_values(keys.size());
+      attention_cache_store_f16(keys.data(), half_keys.data(), keys.size(), Q8_0Backend::avx2);
+      attention_cache_store_f16(values.data(), half_values.data(), values.size(), Q8_0Backend::avx2);
+      std::vector<const std::uint16_t *> key_rows(tokens), value_rows(tokens);
+      for (int p = 0; p < tokens; ++p) {
+        key_rows[p] = half_keys.data() + p * kv_width;
+        value_rows[p] = half_values.data() + p * kv_width;
+      }
+      const AttentionKvRows row_views{key_rows.data(), value_rows.data()};
+      for (const bool paged : {false, true}) {
+        for (const bool narrow : {false, true}) {
+          const auto begin = narrow ? 1U : 0U;
+          const auto end = narrow ? 3U : static_cast<unsigned>(head_count / 2);
+          std::vector<float> expected(query_width, -123.0F), actual = expected;
+          std::vector<float> s0(tokens * head_count, -123.0F), s1 = s0;
+          const auto run = [&](float *output, float *scores, Q8_0Backend isa) {
+            causal_attention_decode_gqa_pairs(q.data(), g.data(), nullptr, nullptr,
+              paged ? nullptr : half_keys.data(), paged ? nullptr : half_values.data(),
+              scores, output, tokens, query_width, kv_width, tokens, head_count, kv_heads,
+              dimension, 0.0625F, begin, end, isa, paged ? &row_views : nullptr);
+          };
+          run(expected.data(), s0.data(), Q8_0Backend::avx2);
+          run(actual.data(), s1.data(), Q8_0Backend::avx512);
+          if (std::memcmp(expected.data(), actual.data(), expected.size() * sizeof(float)) ||
+              std::memcmp(s0.data(), s1.data(), s0.size() * sizeof(float))) {
+            std::cerr << "Decode attention differs for head count " << head_count
+                      << ", tokens " << tokens << ", paged " << paged << ", range " << begin
+                      << ".." << end << '\n';
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 int main() {
+  if (!test_decode_fp16_gqa4()) return 9;
   std::mt19937 rng(1701);
   std::uniform_real_distribution<float> random(-1.f, 1.f);
   double worst = 0;

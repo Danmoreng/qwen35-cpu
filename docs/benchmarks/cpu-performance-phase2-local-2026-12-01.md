@@ -92,3 +92,35 @@ runtime reduced median completion time from 68.86 ms to
 bitwise. The two image grids represent 180 and 196 projected rows.
 
 [Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/request-prefill.json)
+
+## Long-context decode attention
+
+The existing single-request Split-K path already uses tiled AVX-512
+attention when available. The new kernel accelerates the remaining FP16
+GQA-4 decode path on AVX-512. It widens 16 values at a time and shares KV
+loads across four query heads when the worker owns the entire group. The
+existing softmax, gate and FMA accumulation order are preserved. The
+runtime selects it from 2,048 context tokens.
+
+The initial kernel screen compared both builds on the original runtime
+baseline (`011b443`) with 64 forced outputs. The percentages are median
+decode-throughput changes. Long B16 cases used a registered prefix and
+counted decode work after prompt setup.
+
+| Model | B16 P2048 | B16 P4096 | B16 P8192 | B1 P8192 |
+| --- | ---: | ---: | ---: | ---: |
+| 0.8B | +4.69% | +13.86% | +44.07% | +0.02% |
+| 2B | +3.03% | +10.08% | +36.34% | −0.28% |
+| 4B | +3.25% | +14.91% | +57.64% | +1.97% |
+
+The integration replay used 32 outputs and the updated runtime at
+`4b04280` as control. At 0.8B B16 P4096, throughput rose from 361.0 to
+408.7 tok/s (+13.21%). At 4B B16 P512, where the guard selects the
+existing kernel, the control measured 189.4–189.9 tok/s and the candidate
+180.3–189.6 tok/s (median −1.58%). The dispatch boundary, contiguous and
+paged FP16, and full and partial query head groups passed bitwise tests.
+The 4B P4096 request also matched full-vocabulary logits at all four
+recorded positions in both KV layouts.
+
+[Initial per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/decode-attention.json) ·
+[Integration replay](../results/cpu-performance-phase2-local-2026-12-01/decode-attention-integration.json)

@@ -182,6 +182,13 @@ void causal_attention_decode_gqa_pairs_avx2(
   const AttentionKvRows *pages) noexcept;
 #endif
 
+#if QWEN35X_Q8_0_HAS_AVX512_TU && QWEN35X_Q8_0_HAS_AVX2_TU
+void causal_attention_decode_gqa_pairs_f16_avx512(const float *query, const float *gate,
+    const std::uint16_t *keys, const std::uint16_t *values, float *scores, float *output,
+    std::size_t score_stride, std::size_t kv_stride, int tokens, float scale,
+    std::size_t begin, std::size_t end, const AttentionKvRows *pages) noexcept;
+#endif
+
 } // namespace detail
 
 bool causal_attention_gqa4_rows(const Gqa4Attention &a,
@@ -327,6 +334,17 @@ void causal_attention_decode_gqa_pairs(
           k_cache + kv_offset, v_cache + kv_offset, kv_width, sequence_length, attention_scale,
           scores + head * context_stride, scores + (head + 1) * context_stride, output + offset);
     }
+    return;
+  }
+#endif
+#if QWEN35X_Q8_0_HAS_AVX512_TU && QWEN35X_Q8_0_HAS_AVX2_TU
+  // The wide FP16 kernel trades setup for lower KV traffic on long contexts.
+  if (head_dim == 256 && head_count / kv_head_count == 4 && sequence_length >= 2048 &&
+      (k_cache_f16 || (pages && pages->keys)) && (v_cache_f16 || (pages && pages->values)) &&
+      q8_0_backend_uses_avx512(backend)) {
+    detail::causal_attention_decode_gqa_pairs_f16_avx512(queries, gates, k_cache_f16, v_cache_f16,
+      scores, output, context_stride, kv_width, sequence_length, attention_scale,
+      pair_begin, pair_end, pages);
     return;
   }
 #endif

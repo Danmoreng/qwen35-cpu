@@ -419,27 +419,39 @@ benchmarks/qev-vision-08b/venv/bin/python tests/qev_vision_server_test.py \
 ```
 
 ### Sequential Benchmarking Protocol
-Always measure paired **baseline vs. candidate** sequentially in the same run (never compare numbers across separate sessions or thermal states!) using `scripts/benchmark-inference-seq.ps1`:
+
+Run the baseline and candidate in the same sequential series on cores 0–7.
+Use the same fixtures, ISA and cache settings. Reuse an existing controlled
+measurement when it already answers the question.
+
+1. **Screen** with one warmup and one measured pass on two to four cases,
+   starting with 0.8B. Two forced outputs usually suffice for prefill.
+   Use a short decode such as 32 outputs. Pick the workload that exercises the change and one control
+   when it can affect the decision. Target 30–90 seconds.
+2. **Confirm** candidates that show a useful gain with one warmup and three
+   measured passes on the affected workloads. Add a larger model, AVX2,
+   a longer context or batch 16 when it tests a distinct behavior or a
+   regression risk. Use full logits for batch-16 comparisons and a registered
+   prefix for isolated long-context decode. Target two to four minutes.
+3. **Publish** one complete 33-case same-day README series after the runtime
+   decisions are finalized. Synchronize README and the model card, regenerate
+   the chart, and retain the compact evidence and provenance in `docs/results/`.
 
 ```sh
-XDG_DATA_HOME=/tmp/pwsh-xdg XDG_CONFIG_HOME=/tmp/pwsh-xdg XDG_CACHE_HOME=/tmp/pwsh-xdg \
+runs=1  # Use 3 for confirmation.
 OMP_NUM_THREADS=8 taskset -c 0-7 .cache/powershell/pwsh -NoLogo -NoProfile \
   -File scripts/benchmark-inference-seq.ps1 \
   -Matrix <your-paired-matrix.json> \
   -OutputDir benchmarks/phase2/<experiment-name> \
-  -Affinity 255 -WarmupRuns 1 -Runs 3
+  -Affinity 255 -WarmupRuns 1 -Runs "$runs"
 ```
 
-**Fast paired screening matrix** (takes ~2–3 minutes; use `--cpu-batch-full-logits` for all B=16 cases!):
-- 0.8B AVX-512: P=32, P=512 (B=1, n=128), P=4096 (B=1, n=2), B=16 (p=512, n=128)
-- 0.8B AVX2 (`--avx2`): P=512, P=4096, B=1 (c4096)
-- 2B AVX-512: P=512 (B=1, n=128), P=4096 (B=1, n=2), B=16 (p=512, n=128)
-- 4B AVX-512: P=512 (B=1, n=128), P=4096 (B=1, n=2)
+Keep raw results and builds under ignored `benchmarks/`. Commit winning
+workstreams locally and push only on explicit request.
 
-**Before updating README / pushing:**
-1. Run the full 33-case all-engines sequential matrix (`docs/results/readme-all-engines-2026-12-01/matrix.json` with the 9 native entries pointed at the new Release binary).
-2. Synchronize `README.md`, `docs/model-card.md`, `docs/benchmarks/readme-all-engines-2026-12-01.md`, `docs/results/readme-all-engines-2026-12-01/*`, and regenerate `cpu-performance.png` via `bash benchmarks/readme-all-engines-2026-12-01/plot-env.sh benchmarks/readme-all-engines-2026-12-01/plot.py`.
-3. Keep all raw runs and builds under ignored `benchmarks/`; commit locally per winning workstream; push only when explicitly requested.
+A future Q4 prefill experiment can unpack each weight panel into Q8 once for
+reuse across the token loop. A0 found this approach in ik_llama.cpp. The X16
+experiments used on-the-fly unpacking and did not measure the panel approach.
 
 ---
 
@@ -457,7 +469,7 @@ OMP_NUM_THREADS=8 taskset -c 0-7 .cache/powershell/pwsh -NoLogo -NoProfile \
 - [x] **C3** Selected zero-copy and parallel full-attention token preparation for contiguous and paged KV.
 - [x] **D1** Screened a shared 1D RoPE table. The end-to-end 74-token readout changed by 0.01 ms.
 - [x] **D2** Enabled shared prefill for text suffixes after cached image rows. Verified bitwise selected logits with two image grids and text.
-- [ ] **E1** Native 16-wide AVX-512 GQA-4 decode attention kernel (`full_attention_avx512.cpp`) for 4K–16K decode.
+- [x] **E1** Selected native 16-wide AVX-512 GQA-4 decode for non-Split-K FP16 contexts from 2,048 tokens. Validated batch-16 throughput through 8,192 tokens.
 - [ ] **E2** 16-wide FP16 KV packing + long-context `R=6`/`R=8` tiled attention trial.
 - [ ] **F1** Evaluate `-flto=auto` Release builds (verify ISA isolation + `--avx2` tests).
 - [ ] **F2** Benchmark Qev Vision sidecar `--vision-threads 4/6/8` and compact Q4 mmproj tradeoffs for cold-image latency.

@@ -387,6 +387,15 @@ void weighted_sum_f32_avx2(
 
 } // namespace
 
+void attention_decode_softmax_avx2(float *scores, int count, float maximum) noexcept {
+  normalize_softmax_avx2(scores, count, maximum);
+}
+
+void attention_decode_gate_avx2(float *output, const float *gate, int count) noexcept {
+  apply_gate_avx2(output, gate, count);
+}
+
+
 void attention_cache_store_f16_avx2(
   const float * input,
   std::uint16_t * output,
