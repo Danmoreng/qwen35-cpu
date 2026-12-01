@@ -64,10 +64,7 @@ CpuEngine::register_prefix(std::span<const std::int32_t> tokens,
     if (!impl_->initialize(sequence, error))
       return nullptr;
     std::vector<float> hidden;
-    const std::size_t chunk = impl_->config.prefill_chunk_size
-                                  ? impl_->config.prefill_chunk_size
-                              : tokens.size() <= 128 ? 64
-                                                     : 128;
+    const auto chunk = impl_->prefill_chunk_size(tokens.size());
     for (std::size_t position = 0; position < tokens.size();) {
       const auto count = detail::prefill_chunk_token_count(
           position, tokens.size() - position, chunk);

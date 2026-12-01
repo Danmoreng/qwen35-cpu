@@ -644,6 +644,13 @@ struct CpuEngine::Impl {
     return true;
   }
 
+  std::size_t prefill_chunk_size(std::size_t tokens) const noexcept {
+    const auto &loaded = *model->impl_;
+    const bool native_vnni = !loaded.gguf && loaded.backend == cpu::Q8_0Backend::avx512_vnni;
+    return detail::native_prefill_chunk_size(config.prefill_chunk_size, tokens,
+                                              loaded.dims.hidden, native_vnni);
+  }
+
   bool short_readout(const Sequence &s) const {
     auto remaining = s.spec.prompt_tokens.size() - s.result.committed_tokens;
     return !s.spec.image && !s.spec.selected_logit_tokens.empty() && remaining > 0 && remaining <= 128;
@@ -656,8 +663,7 @@ struct CpuEngine::Impl {
     for (auto id : ids) {
       auto &s = *requests.at(id);
       const auto pos = s.result.committed_tokens;
-      const auto chunk = config.prefill_chunk_size ? config.prefill_chunk_size :
-                         (s.spec.prompt_tokens.size() <= 128 ? 64U : 128U);
+      const auto chunk = prefill_chunk_size(s.spec.prompt_tokens.size());
       auto count = detail::prefill_chunk_token_count(pos, s.spec.prompt_tokens.size() - pos, chunk);
       if (s.spec.register_prefix_tokens > pos) count = std::min(count, s.spec.register_prefix_tokens - pos);
       segments.push_back({&s.state, static_cast<int>(pos), count, {}});
@@ -744,10 +750,7 @@ struct CpuEngine::Impl {
                                                 hidden, s.logits, error);
       s.result.prefill_ms += elapsed_ms(start);
     } else if (prefill) {
-      const auto chunk =
-          config.prefill_chunk_size
-              ? config.prefill_chunk_size
-              : (s.spec.prompt_tokens.size() <= 128 ? 64U : 128U);
+      const auto chunk = prefill_chunk_size(s.spec.prompt_tokens.size());
       // Restores can stop inside a canonical chunk. Finish that chunk first,
       // so row/tiled attention dispatch does not shift at the prefix boundary.
       auto count =

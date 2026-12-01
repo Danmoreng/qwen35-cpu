@@ -27,8 +27,7 @@ bool CpuEngine::prefill_image_logits(std::span<const std::int32_t> tokens, const
     auto &state = sequence.state;
     set_image_rope(state, image, tokens.size(), model.profile.text.interleaved_rope_sections);
 
-    const auto chunk = impl_->config.prefill_chunk_size ? impl_->config.prefill_chunk_size :
-                       (tokens.size() <= 128 ? 64U : 128U);
+    const auto chunk = impl_->prefill_chunk_size(tokens.size());
     std::vector<float> hidden;
     for (std::size_t position = 0; position < tokens.size();) {
       const auto count = detail::prefill_chunk_token_count(position, tokens.size() - position, chunk);

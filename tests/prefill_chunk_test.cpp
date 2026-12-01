@@ -4,6 +4,16 @@
 
 using qwen35x::detail::prefill_chunk_token_count;
 
+using qwen35x::detail::native_prefill_chunk_size;
+
+static_assert(native_prefill_chunk_size(512, 4096, 1024, true) == 512);
+static_assert(native_prefill_chunk_size(0, 128, 1024, true) == 64);
+static_assert(native_prefill_chunk_size(0, 4095, 2048, true) == 128);
+static_assert(native_prefill_chunk_size(0, 4096, 2048, false) == 128);
+static_assert(native_prefill_chunk_size(0, 4096, 2560, true) == 128);
+static_assert(native_prefill_chunk_size(0, 4096, 1024, true) == 256);
+static_assert(native_prefill_chunk_size(0, 8192, 2048, true) == 256);
+
 bool schedule(std::size_t total, std::size_t chunk,
               std::initializer_list<std::size_t> expected) {
   std::size_t position = 0;

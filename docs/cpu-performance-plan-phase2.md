@@ -92,7 +92,7 @@ Specifically check:
 1. Its AVX-512 VNNI register tile geometry (`nrows × ncols`, e.g., `16×4`, `32×4`, `16×8`, `8×8`, etc.) for `IQ4_K_R4` / `Q4_0_R8` GEMM.
 2. How it partitions rows vs. tokens across 8 threads during P=512 / P=4096 (does it split across `M` only, or `M × N` 2D tiling, or chunk size 128 vs. 256 vs. 512?).
 3. Whether it uses `{1to16}` embedded memory broadcast operands in `vpdpbusd` and zero stack spills.
-4. Run a quick stage profile of `qwen35_cpu_bench` (`--profile-stages` or `--prefill-instrumentation`) on 0.8B and 2B P=512 so we have exact updated millisecond splits (`Q4 matmul` vs `Q4 prep` vs `DeltaNet` vs `Full Attention` vs `elementwise`) post-`7297ac2`.
+4. Run a quick stage profile of `qwen35_cpu_bench` (`--profile-prefill`) on 0.8B and 2B P=512 so we have exact updated millisecond splits (`Q4 matmul` vs `Q4 prep` vs `DeltaNet` vs `Full Attention` vs `elementwise`) post-`7297ac2`.
 
 #### Step A1 — Load-Time In-Place `Q4_0BlockX16` Repacking with 256-Bit EVEX B=1 Path
 **Why Codex's Phase 1 X16 experiment failed:**
@@ -445,10 +445,12 @@ OMP_NUM_THREADS=8 taskset -c 0-7 .cache/powershell/pwsh -NoLogo -NoProfile \
 
 ## 5. Tracking Checklist (Phase 2)
 
-- [ ] **A0** Inspect `ik_llama.cpp` AVX-512 VNNI prefill kernel (`benchmarks/readme-all-engines-2026-12-01/ik-source/`) + capture updated stage profile on 0.8B/2B P=512.
-- [ ] **A1** Load-time in-place `Q4_0BlockX16` repacking with 256-bit EVEX B=1 decode/argmax and 512-bit prefill/B=16 + `q4_dot4_test` coverage.
-- [ ] **A2** Spill-free AVX-512 Q4-DOT4 prefill microkernel (`tile_32x8` split-pair / `tile_16x8` / `tile_48x4` + `{1to16}` broadcast folding, 0 ZMM spills verified in assembly).
-- [ ] **A3** Evaluate adaptive prefill chunk size (128 vs 256 vs 512) and 2D row/token work partitioning.
+[Local Phase 2 measurements](benchmarks/cpu-performance-phase2-local-2026-12-01.md)
+
+- [x] **A0** Inspect `ik_llama.cpp` AVX-512 VNNI prefill kernel (`benchmarks/readme-all-engines-2026-12-01/ik-source/`) + capture updated stage profile on 0.8B/2B P=512.
+- [x] **A1** Screened X16 projection, embedding and head variants. The measured gain was concentrated on 2B prefill and both X16 variants increased load time.
+- [x] **A2** Benchmarked AVX-512 tiles with folded broadcasts. The incumbent kernel was faster at 128 tokens on both tested shapes.
+- [x] **A3** Measured 128, 256 and 512 tokens and 2D partitioning. Selected 256 for long native 0.8B and 2B VNNI prompts.
 - [ ] **B** Chunkwise-WY DeltaNet prefill with L1-stripped `8×32` (AVX-512) / `4×16` (AVX2) FP32 SGEMM microkernel + WikiText-2 PPL/KL verification.
 - [ ] **C1** Fuse `RMSNorm` and `residual_add + RMSNorm` into existing `run_q4_h128_prepare_packed_tiles` worker loop (bitwise-exact, 0 new barriers).
 - [ ] **C2** Extend fused DeltaNet post-norm + SiLU-gate → H128+Q8 packing to AVX-512 (0.8B/2B/4B).

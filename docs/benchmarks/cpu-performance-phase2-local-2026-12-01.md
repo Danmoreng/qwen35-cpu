@@ -1,0 +1,39 @@
+# Phase 2 CPU performance experiments
+
+Measured locally on the Ryzen 9 9955HX3D laptop. The native baseline uses runtime revision `011b443`, which is identical to the runtime at plan revision `20238c8`. Release builds used GCC 16.2.1. The sequential runner used one warmup, three measured passes and alternating case order. Full-model comparisons used eight threads pinned to CPUs 0–7. The single-core projection screens used CPU 0.
+
+## Q4 prefill
+
+| Model | P512 forward | Q4 activation prep | Q4 matmul | DeltaNet scan | Full-attention kernel |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.8B | 141.20 ms | 8.17 ms | 92.70 ms | 16.09 ms | 7.36 ms |
+| 2B | 310.14 ms | 12.99 ms | 245.95 ms | 16.00 ms | 7.71 ms |
+
+Runtime-stage and operation-scope timing are reported separately because the measurements can overlap. The local ik_llama.cpp source at `aa4fb11` converts supported IQ4_K_R4 matrices to Q8_K_R16 in tiles for at least 32 tokens. Its typical converted path processes 32 weight rows and up to eight tokens per kernel call, with an additional 16-row kernel. Its worker ranges are predominantly row groups with token splitting at the thread boundaries. The inspected stock instructions use explicit broadcasts and include vector stack references.
+
+X16 projection packing with a native 256-bit EVEX path improved 2B P512 by 1.6% in the single-request benchmark and 1.9% in its batched prefill. The 0.8B P512 batched prefill fell 1.3%. Across all three models, sustained P512 single- and batch-16 decode moved by about 0.3% or less. Repacking the vocabulary head also added about 1.4–2.1% to model loading over projection-only X16. It changed single decode by less than 0.1% in both tested models.
+
+The register-only 16×8 and 48×4 kernels folded every VNNI broadcast and referenced no ZMM stack slots. The existing prefill kernel was faster at 128 tokens on both tested weight shapes. The 2D worker partition trial changed full-model P512/P4096 throughput by −0.47% to +0.59%.
+
+
+## Adaptive chunks for long prompts
+
+Native 0.8B and 2B VNNI inference uses 256-token prefill chunks for prompts
+starting at 4,096 tokens. The first 128 positions still use the existing
+row-attention boundary. Explicit chunk configuration takes precedence.
+Comparisons at 8,192 tokens used the standard 4,096-token prompt repeated
+twice. The 256-token policy raised peak RSS by roughly 24–30 MiB.
+
+| Model | Prompt tokens | Single-request prefill | Batch-16 prefill | Single decode | Batch-16 decode |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.8B | 4,096 | +3.06% | +3.13% | +0.07% | +0.09% |
+| 2B | 4,096 | +1.18% | +1.79% | +0.07% | +0.89% |
+
+Both workloads delivered 64 tokens per request. A separate two-token screening
+run measured +3.48% prefill for 0.8B and +2.72% for 2B at 8,192 prompt tokens.
+The 512-token chunk candidate increased memory use and generally lowered
+throughput. Four teacher-forced full-vocabulary logit records matched bitwise
+for both models at 4,096 and 8,192 tokens. Restored prefixes below the policy
+threshold also produced bitwise matches with contiguous and paged KV caches.
+
+[Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/q4-prefill.json)

@@ -1,6 +1,7 @@
 #include "qwen35x/compiler/compiler.h"
 #include "qwen35x/runtime/cpu_engine.h"
 #include "qwen35x/cpu/q4_g16.h"
+#include "runtime/prefill_chunk.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -9,6 +10,7 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #ifdef _WIN32
 #define NOMINMAX
@@ -305,7 +307,10 @@ int main(int argc, char **argv) try {
   out << std::setprecision(12) << "{\n"
       << "\"operation_instrumentation\":" << (config.operation_profile ? "true" : "false") << ","
       << "\"prefill_instrumentation\":" << (config.prefill_profile ? "true" : "false") << ","
-      << "\"prefill_chunk_size\":" << (config.prefill_chunk_size ? config.prefill_chunk_size : (spec.prompt_tokens.size() <= 128 ? 64 : 128)) << ","
+      << "\"prefill_chunk_size\":" << detail::native_prefill_chunk_size(
+        config.prefill_chunk_size, spec.prompt_tokens.size(), profile->text.hidden_size,
+        std::string_view(model->weight_format()).starts_with("h128-") &&
+          cpu::q8_0_resolve_backend(options.cpu_q8_backend) == cpu::Q8_0Backend::avx512_vnni) << ","
       << "\"weight_format\":\"" << model->weight_format() << "\",\"prefill_only\":false,\"cpu_batch\":" << batch_size
       << ",\"head_weight_format\":\"" << model->head_weight_format() << "\""
       << ",\"head_kernel\":\"" << (std::string(model->head_weight_format()).find("g16")!=std::string::npos
