@@ -16,10 +16,9 @@ namespace {
 [[nodiscard]] float horizontal_sum_f32(const __m256 value) noexcept {
   const __m128 low = _mm256_castps256_ps128(value);
   const __m128 high = _mm256_extractf128_ps(value, 1);
-  __m128 sum = _mm_add_ps(low, high);
-  sum = _mm_hadd_ps(sum, sum);
-  sum = _mm_hadd_ps(sum, sum);
-  return _mm_cvtss_f32(sum);
+  const __m128 sum = _mm_add_ps(low, high);
+  const __m128 pairs = _mm_add_ps(sum, _mm_movehdup_ps(sum));
+  return _mm_cvtss_f32(_mm_add_ss(pairs, _mm_movehl_ps(pairs, pairs)));
 }
 
 // Cephes-derived exp approximation used by common SIMD math libraries. The
@@ -189,9 +188,11 @@ void normalize_softmax_avx2(float * scores, const int count, const float maximum
   }
 }
 
-void weighted_sum_pair_avx2(
+template <int StorageMode>
+void weighted_sum_pair_avx2_impl(
   const float * v_cache,
   const std::uint16_t * v_cache_f16,
+  const std::uint16_t * const * v_rows,
   const float * probabilities0,
   const float * probabilities1,
   float * output0,
@@ -199,8 +200,7 @@ void weighted_sum_pair_avx2(
   const std::size_t kv_width,
   const std::size_t head_offset,
   const int sequence_length,
-  const int head_dim,
-  const AttentionKvRows *pages) noexcept {
+  const int head_dim) noexcept {
   int column = 0;
   // Reuse each group of strided KV rows across the whole head before moving
   // to the next group. Each output lane keeps its original causal FMA order.
@@ -216,21 +216,28 @@ void weighted_sum_pair_avx2(
       __m256 accum11 = first ? _mm256_loadu_ps(output1 + column + 8) : _mm256_setzero_ps();
       __m256 accum12 = first ? _mm256_loadu_ps(output1 + column + 16) : _mm256_setzero_ps();
       __m256 accum13 = first ? _mm256_loadu_ps(output1 + column + 24) : _mm256_setzero_ps();
+      const std::size_t col_offset = head_offset + static_cast<std::size_t>(column);
       for (int context = first; context < end; ++context) {
-        const std::size_t offset = static_cast<std::size_t>(context) * kv_width +
-          head_offset + static_cast<std::size_t>(column);
-        const __m256 value0 = (v_cache_f16 != nullptr || (pages && pages->values))
-          ? _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(attention_cache_row(v_cache_f16, pages ? pages->values : nullptr, context, kv_width) + (offset - static_cast<std::size_t>(context) * kv_width))))
-          : _mm256_loadu_ps(v_cache + offset);
-        const __m256 value1 = (v_cache_f16 != nullptr || (pages && pages->values))
-          ? _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(attention_cache_row(v_cache_f16, pages ? pages->values : nullptr, context, kv_width) + (offset - static_cast<std::size_t>(context) * kv_width) + 8)))
-          : _mm256_loadu_ps(v_cache + offset + 8);
-        const __m256 value2 = (v_cache_f16 != nullptr || (pages && pages->values))
-          ? _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(attention_cache_row(v_cache_f16, pages ? pages->values : nullptr, context, kv_width) + (offset - static_cast<std::size_t>(context) * kv_width) + 16)))
-          : _mm256_loadu_ps(v_cache + offset + 16);
-        const __m256 value3 = (v_cache_f16 != nullptr || (pages && pages->values))
-          ? _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(attention_cache_row(v_cache_f16, pages ? pages->values : nullptr, context, kv_width) + (offset - static_cast<std::size_t>(context) * kv_width) + 24)))
-          : _mm256_loadu_ps(v_cache + offset + 24);
+        __m256 value0, value1, value2, value3;
+        if constexpr (StorageMode == 2) {
+          const std::uint16_t * row = v_rows[static_cast<std::size_t>(context)] + col_offset;
+          value0 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row)));
+          value1 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row + 8)));
+          value2 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row + 16)));
+          value3 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row + 24)));
+        } else if constexpr (StorageMode == 1) {
+          const std::uint16_t * row = v_cache_f16 + static_cast<std::size_t>(context) * kv_width + col_offset;
+          value0 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row)));
+          value1 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row + 8)));
+          value2 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row + 16)));
+          value3 = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(row + 24)));
+        } else {
+          const float * row = v_cache + static_cast<std::size_t>(context) * kv_width + col_offset;
+          value0 = _mm256_loadu_ps(row);
+          value1 = _mm256_loadu_ps(row + 8);
+          value2 = _mm256_loadu_ps(row + 16);
+          value3 = _mm256_loadu_ps(row + 24);
+        }
         const __m256 probability0 = _mm256_set1_ps(probabilities0[context]);
         const __m256 probability1 = _mm256_set1_ps(probabilities1[context]);
         accum00 = _mm256_fmadd_ps(probability0, value0, accum00);
@@ -255,16 +262,45 @@ void weighted_sum_pair_avx2(
   for (; column < head_dim; ++column) {
     float accum0 = 0.0F;
     float accum1 = 0.0F;
+    const std::size_t col_offset = head_offset + static_cast<std::size_t>(column);
     for (int context = 0; context < sequence_length; ++context) {
-      const std::size_t offset = static_cast<std::size_t>(context) * kv_width +
-        head_offset + static_cast<std::size_t>(column);
-      const float value = (v_cache_f16 != nullptr || (pages && pages->values))
-        ? f16c_half_to_float(attention_cache_row(v_cache_f16, pages ? pages->values : nullptr, context, kv_width)[offset - static_cast<std::size_t>(context) * kv_width]) : v_cache[offset];
+      float value;
+      if constexpr (StorageMode == 2) {
+        value = f16c_half_to_float(v_rows[static_cast<std::size_t>(context)][col_offset]);
+      } else if constexpr (StorageMode == 1) {
+        value = f16c_half_to_float(v_cache_f16[static_cast<std::size_t>(context) * kv_width + col_offset]);
+      } else {
+        value = v_cache[static_cast<std::size_t>(context) * kv_width + col_offset];
+      }
       accum0 += probabilities0[context] * value;
       accum1 += probabilities1[context] * value;
     }
     output0[column] = accum0;
     output1[column] = accum1;
+  }
+}
+
+void weighted_sum_pair_avx2(
+  const float * v_cache,
+  const std::uint16_t * v_cache_f16,
+  const float * probabilities0,
+  const float * probabilities1,
+  float * output0,
+  float * output1,
+  const std::size_t kv_width,
+  const std::size_t head_offset,
+  const int sequence_length,
+  const int head_dim,
+  const AttentionKvRows *pages) noexcept {
+  if (pages && pages->values) {
+    weighted_sum_pair_avx2_impl<2>(v_cache, v_cache_f16, pages->values, probabilities0, probabilities1,
+                                   output0, output1, kv_width, head_offset, sequence_length, head_dim);
+  } else if (v_cache_f16 != nullptr) {
+    weighted_sum_pair_avx2_impl<1>(v_cache, v_cache_f16, nullptr, probabilities0, probabilities1,
+                                   output0, output1, kv_width, head_offset, sequence_length, head_dim);
+  } else {
+    weighted_sum_pair_avx2_impl<0>(v_cache, v_cache_f16, nullptr, probabilities0, probabilities1,
+                                   output0, output1, kv_width, head_offset, sequence_length, head_dim);
   }
 }
 
@@ -632,21 +668,43 @@ void causal_attention_decode_gqa_pairs_avx2(
     float * score1 = scores + static_cast<std::size_t>(head1) * context_stride;
     float maximum0 = -std::numeric_limits<float>::infinity();
     float maximum1 = -std::numeric_limits<float>::infinity();
-    for (int context = 0; context < sequence_length; ++context) {
-      const std::size_t offset = static_cast<std::size_t>(context) * kv_width + kv_head_offset;
-      float dot0 = 0.0F;
-      float dot1 = 0.0F;
-      if ((k_cache_f16 != nullptr || (pages && pages->keys))) {
-        dot_pair_f16_avx2(query0, query1, attention_cache_row(k_cache_f16, pages ? pages->keys : nullptr, context, kv_width) + (offset - static_cast<std::size_t>(context) * kv_width), head_dim, dot0, dot1);
-      } else {
-        dot_pair_f32_avx2(query0, query1, k_cache + offset, head_dim, dot0, dot1);
+    const std::uint16_t * const * const k_rows = pages ? pages->keys : nullptr;
+    if (k_rows != nullptr) {
+      for (int context = 0; context < sequence_length; ++context) {
+        float dot0 = 0.0F;
+        float dot1 = 0.0F;
+        dot_pair_f16_avx2(query0, query1, k_rows[static_cast<std::size_t>(context)] + kv_head_offset, head_dim, dot0, dot1);
+        const float scaled0 = dot0 * attention_scale;
+        const float scaled1 = dot1 * attention_scale;
+        score0[context] = scaled0;
+        score1[context] = scaled1;
+        maximum0 = std::max(maximum0, scaled0);
+        maximum1 = std::max(maximum1, scaled1);
       }
-      const float scaled0 = dot0 * attention_scale;
-      const float scaled1 = dot1 * attention_scale;
-      score0[context] = scaled0;
-      score1[context] = scaled1;
-      maximum0 = std::max(maximum0, scaled0);
-      maximum1 = std::max(maximum1, scaled1);
+    } else if (k_cache_f16 != nullptr) {
+      for (int context = 0; context < sequence_length; ++context) {
+        float dot0 = 0.0F;
+        float dot1 = 0.0F;
+        dot_pair_f16_avx2(query0, query1, k_cache_f16 + static_cast<std::size_t>(context) * kv_width + kv_head_offset, head_dim, dot0, dot1);
+        const float scaled0 = dot0 * attention_scale;
+        const float scaled1 = dot1 * attention_scale;
+        score0[context] = scaled0;
+        score1[context] = scaled1;
+        maximum0 = std::max(maximum0, scaled0);
+        maximum1 = std::max(maximum1, scaled1);
+      }
+    } else {
+      for (int context = 0; context < sequence_length; ++context) {
+        float dot0 = 0.0F;
+        float dot1 = 0.0F;
+        dot_pair_f32_avx2(query0, query1, k_cache + static_cast<std::size_t>(context) * kv_width + kv_head_offset, head_dim, dot0, dot1);
+        const float scaled0 = dot0 * attention_scale;
+        const float scaled1 = dot1 * attention_scale;
+        score0[context] = scaled0;
+        score1[context] = scaled1;
+        maximum0 = std::max(maximum0, scaled0);
+        maximum1 = std::max(maximum1, scaled1);
+      }
     }
     normalize_softmax_avx2(score0, sequence_length, maximum0);
     normalize_softmax_avx2(score1, sequence_length, maximum1);

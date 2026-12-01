@@ -272,6 +272,12 @@ bool q4_h128_prepare_activation_1(
     return true;
   }
 #endif
+#if QWEN35X_Q8_0_HAS_AVX2_TU
+  if (avx2) {
+    detail::q4_h128_prepare_activation_1_avx2(input, output, column_count, sign_seed, signs);
+    return true;
+  }
+#endif
   alignas(32) float transformed[q4_h128_transform_size];
   for (std::size_t block = 0; block < column_count / q4_h128_transform_size; ++block) {
     auto * destination = output + block * q4_h128_q4_blocks_per_transform;
@@ -345,6 +351,13 @@ static bool prepare_activations_4(
 #if QWEN35X_Q8_0_HAS_AVX512_TU
   if (q8_0_backend_uses_avx512(backend)) {
     detail::q4_h128_prepare_activations_4_avx512(
+      input, output, vector_count, column_count, sign_seed, signs, FuseSilu);
+    return true;
+  }
+#endif
+#if QWEN35X_Q8_0_HAS_AVX2_TU
+  if (q8_0_backend_uses_avx2(backend)) {
+    detail::q4_h128_prepare_activations_4_avx2(
       input, output, vector_count, column_count, sign_seed, signs, FuseSilu);
     return true;
   }

@@ -113,9 +113,95 @@ void causal_conv1d_silu_f32_avx2(
   std::size_t kernel_size,
   std::size_t channel_begin,
   std::size_t channel_end) noexcept {
+  if (batch_size == 0 || channel_begin >= channel_end) {
+    return;
+  }
   const std::size_t history = kernel_size - 1;
   const __m256 one = _mm256_set1_ps(1.0F);
   const __m256 zero = _mm256_setzero_ps();
+  if (history == 3) {
+    // Specialize the standard kernel_size=4 path: avoid per-channel integer
+    // modulo and keep the 4 weights and 3 history states in YMM registers
+    // across token tiles while staying cache-friendly on strided inputs.
+    const float * const w0_base = kernel_major_weights + 0 * channel_count;
+    const float * const w1_base = kernel_major_weights + 1 * channel_count;
+    const float * const w2_base = kernel_major_weights + 2 * channel_count;
+    const float * const w3_base = kernel_major_weights + 3 * channel_count;
+    constexpr std::size_t token_tile = 16;
+    for (std::size_t t0 = 0; t0 < batch_size; t0 += token_tile) {
+      const std::size_t t_count = (batch_size - t0) < token_tile ? (batch_size - t0) : token_tile;
+      const std::size_t s0 = ring_index;
+      const std::size_t s1 = s0 + 1 == 3 ? 0 : s0 + 1;
+      const std::size_t s2 = s1 + 1 == 3 ? 0 : s1 + 1;
+      const std::size_t r_end = (s0 + t_count) % 3;
+      const std::size_t e0 = r_end;
+      const std::size_t e1 = e0 + 1 == 3 ? 0 : e0 + 1;
+      const std::size_t e2 = e1 + 1 == 3 ? 0 : e1 + 1;
+      float * const st0 = state + s0 * channel_count;
+      float * const st1 = state + s1 * channel_count;
+      float * const st2 = state + s2 * channel_count;
+      float * const en0 = state + e0 * channel_count;
+      float * const en1 = state + e1 * channel_count;
+      float * const en2 = state + e2 * channel_count;
+
+      std::size_t channel = channel_begin;
+      for (; channel + 8 <= channel_end; channel += 8) {
+        const __m256 w0 = _mm256_loadu_ps(w0_base + channel);
+        const __m256 w1 = _mm256_loadu_ps(w1_base + channel);
+        const __m256 w2 = _mm256_loadu_ps(w2_base + channel);
+        const __m256 w3 = _mm256_loadu_ps(w3_base + channel);
+        __m256 h0 = _mm256_loadu_ps(st0 + channel);
+        __m256 h1 = _mm256_loadu_ps(st1 + channel);
+        __m256 h2 = _mm256_loadu_ps(st2 + channel);
+        const float * in_ptr = input + t0 * input_stride + channel;
+        float * out_ptr = output + t0 * channel_count + channel;
+        for (std::size_t t = 0; t < t_count; ++t) {
+          const __m256 in = _mm256_loadu_ps(in_ptr);
+          __m256 sum = _mm256_mul_ps(in, w3);
+          sum = _mm256_fmadd_ps(h0, w0, sum);
+          sum = _mm256_fmadd_ps(h1, w1, sum);
+          sum = _mm256_fmadd_ps(h2, w2, sum);
+          h0 = h1;
+          h1 = h2;
+          h2 = in;
+          const __m256 sigmoid = _mm256_div_ps(
+            one, _mm256_add_ps(one, exp_f32_avx2(_mm256_sub_ps(zero, sum))));
+          _mm256_storeu_ps(out_ptr, _mm256_mul_ps(sum, sigmoid));
+          in_ptr += input_stride;
+          out_ptr += channel_count;
+        }
+        _mm256_storeu_ps(en0 + channel, h0);
+        _mm256_storeu_ps(en1 + channel, h1);
+        _mm256_storeu_ps(en2 + channel, h2);
+      }
+      for (; channel < channel_end; ++channel) {
+        const float w0 = w0_base[channel];
+        const float w1 = w1_base[channel];
+        const float w2 = w2_base[channel];
+        const float w3 = w3_base[channel];
+        float h0 = st0[channel];
+        float h1 = st1[channel];
+        float h2 = st2[channel];
+        for (std::size_t t = 0; t < t_count; ++t) {
+          const float in = input[(t0 + t) * input_stride + channel];
+          const float sum = in * w3 + h0 * w0 + h1 * w1 + h2 * w2;
+          h0 = h1;
+          h1 = h2;
+          h2 = in;
+          const float exponential = std::exp(-std::fabs(sum));
+          const float sigmoid = sum >= 0.0F
+            ? 1.0F / (1.0F + exponential)
+            : exponential / (1.0F + exponential);
+          output[(t0 + t) * channel_count + channel] = sum * sigmoid;
+        }
+        en0[channel] = h0;
+        en1[channel] = h1;
+        en2[channel] = h2;
+      }
+      ring_index = r_end;
+    }
+    return;
+  }
   for (std::size_t token = 0; token < batch_size; ++token) {
     std::size_t channel = channel_begin;
     for (; channel + 8 <= channel_end; channel += 8) {

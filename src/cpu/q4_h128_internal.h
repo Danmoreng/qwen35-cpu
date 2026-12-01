@@ -48,6 +48,13 @@ void q4_h128_transform_block_avx2_unscaled(
   float * output,
   std::size_t transform_block_index,
   std::uint64_t sign_seed) noexcept;
+void q4_h128_prepare_activation_1_avx2(
+  const float * input, Q8_0BlockX1 * output, std::size_t column_count,
+  std::uint64_t sign_seed, const Q4H128SignBlock * signs) noexcept;
+void q4_h128_prepare_activations_4_avx2(
+  const float * input, Q8_0BlockX4 * output, std::size_t vector_count,
+  std::size_t column_count, std::uint64_t sign_seed, const Q4H128SignBlock * signs,
+  bool fuse_silu) noexcept;
 #endif
 
 #if QWEN35X_Q8_0_HAS_AVX512_TU
