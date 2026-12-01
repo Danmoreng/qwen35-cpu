@@ -124,3 +124,21 @@ recorded positions in both KV layouts.
 
 [Initial per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/decode-attention.json) ·
 [Integration replay](../results/cpu-performance-phase2-local-2026-12-01/decode-attention-integration.json)
+
+## Tiled attention prefill
+
+In the instrumented 0.8B P4096 run, full-attention kernels accumulated
+337 ms of wall time. QK and PV accounted for about 73% of the reported
+packing, QK, softmax and PV worker time. The 16-wide FP16 KV pack gained
+1.19% in the confirmation against the original runtime. Wider row groups
+screened at +0.63% (six rows) and +1.51% (eight rows), and eight rows
+confirmed at +1.48%.
+
+The selected kernel shares each 32-column panel load across eight query
+rows from 1,024 context tokens. GCC emitted zero ZMM stack references in
+both wide kernels. The integration gains over the E1 runtime were 1.61%
+for 0.8B P4096 and 1.09% for 2B P8192. The 0.8B P512 control moved +0.35%.
+The 2B P4096 replay matched full-vocabulary logits bitwise with contiguous
+and paged KV. The independent KV-packing candidate remains experimental.
+
+[Profile, screening and confirmation](../results/cpu-performance-phase2-local-2026-12-01/tiled-attention-prefill.json)

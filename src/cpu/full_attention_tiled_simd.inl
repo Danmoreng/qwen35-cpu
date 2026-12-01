@@ -1,5 +1,6 @@
 #include "qwen35x/cpu/full_attention_tiled.h"
 #include <algorithm>
+#include <utility>
 #include <chrono>
 #include <cmath>
 #include <immintrin.h>
@@ -220,6 +221,41 @@ void pv(const float *q, const float *panel, float *out, int B, int stride, int c
       SIMD(storeu_ps)(out + 3 * 256 + col + 1 * LANES, a31);
   }
 }
+#if LANES == 16
+// Share two panel loads across eight query rows while preserving each row's FMA order.
+template <bool AccumulateValues, std::size_t... Row>
+void wide_matmul(const float *query, const float *panel, float *out, int block, int count,
+                 float scale, std::index_sequence<Row...>) noexcept {
+  constexpr int head_dimension = 256;
+  const auto columns = AccumulateValues ? head_dimension : block;
+  const auto k = AccumulateValues ? count : head_dimension;
+  const auto query_stride = AccumulateValues ? block : head_dimension;
+  for (int col = 0; col < columns; col += 2 * LANES) {
+    VEC low[sizeof...(Row)]{}, high[sizeof...(Row)]{};
+    if constexpr (AccumulateValues)
+      ((low[Row] = SIMD(loadu_ps)(out + Row * columns + col),
+        high[Row] = SIMD(loadu_ps)(out + Row * columns + col + LANES)), ...);
+    for (int i = 0; i < k; ++i) {
+      const auto p0 = SIMD(loadu_ps)(panel + i * columns + col);
+      const auto p1 = SIMD(loadu_ps)(panel + i * columns + col + LANES);
+      const auto add = [&]<std::size_t R>() {
+        const auto q = SIMD(set1_ps)(query[R * query_stride + i]);
+        low[R] = SIMD(fmadd_ps)(q, p0, low[R]);
+        high[R] = SIMD(fmadd_ps)(q, p1, high[R]);
+      };
+      (add.template operator()<Row>(), ...);
+    }
+    if constexpr (!AccumulateValues) {
+      const auto gain = SIMD(set1_ps)(scale);
+      ((low[Row] = SIMD(mul_ps)(low[Row], gain),
+        high[Row] = SIMD(mul_ps)(high[Row], gain)), ...);
+    }
+    ((SIMD(storeu_ps)(out + Row * columns + col, low[Row]),
+      SIMD(storeu_ps)(out + Row * columns + col + LANES, high[Row])), ...);
+  }
+}
+#endif
+
 template <bool HalfKeys, bool HalfValues>
 void pack_kv(const TiledAttention & a, float * K, float * V, int B, int count,
              std::size_t base, int kv_head) noexcept {
@@ -287,6 +323,11 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
   std::fill_n(A, rows * D, 0.f);
   Clock::time_point start;
   const auto end = a.kv_end ? std::min(a.kv_end, a.position + first + tokens) : a.position + first + tokens;
+#if LANES == 16
+  const int wide_rows = a.position + a.tokens >= 1024 ? (rows / 8) * 8 : 0;
+#else
+  constexpr int wide_rows = 0;
+#endif
   for (std::size_t base = a.kv_begin; base < end; base += B) {
     const int count =
         static_cast<int>(std::min<std::size_t>(B, end - base));
@@ -306,7 +347,12 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
       times->pack_ms += tile_elapsed(start);
       start = Clock::now();
     }
-    for (int r = 0; r < rows; r += 4) {
+#if LANES == 16
+    for (int r = 0; r < wide_rows; r += 8) {
+      wide_matmul<false>(Q + r * D, K, S + r * B, B, count, a.scale, std::make_index_sequence<8>{});
+    }
+#endif
+    for (int r = wide_rows; r < rows; r += 4) {
       const auto *q = Q + r * D;
       switch (std::min(4, rows - r)) {
       case 4:
@@ -371,7 +417,12 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
       times->softmax_ms += tile_elapsed(start);
       start = Clock::now();
     }
-    for (int r = 0; r < rows; r += 4) {
+#if LANES == 16
+    for (int r = 0; r < wide_rows; r += 8) {
+      wide_matmul<true>(S + r * B, V, A + r * D, B, count, 1.0F, std::make_index_sequence<8>{});
+    }
+#endif
+    for (int r = wide_rows; r < rows; r += 4) {
       switch (std::min(4, rows - r)) {
       case 4:
         pv<4>(S + r * B, V, A + r * D, B, B, count, 1);

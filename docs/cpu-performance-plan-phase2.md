@@ -173,6 +173,10 @@ Check `src/runtime/cpu_engine.inl:790-792`:
 - Bitwise-exact full-vocabulary logit parity on 0.8B, 2B, 4B (`cpu_batch_model_test`, `cpu_prefill_chunk_model_test --pages`, and `qwen35_cpu_bench --final-logits-out` vs `011b443`).
 - Sequential benchmark on 0.8B, 2B, 4B (P=32, P=512, P=4096, B=1, B=16). Must improve Prefill with **0% regression on B=1 / B=16**.
 
+A future Q4 prefill experiment can unpack each weight panel into Q8 once for
+reuse across the token loop. A0 found this approach in ik_llama.cpp. The X16
+experiments used on-the-fly unpacking and did not measure the panel approach.
+
 ---
 
 ### Workstream B (High Algorithmic Lever): Chunkwise-WY DeltaNet Prefill with Real SIMD SGEMM Microkernel
@@ -449,10 +453,6 @@ OMP_NUM_THREADS=8 taskset -c 0-7 .cache/powershell/pwsh -NoLogo -NoProfile \
 Keep raw results and builds under ignored `benchmarks/`. Commit winning
 workstreams locally and push only on explicit request.
 
-A future Q4 prefill experiment can unpack each weight panel into Q8 once for
-reuse across the token loop. A0 found this approach in ik_llama.cpp. The X16
-experiments used on-the-fly unpacking and did not measure the panel approach.
-
 ---
 
 ## 5. Tracking Checklist (Phase 2)
@@ -470,6 +470,6 @@ experiments used on-the-fly unpacking and did not measure the panel approach.
 - [x] **D1** Screened a shared 1D RoPE table. The end-to-end 74-token readout changed by 0.01 ms.
 - [x] **D2** Enabled shared prefill for text suffixes after cached image rows. Verified bitwise selected logits with two image grids and text.
 - [x] **E1** Selected native 16-wide AVX-512 GQA-4 decode for non-Split-K FP16 contexts from 2,048 tokens. Validated batch-16 throughput through 8,192 tokens.
-- [ ] **E2** 16-wide FP16 KV packing + long-context `R=6`/`R=8` tiled attention trial.
+- [x] **E2** Selected eight-row AVX-512 tiled attention from 1,024 context tokens. Measured independent 16-wide KV packing and six-row alternatives.
 - [ ] **F1** Evaluate `-flto=auto` Release builds (verify ISA isolation + `--avx2` tests).
 - [ ] **F2** Benchmark Qev Vision sidecar `--vision-threads 4/6/8` and compact Q4 mmproj tradeoffs for cold-image latency.
