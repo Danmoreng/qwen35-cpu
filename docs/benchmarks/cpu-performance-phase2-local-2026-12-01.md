@@ -53,3 +53,28 @@ the recurrent state and prefix logits in the exact regression tests.
 The engine keeps the sequential DeltaNet path.
 
 [Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/delta-wy.json)
+
+## Prefill activation and attention preparation
+
+RMSNorm and residual addition now run inside the H128 activation-packing
+workers for complete token groups. The isolated test improved native AVX-512
+prefill by 1.13–1.78% across the six model and prompt pairs. Repacking the
+AVX-512 DeltaNet gate changed prefill by −0.32% to +0.32%, and the engine
+keeps the existing head-range gate.
+
+Full-attention preparation normalizes directly into its query workspace
+and writes disjoint KV output rows in parallel. Paged KV appends reserve
+writable slots and detach the shared partial page before workers start.
+The first screen found a 1.29–1.55% AVX-512 prefill gain for 0.8B.
+
+The following combined results use the adaptive-chunk runtime as control.
+The 512-token runs delivered 64 outputs per request. The 4,096-token runs
+used two outputs to measure prefill.
+
+| Model | P512 B1 prefill | P512 B16 prefill | P4096 B1 prefill | P512 B1 decode | P512 B16 decode |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.8B | +2.90% | +3.62% | +3.17% | +0.15% | -0.43% |
+| 2B | +2.21% | +2.38% | +3.07% | +0.03% | +0.68% |
+| 4B | +1.75% | +1.85% | +1.77% | -0.01% | +0.06% |
+
+[Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/prefill-preparation.json)

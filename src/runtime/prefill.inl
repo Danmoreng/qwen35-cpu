@@ -13,6 +13,32 @@ void rms_norm_qwen3next_batch(
     eps, 1.0F);
 }
 
+bool project_prefill_norm(CpuExecutionContext *context, const TensorData &projection,
+    const std::vector<float> &input, const TensorData &weight, float eps,
+    std::size_t count, std::size_t width, std::vector<float> &normalized,
+    std::vector<float> &out, std::string &error,
+    const std::vector<float> *addend = nullptr, std::vector<float> *residual = nullptr) {
+  const auto vectors = cpu::q8_0_packed_vectors;
+  const bool fuse = context->executor && context->executor->thread_count() > 1 &&
+    count >= 2 * vectors && count % vectors == 0 && width <= NormPrepareInput::max_columns &&
+    projection.uses_q4_h128_transform && projection.q4_dot4 &&
+    !projection.packed_q4_0_blocks.empty() && projection.g16_tiles.empty() &&
+    projection.gguf_parts.empty() && !projection.q8_gate_rows;
+  if (fuse) {
+    const NormPrepareInput norm{weight.data.data(), eps,
+      addend ? addend->data() : nullptr, residual ? residual->data() : nullptr};
+    return matmul_2d_quantized_batch(context, projection, input, count, out, error,
+                                    nullptr, nullptr, &norm);
+  }
+  const auto *rows = &input;
+  if (addend) {
+    cpu::add_f32(input.data(), addend->data(), residual->data(), residual->size());
+    rows = residual;
+  }
+  rms_norm_qwen3next_batch(*rows, count, width, weight, eps, normalized);
+  return matmul_2d_quantized_batch(context, projection, normalized, count, out, error);
+}
+
 bool matmul_mlp_down_batch(CpuExecutionContext * context,
   const TensorData & weight, const std::vector<float> & gate_up,
   const std::size_t count, const std::size_t width, std::vector<float> & hidden,
@@ -368,6 +394,58 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   return ok;
 }
 
+struct FullPrefillPrepareJob {
+  FullAttentionState &state;
+  const LayerWeights &layer;
+  const RuntimeDims &dims;
+  const float *projected, *rope_cosine, *rope_sine;
+  float *queries, *gates, *normalized_keys;
+  std::size_t position_start;
+  cpu::KvPagesF16::AppendedRows pages;
+};
+
+void run_full_prefill_prepare(void *opaque, std::size_t begin, std::size_t end) noexcept {
+  const auto &job = *static_cast<const FullPrefillPrepareJob *>(opaque);
+  const auto &dims = job.dims;
+  const auto head_width = static_cast<std::size_t>(dims.head_dim);
+  const auto query_width = dims.n_heads * head_width;
+  const auto kv_width = dims.n_kv_heads * head_width;
+  const auto projection_width = 2 * (query_width + kv_width);
+  const auto rope_half = static_cast<std::size_t>(dims.rope_dim / 2);
+  const auto backend = job.layer.full.o_proj.q8_0_backend;
+  for (auto token = begin; token < end; ++token) {
+    const auto position = job.position_start + token;
+    const auto *q_full = job.projected + token * projection_width;
+    const auto *k_source = q_full + 2 * query_width;
+    const auto *value = k_source + kv_width;
+    float *query = job.queries + token * query_width;
+    float *gate = job.gates + token * query_width;
+    float *key = job.normalized_keys + token * kv_width;
+    for (std::size_t row = 0; row < query_width; row += head_width) {
+      cpu::rms_norm_f32(q_full + 2 * row, job.layer.full.q_norm.data.data(), query + row,
+                        1, head_width, dims.rms_eps, 1.0F);
+      std::memcpy(gate + row, q_full + 2 * row + head_width, head_width * sizeof(float));
+    }
+    cpu::rms_norm_f32(k_source, job.layer.full.k_norm.data.data(), key,
+                      dims.n_kv_heads, head_width, dims.rms_eps, 1.0F);
+    const auto *cosine = job.rope_cosine + token * rope_half;
+    const auto *sine = job.rope_sine + token * rope_half;
+    cpu::rope_f32(query, dims.n_heads, head_width, dims.rope_dim, cosine, sine, backend);
+    cpu::rope_f32(key, dims.n_kv_heads, head_width, dims.rope_dim, cosine, sine, backend);
+    if (job.pages.width) job.pages.store(token, key, value, backend);
+    if (!job.state.k_cache.empty()) {
+      std::memcpy(job.state.k_cache.data() + position * kv_width, key, kv_width * sizeof(float));
+      std::memcpy(job.state.v_cache.data() + position * kv_width, value, kv_width * sizeof(float));
+    }
+    if (!job.state.k_cache_f16.empty() && !job.state.v_cache_f16.empty()) {
+      cpu::attention_cache_store_f16(key, job.state.k_cache_f16.data() + position * kv_width,
+                                    kv_width, backend);
+      cpu::attention_cache_store_f16(value, job.state.v_cache_f16.data() + position * kv_width,
+                                    kv_width, backend);
+    }
+  }
+}
+
 bool run_full_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   const LayerWeights & layer,
   const RuntimeDims & dims,
@@ -411,82 +489,28 @@ bool run_full_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   query_batch.resize(batch_size * query_width);
   auto & gate_batch = scratch.gate_batch;
   gate_batch.resize(batch_size * query_width);
-  auto & q = scratch.q;
-  q.resize(query_width);
-  auto & q_normed = scratch.q_normed;
-  auto & k_normed = scratch.k_normed;
-  const int q_span = 2 * dims.head_dim;
+  auto &normalized_keys = scratch.k_normed;
+  normalized_keys.resize(batch_size * kv_width);
   const float attention_scale = 1.0F / std::sqrt(static_cast<float>(dims.head_dim));
-  const int rope_half = dims.rope_dim / 2;
-
-  for (std::size_t token = 0; token < batch_size; ++token) {
-    const int position = position_start + static_cast<int>(token);
-    const float * projection = projected.data() + token * projection_width;
-    const float * q_full = projection;
-    const float * k_source = q_full + q_full_width;
-    const float * v_flat = k_source + kv_width;
-    for (int head = 0; head < dims.n_heads; ++head) {
-      const std::size_t source = static_cast<std::size_t>(head * q_span);
-      const std::size_t destination = static_cast<std::size_t>(head * dims.head_dim);
-      std::memcpy(
-        q.data() + destination,
-        q_full + source,
-        static_cast<std::size_t>(dims.head_dim) * sizeof(float));
-      std::memcpy(
-        gate_batch.data() + token * query_width + destination,
-        q_full + source + static_cast<std::size_t>(dims.head_dim),
-        static_cast<std::size_t>(dims.head_dim) * sizeof(float));
+  cpu::KvPagesF16::AppendedRows appended;
+  if (state.pages.width()) {
+    if (state.pages.size() != static_cast<std::size_t>(position_start)) {
+      error_message = "Paged KV append position mismatch.";
+      return false;
     }
-    rms_norm_per_head_qwen3next(
-      q, dims.n_heads, dims.head_dim, layer.full.q_norm, dims.rms_eps, q_normed);
-    rms_norm_per_head_qwen3next(
-      std::span<const float>(k_source, kv_width), dims.n_kv_heads, dims.head_dim, layer.full.k_norm, dims.rms_eps, k_normed);
-    const float * token_cosine =
-      rope_cosine + token * static_cast<std::size_t>(rope_half);
-    const float * token_sine =
-      rope_sine + token * static_cast<std::size_t>(rope_half);
-    cpu::rope_f32(
-      q_normed.data(), static_cast<std::size_t>(dims.n_heads),
-      static_cast<std::size_t>(dims.head_dim), static_cast<std::size_t>(dims.rope_dim),
-      token_cosine, token_sine, layer.full.o_proj.q8_0_backend);
-    cpu::rope_f32(
-      k_normed.data(), static_cast<std::size_t>(dims.n_kv_heads),
-      static_cast<std::size_t>(dims.head_dim), static_cast<std::size_t>(dims.rope_dim),
-      token_cosine, token_sine, layer.full.o_proj.q8_0_backend);
-
-    std::memcpy(
-      query_batch.data() + token * query_width,
-      q_normed.data(),
-      query_width * sizeof(float));
-
-    if (state.pages.width()) {
-      if (state.pages.size()!=static_cast<std::size_t>(position)) {
-        error_message="Paged KV append position mismatch.";return false;
-      }
-      state.pages.append(k_normed.data(),v_flat,layer.full.o_proj.q8_0_backend);
+    appended = state.pages.reserve_append_rows(batch_size);
+  }
+  FullPrefillPrepareJob prepare{state, layer, dims, projected.data(), rope_cosine, rope_sine,
+    query_batch.data(), gate_batch.data(), normalized_keys.data(),
+    static_cast<std::size_t>(position_start), appended};
+  if (runtime && runtime->executor && runtime->executor->thread_count() > 1 && batch_size >= 16) {
+    if (runtime->executor->parallel_for_rows(batch_size, run_full_prefill_prepare, &prepare)
+        != cpu::CpuExecutorStatus::ok) {
+      error_message = "Full-attention prefill preparation executor failed.";
+      return false;
     }
-    if (!state.k_cache.empty()) {
-      std::memcpy(
-        state.k_cache.data() + static_cast<std::size_t>(position) * kv_width,
-        k_normed.data(),
-        kv_width * sizeof(float));
-      std::memcpy(
-        state.v_cache.data() + static_cast<std::size_t>(position) * kv_width,
-        v_flat,
-        kv_width * sizeof(float));
-    }
-    if (!state.k_cache_f16.empty() && !state.v_cache_f16.empty()) {
-      cpu::attention_cache_store_f16(
-        k_normed.data(),
-        state.k_cache_f16.data() + static_cast<std::size_t>(position) * kv_width,
-        kv_width,
-        layer.full.o_proj.q8_0_backend);
-      cpu::attention_cache_store_f16(
-        v_flat,
-        state.v_cache_f16.data() + static_cast<std::size_t>(position) * kv_width,
-        kv_width,
-        layer.full.o_proj.q8_0_backend);
-    }
+  } else {
+    run_full_prefill_prepare(&prepare, 0, batch_size);
   }
 
   const cpu::AttentionKvRows page_rows{state.pages.keys(),state.pages.values()};
@@ -713,15 +737,14 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
 
   for (int layer_index = 0; layer_index < dims.n_layers; ++layer_index) {
     const LayerWeights & layer = weights.layers[static_cast<std::size_t>(layer_index)];
-    rms_norm_qwen3next_batch(
-      x, batch_size, hidden, layer.input_layernorm, dims.rms_eps, normed);
     const auto attention_start = std::chrono::steady_clock::now();
     // Project all rows together. Each attention scan consumes only its own
     // contiguous rows and updates its own recurrent state and KV cache.
     const auto &projection = layer.is_linear ? layer.linear.in_proj_all_cpu : layer.full.qkv_proj_cpu;
     auto &projected = layer.is_linear ? cpu_context->prefill.linear.projected
                                       : cpu_context->prefill.full.projected;
-    if (!matmul_2d_quantized_batch(cpu_context, projection, normed, batch_size, projected, error_message))
+    if (!project_prefill_norm(cpu_context, projection, x, layer.input_layernorm,
+          dims.rms_eps, batch_size, hidden, normed, projected, error_message))
       return false;
     // Attribute a shared projection to profiling records in proportion to rows.
     const double projection_ms_per_row = cpu_context->stages ? elapsed_ms(attention_start) / batch_size : 0.0;
@@ -756,12 +779,10 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
     }
 
     const auto mlp_start = std::chrono::steady_clock::now();
-    cpu::add_f32(x.data(), attention.data(), residual.data(), residual.size());
-    rms_norm_qwen3next_batch(
-      residual, batch_size, hidden, layer.post_attention_layernorm, dims.rms_eps, post_norm);
     if (!layer.mlp_gate_up_cpu.is_cpu_quantized() ||
-        !matmul_2d_quantized_batch(cpu_context,
-          layer.mlp_gate_up_cpu, post_norm, batch_size, gate_up, error_message)) {
+        !project_prefill_norm(cpu_context, layer.mlp_gate_up_cpu, x,
+          layer.post_attention_layernorm, dims.rms_eps, batch_size, hidden, post_norm,
+          gate_up, error_message, &attention, &residual)) {
       if (error_message.empty()) {
         error_message = "Batched CPU MLP requires packed Q4_0/Q8_0 gate/up weights.";
       }

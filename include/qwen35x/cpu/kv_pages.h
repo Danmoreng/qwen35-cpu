@@ -66,6 +66,59 @@ public:
     values_.push_back(v);
     ++size_;
   }
+  // The caller supplies exactly one writer per appended row before using the
+  // cache for attention. Reserve and detach shared pages on the allocating thread.
+  struct AppendedRows {
+    const std::uint16_t *const *keys = nullptr, *const *values = nullptr;
+    std::size_t width = 0;
+
+    void store(std::size_t index, const float *key, const float *value,
+               Q8_0Backend backend) const noexcept {
+      attention_cache_store_f16(key, const_cast<std::uint16_t *>(keys[index]), width, backend);
+      attention_cache_store_f16(value, const_cast<std::uint16_t *>(values[index]), width, backend);
+    }
+  };
+
+  AppendedRows reserve_append_rows(std::size_t count) {
+    if (!count || count > capacity_ - size_)
+      throw std::out_of_range("KV append exceeds capacity");
+    const auto start = size_, end = start + count;
+    const auto first_page = start / page_tokens;
+    const auto end_page = (end - 1) / page_tokens + 1;
+    const auto row_capacity = std::min(capacity_, end_page * page_tokens);
+    keys_.reserve(row_capacity);
+    values_.reserve(row_capacity);
+    std::vector<std::shared_ptr<Page>> writable;
+    writable.reserve(end_page - first_page);
+    if (pages_.capacity() < end_page)
+      pages_.reserve(std::max(end_page, pages_.capacity() * 2));
+    for (auto page = first_page; page < end_page; ++page) {
+      if (page == first_page && page < pages_.size()) {
+        writable.push_back(pages_[page].use_count() == 1
+          ? std::const_pointer_cast<Page>(pages_[page])
+          : std::make_shared<Page>(*pages_[page]));
+      } else {
+        writable.push_back(std::make_shared<Page>(width_));
+      }
+    }
+    // Allocation is complete. Rebind the first page's old row views if it
+    // detached, then install disjoint writable slots for the appended rows.
+    pages_.resize(end_page);
+    keys_.resize(end);
+    values_.resize(end);
+    for (auto page = first_page; page < end_page; ++page) {
+      auto &target = writable[page - first_page];
+      const auto base = page * page_tokens;
+      for (std::size_t row = 0; row < std::min(page_tokens, end - base); ++row) {
+        keys_[base + row] = target->keys.data() + row * width_;
+        values_[base + row] = target->values.data() + row * width_;
+      }
+      pages_[page] = std::move(target);
+    }
+    size_ = end;
+    return {keys_.data() + start, values_.data() + start, width_};
+  }
+
   void truncate(std::size_t tokens) {
     if (tokens > size_) throw std::out_of_range("Invalid KV rollback position");
     keys_.resize(tokens);

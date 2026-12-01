@@ -29,7 +29,7 @@ struct CpuPrefillWorkspace {
   } linear;
   struct Full {
     std::vector<float> projected, attention, query_batch, gate_batch;
-    std::vector<float> q, q_normed, k_normed, scores, tiled_scratch;
+    std::vector<float> k_normed, scores, tiled_scratch;
     std::vector<cpu::AttentionTileTimes> tile_times;
     std::vector<cpu::Gqa4AttentionTimes> gqa_times;
   } full;
@@ -201,6 +201,14 @@ struct DeltaGateInput {
   float eps;
 };
 
+struct NormPrepareInput {
+  static constexpr std::size_t max_columns = 2560;
+  const float *weight;
+  float eps;
+  const float *addend = nullptr;
+  float *residual = nullptr;
+};
+
 struct Q4H128PreparePackedJob {
   const float * input = nullptr;
   cpu::Q8_0BlockX4 * output = nullptr;
@@ -211,6 +219,7 @@ struct Q4H128PreparePackedJob {
   const cpu::Q4H128SignBlock * signs = nullptr;
   const float * gate_up = nullptr;
   const DeltaGateInput * delta_gate = nullptr;
+  const NormPrepareInput *norm = nullptr;
 };
 
 void run_q4_h128_transform_rows(
@@ -232,6 +241,25 @@ void run_q4_h128_prepare_packed_tiles(
   const std::size_t tile_begin,
   const std::size_t tile_end) noexcept {
   auto & job = *static_cast<Q4H128PreparePackedJob *>(opaque_context);
+  if (job.norm) {
+    constexpr auto vectors = cpu::q8_0_packed_vectors;
+    alignas(64) float normalized[vectors * NormPrepareInput::max_columns];
+    for (std::size_t tile = tile_begin; tile < tile_end; ++tile) {
+      const auto offset = tile * vectors * job.columns;
+      const float *rows = job.input + offset;
+      if (job.norm->addend) {
+        float *residual = job.norm->residual + offset;
+        cpu::add_f32(rows, job.norm->addend + offset, residual, vectors * job.columns);
+        rows = residual;
+      }
+      cpu::rms_norm_f32(rows, job.norm->weight, normalized, vectors, job.columns,
+                        job.norm->eps, 1.0F);
+      static_cast<void>(cpu::q4_h128_prepare_activations_4(normalized,
+        job.output + tile * job.blocks_per_vector, vectors, job.columns,
+        job.sign_seed, job.backend, job.signs));
+    }
+    return;
+  }
   if (job.delta_gate) {
     constexpr auto width = cpu::q4_h128_transform_size;
     constexpr auto vectors = cpu::q8_0_packed_vectors;
@@ -1327,7 +1355,8 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
   std::vector<float> & out,
   std::string & error_message,
   const float * gate_up = nullptr,
-  const DeltaGateInput * delta_gate = nullptr) {
+  const DeltaGateInput * delta_gate = nullptr,
+  const NormPrepareInput *norm = nullptr) {
   if (!w.is_cpu_quantized() || w.shape.size() != 2 || cpu_context == nullptr) {
     error_message = "CPU batched matmul requires a 2D Q4_0/Q8_0 tensor with a runtime.";
     return false;
@@ -1421,7 +1450,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
         if (cpu_context->executor != nullptr && vector_tiles > 1) {
           Q4H128PreparePackedJob prepare_job{
             inputs.data(), packed.data(), cols, blocks_per_row,
-            w.q4_h128_sign_seed, w.q8_0_backend, w.q4_h128_signs.data(), gate_up, delta_gate,
+            w.q4_h128_sign_seed, w.q8_0_backend, w.q4_h128_signs.data(), gate_up, delta_gate, norm,
           };
           const cpu::CpuExecutorStatus status =
             cpu_context->executor->parallel_for_rows(
@@ -1432,10 +1461,10 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
               cpu::cpu_executor_status_name(status) + ".";
             return false;
           }
-        } else if (gate_up || delta_gate) {
+        } else if (gate_up || delta_gate || norm) {
           Q4H128PreparePackedJob job{inputs.data(), packed.data(), cols,
             blocks_per_row, w.q4_h128_sign_seed, w.q8_0_backend,
-            w.q4_h128_signs.data(), gate_up, delta_gate};
+            w.q4_h128_signs.data(), gate_up, delta_gate, norm};
           run_q4_h128_prepare_packed_tiles(&job, 0, vector_tiles);
         } else if (!cpu::q4_h128_prepare_activations_4(
                      inputs.data(), packed.data(), packed_vector_count, cols,

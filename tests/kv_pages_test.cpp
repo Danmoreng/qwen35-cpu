@@ -70,6 +70,26 @@ int main() try {
     prefix = {};
     check(b.keys()[n - 1][0] == 0x3c00);
   }
+  // Prepare a disjoint writable batch across the shared partial page
+  // and a new page. Submitting slots in reverse order exercises random writes.
+  auto partial = cache.prefix(255);
+  auto bulk = partial.branch(1024);
+  const auto writable = bulk.reserve_append_rows(259);
+  check(bulk.size() == 514 && bulk.page_count() == 3);
+  check(bulk.pages()[0] != partial.pages()[0]);
+  for (std::size_t row = 259; row-- > 0;) {
+    k[0] = row % 2 ? 3.0F : 1.0F;
+    v[0] = row % 2 ? 4.0F : 2.0F;
+    writable.store(row, k.data(), v.data(), Q8_0Backend::scalar);
+  }
+  for (std::size_t row = 0; row < 259; ++row) {
+    check(bulk.keys()[255 + row][0] == (row % 2 ? 0x4200 : 0x3c00));
+    check(bulk.values()[255 + row][0] == (row % 2 ? 0x4400 : 0x4000));
+  }
+  check(partial.keys()[254][0] == 0x3c00 && cache.keys()[255][0] == 0x3c00);
+  bulk.truncate(255);
+  check(bulk.size() == 255 && bulk.page_count() == 1);
+
   bool rejected = false;
   try {
     cache.prefix(0);

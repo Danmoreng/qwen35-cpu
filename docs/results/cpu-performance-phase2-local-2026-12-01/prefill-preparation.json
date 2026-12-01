@@ -1,0 +1,1139 @@
+{
+  "activation_and_attention_screens": {
+    "0.8B-native-H128-linux-b1-t8-p512-n2-auto": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3730.7895217,
+          "samples": [
+            3730.7895217,
+            3714.23974228,
+            3740.25323428
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3792.97587983,
+          "samples": [
+            3243.32849704,
+            3807.38770638,
+            3792.97587983
+          ],
+          "change_pct": 1.6668417708448846
+        }
+      },
+      "c2": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3742.88850271,
+          "samples": [
+            3731.03330676,
+            3743.6079813,
+            3742.88850271
+          ],
+          "change_pct": 0.32430081996388527
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3788.70672659,
+          "samples": [
+            3788.70672659,
+            3784.32966295,
+            3800.26222552
+          ],
+          "change_pct": 1.5524114816214185
+        }
+      }
+    },
+    "0.8B-native-H128-linux-b1-t8-p512-n2-avx2": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1906.65873939,
+          "samples": [
+            1906.65873939,
+            1909.3736459,
+            1902.53652449
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1921.75888261,
+          "samples": [
+            1921.75888261,
+            1929.3533507,
+            1921.20599864
+          ],
+          "change_pct": 0.7919688462357577
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1915.06771915,
+          "samples": [
+            1907.58964383,
+            1921.25791961,
+            1915.06771915
+          ],
+          "change_pct": 0.44103224065625835
+        }
+      }
+    },
+    "0.8B-native-H128-linux-b1-t8-p4096-n2-auto": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3243.80217841,
+          "samples": [
+            3234.70321269,
+            3250.24353418,
+            3243.80217841
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3301.42924054,
+          "samples": [
+            3307.99421075,
+            3301.42924054,
+            3297.36517861
+          ],
+          "change_pct": 1.776528251739662
+        }
+      },
+      "c2": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3253.49300422,
+          "samples": [
+            3248.1888096,
+            3253.49300422,
+            3259.8118141
+          ],
+          "change_pct": 0.29874897657136135
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3285.56815104,
+          "samples": [
+            3285.56815104,
+            3285.03764186,
+            3288.55641819
+          ],
+          "change_pct": 1.2875622597452008
+        }
+      }
+    },
+    "0.8B-native-H128-linux-b1-t8-p4096-n2-avx2": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1610.01849163,
+          "samples": [
+            1610.21783098,
+            1608.66923918,
+            1610.01849163
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1625.57239238,
+          "samples": [
+            1628.26057197,
+            1617.9955513,
+            1625.57239238
+          ],
+          "change_pct": 0.9660696961469872
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1626.57961923,
+          "samples": [
+            1626.84143089,
+            1617.65226894,
+            1626.57961923
+          ],
+          "change_pct": 1.028629651528612
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p512-n2-auto": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1751.7855442,
+          "samples": [
+            1764.25167673,
+            1746.08342319,
+            1751.7855442
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1773.2021282,
+          "samples": [
+            1781.34057645,
+            1773.16391906,
+            1773.2021282
+          ],
+          "change_pct": 1.2225574112600945
+        }
+      },
+      "c2": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1746.10764726,
+          "samples": [
+            1745.1666009,
+            1746.10764726,
+            1746.37120776
+          ],
+          "change_pct": -0.3241205499610933
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1761.79393897,
+          "samples": [
+            1762.09160163,
+            1761.50165539,
+            1761.79393897
+          ],
+          "change_pct": 0.571325343055662
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p512-n2-avx2": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 793.117352401,
+          "samples": [
+            794.76237932,
+            792.915870324,
+            793.117352401
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 799.522560106,
+          "samples": [
+            799.967761299,
+            799.522560106,
+            799.278757076
+          ],
+          "change_pct": 0.80759898716245
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 796.45845291,
+          "samples": [
+            797.037434273,
+            796.45845291,
+            794.994626877
+          ],
+          "change_pct": 0.421261809350848
+        }
+      }
+    },
+    "4B-native-H128-linux-b1-t8-p512-n2-auto": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 727.20205129,
+          "samples": [
+            727.20205129,
+            729.769401079,
+            720.602214927
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 736.101807343,
+          "samples": [
+            736.101807343,
+            729.742682354,
+            738.086711416
+          ],
+          "change_pct": 1.2238353889696185
+        }
+      },
+      "c2": {
+        "prefill_forward_tokens_per_second": {
+          "median": 725.927986923,
+          "samples": [
+            726.131656757,
+            719.80636399,
+            725.927986923
+          ],
+          "change_pct": -0.17520087639190107
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 731.073920159,
+          "samples": [
+            724.08625918,
+            736.89804346,
+            731.073920159
+          ],
+          "change_pct": 0.5324337111166866
+        }
+      }
+    },
+    "4B-native-H128-linux-b1-t8-p512-n2-avx2": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 310.023133902,
+          "samples": [
+            310.023133902,
+            311.346195543,
+            309.101109932
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 310.820327821,
+          "samples": [
+            310.418269041,
+            313.236532384,
+            310.820327821
+          ],
+          "change_pct": 0.2571401395006889
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 309.885676274,
+          "samples": [
+            309.70676482,
+            312.949342652,
+            309.885676274
+          ],
+          "change_pct": -0.044337861587917526
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p4096-n2-auto": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1626.84473399,
+          "samples": [
+            1625.63787717,
+            1644.69007245,
+            1626.84473399
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1655.44414367,
+          "samples": [
+            1655.44414367,
+            1659.98086408,
+            1650.53168584
+          ],
+          "change_pct": 1.7579679905811885
+        }
+      },
+      "c2": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1630.80466102,
+          "samples": [
+            1625.17113749,
+            1651.00755598,
+            1630.80466102
+          ],
+          "change_pct": 0.24341149141429153
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1636.54065285,
+          "samples": [
+            1636.54065285,
+            1648.52386597,
+            1631.44013673
+          ],
+          "change_pct": 0.5959953434658605
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p4096-n2-avx2": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 731.473096196,
+          "samples": [
+            731.473096196,
+            737.324545816,
+            729.654792095
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 736.704476459,
+          "samples": [
+            735.194630341,
+            740.707433955,
+            736.704476459
+          ],
+          "change_pct": 0.7151842344175874
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 733.249492448,
+          "samples": [
+            731.790903189,
+            735.286473812,
+            733.249492448
+          ],
+          "change_pct": 0.2428518917835909
+        }
+      }
+    },
+    "4B-native-H128-linux-b1-t8-p4096-n2-auto": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 651.392310447,
+          "samples": [
+            651.000885778,
+            656.598297324,
+            651.392310447
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 658.744394078,
+          "samples": [
+            658.744394078,
+            660.073258914,
+            656.595369901
+          ],
+          "change_pct": 1.1286721554871981
+        }
+      },
+      "c2": {
+        "prefill_forward_tokens_per_second": {
+          "median": 649.906275304,
+          "samples": [
+            649.906275304,
+            653.356751645,
+            647.297155094
+          ],
+          "change_pct": -0.22813212854481124
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 655.393418458,
+          "samples": [
+            655.393418458,
+            659.439445612,
+            650.909680731
+          ],
+          "change_pct": 0.6142393680168556
+        }
+      }
+    },
+    "4B-native-H128-linux-b1-t8-p4096-n2-avx2": {
+      "std": {
+        "prefill_forward_tokens_per_second": {
+          "median": 284.199761476,
+          "samples": [
+            283.410869703,
+            285.417495419,
+            284.199761476
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1": {
+        "prefill_forward_tokens_per_second": {
+          "median": 285.751376705,
+          "samples": [
+            285.589655691,
+            285.751376705,
+            285.823543239
+          ],
+          "change_pct": 0.5459593705996246
+        }
+      },
+      "c3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 285.384204443,
+          "samples": [
+            285.809443971,
+            285.384204443,
+            285.342116873
+          ],
+          "change_pct": 0.4167642368341662
+        }
+      }
+    }
+  },
+  "paired_on_adaptive_chunks": {
+    "0.8B-native-H128-linux-b1-t8-p512-n64": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3714.52235755,
+          "samples": [
+            3718.60432122,
+            3714.52235755,
+            3698.10181779
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 127.494759009,
+          "samples": [
+            127.494759009,
+            127.519481591,
+            127.345491457
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3764.64420862,
+          "samples": [
+            3764.64420862,
+            3726.90861651,
+            3772.74507503
+          ],
+          "change_pct": 1.3493484826689661
+        },
+        "tokens_per_second": {
+          "median": 127.605526094,
+          "samples": [
+            127.605526094,
+            127.568437612,
+            127.848374782
+          ],
+          "change_pct": 0.08687971635930047
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3822.17135748,
+          "samples": [
+            3822.2719967,
+            3812.72882796,
+            3822.17135748
+          ],
+          "change_pct": 2.898057665777598
+        },
+        "tokens_per_second": {
+          "median": 127.69236359,
+          "samples": [
+            127.706483764,
+            127.69236359,
+            127.091885277
+          ],
+          "change_pct": 0.15499035610244682
+        }
+      }
+    },
+    "0.8B-native-H128-linux-b1-t8-p4096-n2": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3312.33898594,
+          "samples": [
+            3291.42775798,
+            3328.86300732,
+            3312.33898594
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 90.4991052806,
+          "samples": [
+            90.4991052806,
+            89.1507543714,
+            90.8987449792
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3364.56212952,
+          "samples": [
+            3358.87179669,
+            3364.56212952,
+            3373.83026809
+          ],
+          "change_pct": 1.5766243673027924
+        },
+        "tokens_per_second": {
+          "median": 90.6721563217,
+          "samples": [
+            90.1836454664,
+            90.6721563217,
+            91.6615488969
+          ],
+          "change_pct": 0.19121851046310923
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3417.20340162,
+          "samples": [
+            3419.05936311,
+            3389.24096197,
+            3417.20340162
+          ],
+          "change_pct": 3.1658720959757414
+        },
+        "tokens_per_second": {
+          "median": 91.6234204122,
+          "samples": [
+            91.6234204122,
+            89.7143969089,
+            92.1872673712
+          ],
+          "change_pct": 1.2423494443552396
+        }
+      }
+    },
+    "0.8B-native-H128-linux-b16-t8-p512-n64": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3984.32488383,
+          "samples": [
+            3984.32488383,
+            3986.20555466,
+            3980.66299266
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 658.658276355,
+          "samples": [
+            659.474903981,
+            657.306890425,
+            658.658276355
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 4053.81536492,
+          "samples": [
+            4064.79490284,
+            4052.11578661,
+            4053.81536492
+          ],
+          "change_pct": 1.744096757069702
+        },
+        "tokens_per_second": {
+          "median": 657.760845401,
+          "samples": [
+            658.376422111,
+            654.204299747,
+            657.760845401
+          ],
+          "change_pct": -0.13625137437980328
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 4128.57048869,
+          "samples": [
+            4137.17236782,
+            4108.97583134,
+            4128.57048869
+          ],
+          "change_pct": 3.6203273845816897
+        },
+        "tokens_per_second": {
+          "median": 655.84518127,
+          "samples": [
+            655.84518127,
+            657.9715878,
+            655.540566402
+          ],
+          "change_pct": -0.4270947752402998
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p512-n64": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1737.22450359,
+          "samples": [
+            1737.22450359,
+            1731.46064051,
+            1749.04943433
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 48.9911055178,
+          "samples": [
+            48.9911055178,
+            49.0282366526,
+            48.8554806461
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1766.38476776,
+          "samples": [
+            1768.55931586,
+            1766.38476776,
+            1762.54029259
+          ],
+          "change_pct": 1.6785547354265296
+        },
+        "tokens_per_second": {
+          "median": 48.9590022972,
+          "samples": [
+            48.718558727,
+            48.9695085533,
+            48.9590022972
+          ],
+          "change_pct": -0.06552867150209085
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1775.5910203,
+          "samples": [
+            1781.51500036,
+            1774.28879288,
+            1775.5910203
+          ],
+          "change_pct": 2.208495023568635
+        },
+        "tokens_per_second": {
+          "median": 49.0061978683,
+          "samples": [
+            49.0296265659,
+            49.0061978683,
+            48.9775262322
+          ],
+          "change_pct": 0.03080630726839395
+        }
+      }
+    },
+    "4B-native-H128-linux-b1-t8-p512-n64": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 723.689877465,
+          "samples": [
+            723.689877465,
+            724.539415706,
+            723.617714666
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 21.1628235974,
+          "samples": [
+            21.1874287691,
+            21.1628235974,
+            21.1568743161
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 729.553174742,
+          "samples": [
+            732.309627788,
+            724.742760449,
+            729.553174742
+          ],
+          "change_pct": 0.8101947339015592
+        },
+        "tokens_per_second": {
+          "median": 21.1687617648,
+          "samples": [
+            21.1803614456,
+            21.1321835692,
+            21.1687617648
+          ],
+          "change_pct": 0.02805942870840461
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 736.358801826,
+          "samples": [
+            736.358801826,
+            738.780027952,
+            734.882644789
+          ],
+          "change_pct": 1.7506012942142712
+        },
+        "tokens_per_second": {
+          "median": 21.1611287699,
+          "samples": [
+            21.1888738428,
+            21.1611287699,
+            21.1557992959
+          ],
+          "change_pct": -0.008008513099400094
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p4096-n2": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1657.51447751,
+          "samples": [
+            1649.35891461,
+            1671.53348918,
+            1657.51447751
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 43.940559496,
+          "samples": [
+            43.886772303,
+            43.940559496,
+            44.004040275
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1688.62855631,
+          "samples": [
+            1675.84898736,
+            1700.87327967,
+            1688.62855631
+          ],
+          "change_pct": 1.8771527622938766
+        },
+        "tokens_per_second": {
+          "median": 43.8524519353,
+          "samples": [
+            44.0262459824,
+            43.8524519353,
+            43.7455327609
+          ],
+          "change_pct": -0.20051533642401198
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1708.37133938,
+          "samples": [
+            1707.40092376,
+            1719.0833572,
+            1708.37133938
+          ],
+          "change_pct": 3.068260492445285
+        },
+        "tokens_per_second": {
+          "median": 44.2275896923,
+          "samples": [
+            44.2650940872,
+            43.8242629526,
+            44.2275896923
+          ],
+          "change_pct": 0.6532238086912168
+        }
+      }
+    },
+    "4B-native-H128-linux-b1-t8-p4096-n2": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 650.324912948,
+          "samples": [
+            650.324912948,
+            654.790564372,
+            644.92522258
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 19.6691720012,
+          "samples": [
+            19.6513276722,
+            19.6691720012,
+            19.6731266723
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 655.506152071,
+          "samples": [
+            655.106940469,
+            660.034499607,
+            655.506152071
+          ],
+          "change_pct": 0.7967154602017024
+        },
+        "tokens_per_second": {
+          "median": 19.6772955021,
+          "samples": [
+            19.65640525,
+            19.6933458528,
+            19.6772955021
+          ],
+          "change_pct": 0.041300675491107164
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 661.808228622,
+          "samples": [
+            661.808228622,
+            664.690550315,
+            656.53533744
+          ],
+          "change_pct": 1.7657812956826113
+        },
+        "tokens_per_second": {
+          "median": 19.6565791199,
+          "samples": [
+            19.6455954231,
+            19.6948806073,
+            19.6565791199
+          ],
+          "change_pct": -0.06402344389092596
+        }
+      }
+    },
+    "2B-native-H128-linux-b16-t8-p512-n64": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1768.86130264,
+          "samples": [
+            1768.86130264,
+            1774.21620815,
+            1768.66256189
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 439.008412135,
+          "samples": [
+            439.008412135,
+            441.841601353,
+            438.094330291
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1808.16588825,
+          "samples": [
+            1808.16588825,
+            1811.86960324,
+            1803.45126142
+          ],
+          "change_pct": 2.222027558143669
+        },
+        "tokens_per_second": {
+          "median": 441.082471257,
+          "samples": [
+            442.154780421,
+            440.849608812,
+            441.082471257
+          ],
+          "change_pct": 0.47244177210941096
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1810.890428,
+          "samples": [
+            1810.50105597,
+            1830.60594727,
+            1810.890428
+          ],
+          "change_pct": 2.3760554486251584
+        },
+        "tokens_per_second": {
+          "median": 441.983352324,
+          "samples": [
+            441.798952124,
+            442.39431293,
+            441.983352324
+          ],
+          "change_pct": 0.6776499280576775
+        }
+      }
+    },
+    "4B-native-H128-linux-b16-t8-p512-n64": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 722.047622028,
+          "samples": [
+            722.047622028,
+            722.136988764,
+            721.280297646
+          ],
+          "change_pct": 0.0
+        },
+        "tokens_per_second": {
+          "median": 189.090499174,
+          "samples": [
+            189.090499174,
+            188.987863873,
+            189.130954923
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 728.936291777,
+          "samples": [
+            729.068360897,
+            728.856955649,
+            728.936291777
+          ],
+          "change_pct": 0.954046456056723
+        },
+        "tokens_per_second": {
+          "median": 188.143333275,
+          "samples": [
+            187.875165633,
+            188.143333275,
+            188.735292571
+          ],
+          "change_pct": -0.5009061286196159
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 735.402449888,
+          "samples": [
+            736.033063298,
+            735.208731408,
+            735.402449888
+          ],
+          "change_pct": 1.8495771542728079
+        },
+        "tokens_per_second": {
+          "median": 189.206855705,
+          "samples": [
+            188.79282687,
+            189.206855705,
+            189.479842519
+          ],
+          "change_pct": 0.06153483729129938
+        }
+      }
+    }
+  },
+  "paged_on_adaptive_chunks": {
+    "0.8B-native-H128-linux-b1-t8-p4096-n2-paged": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3325.06867058,
+          "samples": [
+            3325.06867058,
+            3316.91691601,
+            3327.48373445
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3365.52274526,
+          "samples": [
+            3370.39080492,
+            3365.52274526,
+            3358.73869837
+          ],
+          "change_pct": 1.2166387731458173
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 3404.00660486,
+          "samples": [
+            3408.45726538,
+            3400.46070232,
+            3404.00660486
+          ],
+          "change_pct": 2.3740241811677
+        }
+      }
+    },
+    "2B-native-H128-linux-b1-t8-p4096-n2-paged": {
+      "a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1659.08346842,
+          "samples": [
+            1658.58528478,
+            1664.76117761,
+            1659.08346842
+          ],
+          "change_pct": 0.0
+        }
+      },
+      "c1-a3": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1688.47529694,
+          "samples": [
+            1691.56740265,
+            1688.47529694,
+            1685.85085088
+          ],
+          "change_pct": 1.771570212075635
+        }
+      },
+      "c13": {
+        "prefill_forward_tokens_per_second": {
+          "median": 1705.2512094,
+          "samples": [
+            1712.57746796,
+            1683.70570814,
+            1705.2512094
+          ],
+          "change_pct": 2.7827256348933016
+        }
+      }
+    }
+  },
+  "selected": "c13",
+  "isolated_binaries": {
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c3/qwen35_cpu_bench": "76A65221FE6AFEE5E474960E7A79804EDC3E7D07CBEBAE33458E6017584DFD65",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c2/qwen35_cpu_bench": "CEFBD327363CAC838501926F173424F1D8956E39C72E18F575C45FE7AA7DACB8",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-std/qwen35_cpu_bench": "9796155D92888A0ACDF7EB7AAAF6B63A00AD33ACC563F9F01F2E1E8E1BFA45A4",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c1/qwen35_cpu_bench": "8D3D65359FE81B216F0497A87FD6A1DCAF1E4F42B06C0AE046D638B829E4D0B1"
+  },
+  "combined_binaries": {
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c1-a3/qwen35_cpu_bench": "EC79944C8F93879F046F37EFCF729C4DCB525657392A6421BAE39F76AECB469C",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c13/qwen35_cpu_bench": "E31EE6FE49A1EBAABCC58D677923C7214840EDBD9E495909E6D6B88A05F58A73",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-a3/qwen35_cpu_bench": "933740382B691613D0AEBB024130ED98C07D4CD0AA3D4DF9A0A646B10219B1DF"
+  },
+  "paged_binaries": {
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-a3/qwen35_cpu_bench": "933740382B691613D0AEBB024130ED98C07D4CD0AA3D4DF9A0A646B10219B1DF",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c13/qwen35_cpu_bench": "E31EE6FE49A1EBAABCC58D677923C7214840EDBD9E495909E6D6B88A05F58A73",
+    "/home/sebastian/Development/qwen35-cpu/benchmarks/phase2/build-c1-a3/qwen35_cpu_bench": "EC79944C8F93879F046F37EFCF729C4DCB525657392A6421BAE39F76AECB469C"
+  }
+}
