@@ -101,6 +101,103 @@ int main() {
             if (!same_outputs(&best.value, &expected_best.value, 1, exact) || best.index != expected_best.index) return 5;
             ++cases;
           }
+          // Non-linear IQ4_NL DOT4 bitwise parity across all available backends (including extreme -128/+127).
+          std::vector<float> nl_expected(stride * tokens, -123.0F);
+          q4_nl_dot4_matmul(dot4.data(), batch.data(), nl_expected.data(), rows, tokens, blocks, stride, Q8_0Backend::scalar);
+          const auto nl_expected_best = q4_nl_dot4_argmax(
+            dot4.data(), vector.data(), counts.data(), 1.05F, 7, rows, blocks, Q8_0Backend::scalar);
+          for (auto backend : {Q8_0Backend::avx2, Q8_0Backend::avx_vnni, Q8_0Backend::avx512_vnni}) {
+            if (!q8_0_backend_available(backend)) continue;
+            std::fill(actual.begin(), actual.end(), -123.0F);
+            q4_nl_dot4_matmul(dot4.data(), batch.data(), actual.data(), rows, tokens, blocks, stride, backend);
+            if (std::memcmp(actual.data(), nl_expected.data(), actual.size() * sizeof(float)) != 0) {
+              std::cerr << "IQ4_NL DOT4 prefill mismatch\n";
+              return 8;
+            }
+            if (tokens == 8) {
+              std::vector<Q8_0BlockX1> separate(5 * blocks);
+              for (std::size_t t = 0; t < 5; ++t)
+                for (std::size_t b = 0; b < blocks; ++b) {
+                  const auto &src = batch[(t / 4) * blocks + b];
+                  auto &dst = separate[t * blocks + b];
+                  dst.scales[0] = src.scales[t % 4];
+                  dst.sums[0] = src.sums[t % 4];
+                  std::copy_n(src.qs + 32 * (t % 4), 32, dst.qs);
+                }
+              for (std::size_t n : {2U, 3U, 5U}) {
+                std::vector<float> result(n * stride, -123.0F);
+                q4_nl_dot4_matmul_x1(dot4.data(), separate.data(), result.data(), rows, n, blocks, stride, backend);
+                if (std::memcmp(result.data(), nl_expected.data(), result.size() * sizeof(float)) != 0) {
+                  std::cerr << "IQ4_NL DOT4 x1 mismatch\n";
+                  return 9;
+                }
+              }
+            }
+            std::fill(actual.begin(), actual.end(), -123.0F);
+            q4_nl_dot4_matvec(dot4.data(), vector.data(), actual.data(), rows, blocks, backend);
+            if (std::memcmp(actual.data(), nl_expected.data(), rows * sizeof(float)) != 0) {
+              std::cerr << "IQ4_NL DOT4 matvec mismatch\n";
+              return 10;
+            }
+            const auto nl_best = q4_nl_dot4_argmax(dot4.data(), vector.data(), counts.data(), 1.05F, 7, rows, blocks, backend);
+            if (nl_best.index != nl_expected_best.index ||
+                std::memcmp(&nl_best.value, &nl_expected_best.value, sizeof(float)) != 0) {
+              std::cerr << "IQ4_NL DOT4 argmax mismatch\n";
+              return 11;
+            }
+          }
+          // Packed Q8_0 DOT4 bitwise parity across VNNI backends (including extreme -128/+127).
+          if (blocks <= 4 && rows <= 40 && (tokens == 4 || tokens == 8 || tokens == 16 || tokens == 20 || tokens == 32)) {
+            std::vector<Q8_0Block> q8_rows(rows * blocks);
+            for (auto & b : q8_rows) {
+              const std::uint16_t scales[] = {0, 0x3c00, 0xbc00, 0x2810};
+              b.d = scales[random() % 4];
+              for (auto & q : b.qs)
+                q = static_cast<std::int8_t>(pattern == 0 ? -128 : pattern == 1 ? 127 : static_cast<int>(random() % 256) - 128);
+            }
+            std::vector<Q8_0WeightX8> q8_packed((rows / 8) * blocks);
+            q8_dot4_pack_rows_8(q8_rows.data(), q8_packed.data(), rows, blocks);
+            std::vector<float> q8_emb(blocks * 32), q8_emb_ref(blocks * 32);
+            q8_dot4_dequantize_row(q8_packed.data(), rows - 1, q8_emb.data(), blocks);
+            q8_0_dequantize(q8_rows.data() + (rows - 1) * blocks, q8_emb_ref.data(), blocks, Q8_0Backend::scalar);
+            if (q8_emb != q8_emb_ref) { std::cerr << "Q8 DOT4 dequantize mismatch\n"; return 12; }
+            std::vector<float> q8_expected(stride * tokens, -123.0F);
+            q8_dot4_matmul(q8_packed.data(), batch.data(), q8_expected.data(), rows, tokens, blocks, stride, Q8_0Backend::scalar);
+            for (auto backend : {Q8_0Backend::avx_vnni, Q8_0Backend::avx512_vnni}) {
+              if (!q8_0_backend_available(backend)) continue;
+              std::fill(actual.begin(), actual.end(), -123.0F);
+              q8_dot4_matmul(q8_packed.data(), batch.data(), actual.data(), rows, tokens, blocks, stride, backend);
+              if (std::memcmp(actual.data(), q8_expected.data(), actual.size() * sizeof(float)) != 0) {
+                std::cerr << "Q8 DOT4 prefill mismatch\n";
+                return 13;
+              }
+              std::fill(actual.begin(), actual.end(), -123.0F);
+              q8_dot4_matvec(q8_packed.data(), vector.data(), actual.data(), rows, blocks, backend);
+              if (std::memcmp(actual.data(), q8_expected.data(), rows * sizeof(float)) != 0) {
+                std::cerr << "Q8 DOT4 matvec mismatch\n";
+                return 14;
+              }
+              if (tokens == 8) {
+                std::vector<Q8_0BlockX1> separate(5 * blocks);
+                for (std::size_t t = 0; t < 5; ++t)
+                  for (std::size_t b = 0; b < blocks; ++b) {
+                    const auto &src = batch[(t / 4) * blocks + b];
+                    auto &dst = separate[t * blocks + b];
+                    dst.scales[0] = src.scales[t % 4];
+                    dst.sums[0] = src.sums[t % 4];
+                    std::copy_n(src.qs + 32 * (t % 4), 32, dst.qs);
+                  }
+                for (std::size_t n : {2U, 3U, 5U}) {
+                  std::vector<float> result(n * stride, -123.0F);
+                  q8_dot4_matmul_x1(q8_packed.data(), separate.data(), result.data(), rows, n, blocks, stride, backend);
+                  if (std::memcmp(result.data(), q8_expected.data(), result.size() * sizeof(float)) != 0) {
+                    std::cerr << "Q8 DOT4 x1 mismatch\n";
+                    return 15;
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

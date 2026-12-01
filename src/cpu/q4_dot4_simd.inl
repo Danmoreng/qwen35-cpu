@@ -12,21 +12,31 @@
 namespace qwen35x::cpu::detail {
 namespace {
 struct Dot4Weights { __m256i lo[4], hi[4]; __m256 scales; };
+DOT4_INLINE __m256i nl_lut_256() noexcept {
+  return _mm256_broadcastsi128_si256(
+    _mm_setr_epi8(0, 12, 22, 31, 39, 46, 53, 59, 65, 71, 77, 83, 91, 99, 109, 121));
+}
+template <bool NL>
 DOT4_INLINE Dot4Weights load_weights(const Q4_0BlockX8 & w) noexcept {
   Dot4Weights result;
   const __m256i mask = _mm256_set1_epi8(15);
+  const __m256i lut = NL ? nl_lut_256() : _mm256_setzero_si256();
+  auto decode = [&](const __m256i nibbles) noexcept {
+    if constexpr (NL) return _mm256_shuffle_epi8(lut, nibbles);
+    else return nibbles;
+  };
   const __m256i raw0 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 0));
-  result.lo[0] = _mm256_and_si256(raw0, mask);
-  result.hi[0] = _mm256_and_si256(_mm256_srli_epi16(raw0, 4), mask);
+  result.lo[0] = decode(_mm256_and_si256(raw0, mask));
+  result.hi[0] = decode(_mm256_and_si256(_mm256_srli_epi16(raw0, 4), mask));
   const __m256i raw1 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 32));
-  result.lo[1] = _mm256_and_si256(raw1, mask);
-  result.hi[1] = _mm256_and_si256(_mm256_srli_epi16(raw1, 4), mask);
+  result.lo[1] = decode(_mm256_and_si256(raw1, mask));
+  result.hi[1] = decode(_mm256_and_si256(_mm256_srli_epi16(raw1, 4), mask));
   const __m256i raw2 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 64));
-  result.lo[2] = _mm256_and_si256(raw2, mask);
-  result.hi[2] = _mm256_and_si256(_mm256_srli_epi16(raw2, 4), mask);
+  result.lo[2] = decode(_mm256_and_si256(raw2, mask));
+  result.hi[2] = decode(_mm256_and_si256(_mm256_srli_epi16(raw2, 4), mask));
   const __m256i raw3 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 96));
-  result.lo[3] = _mm256_and_si256(raw3, mask);
-  result.hi[3] = _mm256_and_si256(_mm256_srli_epi16(raw3, 4), mask);
+  result.lo[3] = decode(_mm256_and_si256(raw3, mask));
+  result.hi[3] = decode(_mm256_and_si256(_mm256_srli_epi16(raw3, 4), mask));
   result.scales = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(w.d)));
   return result;
 }
@@ -35,51 +45,51 @@ DOT4_INLINE __m256i broadcast4(const std::int8_t * values) noexcept {
   std::memcpy(&bytes, values, sizeof(bytes));
   return _mm256_set1_epi32(bytes);
 }
-template <std::size_t Token, typename Block>
+template <bool NL, std::size_t Token, typename Block>
 DOT4_INLINE void accumulate(const Dot4Weights & w, const Block * vectors, std::size_t blocks,
                            std::size_t block, __m256 & accumulator) noexcept {
   const auto & a = vectors[(Token / 4) * blocks + block];
   const auto * qs = a.qs + (Token % 4) * 32;
 #if DOT4_AVX2
-  // Each int16 lane sums 16 products, bounded by 16*15*128=30720.
-  __m256i pairs = _mm256_setzero_si256();
+  __m256i dot;
+  if constexpr (NL) {
+    // Each maddubs product pair is bounded by 2*121*127=30734 < 32767; widen immediately to int32.
+    const __m256i ones = _mm256_set1_epi16(1);
+    dot = _mm256_madd_epi16(_mm256_maddubs_epi16(w.lo[0], broadcast4(qs + 0)), ones);
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.hi[0], broadcast4(qs + 4)), ones));
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.lo[1], broadcast4(qs + 8)), ones));
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.hi[1], broadcast4(qs + 12)), ones));
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.lo[2], broadcast4(qs + 16)), ones));
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.hi[2], broadcast4(qs + 20)), ones));
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.lo[3], broadcast4(qs + 24)), ones));
+    dot = _mm256_add_epi32(dot, _mm256_madd_epi16(_mm256_maddubs_epi16(w.hi[3], broadcast4(qs + 28)), ones));
+  } else {
+    // Each int16 lane sums 16 products, bounded by 16*15*128=30720.
+    __m256i pairs = _mm256_setzero_si256();
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[0], broadcast4(qs + 0)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[0], broadcast4(qs + 4)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[1], broadcast4(qs + 8)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[1], broadcast4(qs + 12)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[2], broadcast4(qs + 16)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[2], broadcast4(qs + 20)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[3], broadcast4(qs + 24)));
+    pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[3], broadcast4(qs + 28)));
+    dot = _mm256_madd_epi16(pairs, _mm256_set1_epi16(1));
+  }
 #else
   __m256i low = _mm256_setzero_si256(), high = _mm256_setzero_si256();
-#endif
-#if DOT4_AVX2
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[0], broadcast4(qs + 0)));
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[0], broadcast4(qs + 4)));
-#else
   low = DOT4_DPBUSD(low, w.lo[0], broadcast4(qs + 0));
   high = DOT4_DPBUSD(high, w.hi[0], broadcast4(qs + 4));
-#endif
-#if DOT4_AVX2
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[1], broadcast4(qs + 8)));
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[1], broadcast4(qs + 12)));
-#else
   low = DOT4_DPBUSD(low, w.lo[1], broadcast4(qs + 8));
   high = DOT4_DPBUSD(high, w.hi[1], broadcast4(qs + 12));
-#endif
-#if DOT4_AVX2
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[2], broadcast4(qs + 16)));
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[2], broadcast4(qs + 20)));
-#else
   low = DOT4_DPBUSD(low, w.lo[2], broadcast4(qs + 16));
   high = DOT4_DPBUSD(high, w.hi[2], broadcast4(qs + 20));
-#endif
-#if DOT4_AVX2
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.lo[3], broadcast4(qs + 24)));
-  pairs = _mm256_add_epi16(pairs, _mm256_maddubs_epi16(w.hi[3], broadcast4(qs + 28)));
-#else
   low = DOT4_DPBUSD(low, w.lo[3], broadcast4(qs + 24));
   high = DOT4_DPBUSD(high, w.hi[3], broadcast4(qs + 28));
-#endif
-#if DOT4_AVX2
-  __m256i dot = _mm256_madd_epi16(pairs, _mm256_set1_epi16(1));
-#else
   __m256i dot = _mm256_add_epi32(low, high);
 #endif
-  dot = _mm256_sub_epi32(dot, _mm256_set1_epi32(8 * static_cast<int>(a.sums[Token % 4])));
+  constexpr int zero_point = NL ? 64 : 8;
+  dot = _mm256_sub_epi32(dot, _mm256_set1_epi32(zero_point * static_cast<int>(a.sums[Token % 4])));
   const __m256 scale = _mm256_mul_ps(w.scales, _mm256_set1_ps(a.scales[Token % 4]));
   accumulator = _mm256_fmadd_ps(_mm256_cvtepi32_ps(dot), scale, accumulator);
 }
@@ -159,13 +169,13 @@ DOT4_INLINE void paired_tile(const Q4_0BlockX8 *matrix, const Q8_0BlockX4 *vecto
 }
 #endif
 
-template <typename Block, std::size_t... Token>
+template <bool NL, typename Block, std::size_t... Token>
 DOT4_INLINE void tile(const Q4_0BlockX8 * matrix, const Block * vectors, float * output,
                      std::size_t blocks, std::size_t stride, std::index_sequence<Token...>) noexcept {
   __m256 accumulators[sizeof...(Token)] = {((void)Token, _mm256_setzero_ps())...};
   for (std::size_t block = 0; block < blocks; ++block) {
 #if DOT4_AVX2
-    if constexpr (sizeof...(Token) == 4) {
+    if constexpr (!NL && sizeof...(Token) == 4) {
       __m256i pairs[sizeof...(Token)] = {((void)Token, _mm256_setzero_si256())...};
       const auto mask = _mm256_set1_epi8(15);
       for (std::size_t chunk = 0; chunk < 4; ++chunk) {
@@ -189,61 +199,64 @@ DOT4_INLINE void tile(const Q4_0BlockX8 * matrix, const Block * vectors, float *
     } else
 #endif
     {
-      const auto weights = load_weights(matrix[block]);
-      (accumulate<Token>(weights, vectors, blocks, block, accumulators[Token]), ...);
+      const auto weights = load_weights<NL>(matrix[block]);
+      (accumulate<NL, Token>(weights, vectors, blocks, block, accumulators[Token]), ...);
     }
   }
   (_mm256_storeu_ps(output + Token * stride, accumulators[Token]), ...);
 }
-}
-void DOT4_FN(matvec)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, float * output,
-                     std::size_t rows, std::size_t blocks) noexcept {
+
+template <bool NL>
+void matvec_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, float * output,
+                 std::size_t rows, std::size_t blocks) noexcept {
   for (std::size_t r = 0; r < rows / 8; ++r)
-    tile(matrix + r * blocks, vector, output + r * 8, blocks, 8, std::make_index_sequence<1>{});
+    tile<NL>(matrix + r * blocks, vector, output + r * 8, blocks, 8, std::make_index_sequence<1>{});
 }
-void DOT4_FN(matmul)(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, float * output,
-                     std::size_t rows, std::size_t count, std::size_t blocks, std::size_t stride) noexcept {
+
+template <bool NL>
+void matmul_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, float * output,
+                 std::size_t rows, std::size_t count, std::size_t blocks, std::size_t stride) noexcept {
 #if DOT4_AVX2
-  // Keep an eight-row weight tile hot while processing the prompt. Scanning
-  // the whole matrix for every four tokens repeatedly streams large weights.
   std::size_t r = 0;
-  // Use the paired kernel for full-size prompt chunks. Small projection
-  // batches keep the eight-row kernel.
-  if (count >= 128) {
-    for (; r + 2 <= rows / 8; r += 2) {
-      for (std::size_t token = 0; token + 4 <= count; token += 4) {
-        paired_tile(matrix + r * blocks, vectors + (token / 4) * blocks,
-                    output + token * stride + r * 8, blocks, stride,
-                    std::make_index_sequence<4>{});
+  if constexpr (!NL) {
+    if (count >= 128) {
+      for (; r + 2 <= rows / 8; r += 2) {
+        for (std::size_t token = 0; token + 4 <= count; token += 4) {
+          paired_tile(matrix + r * blocks, vectors + (token / 4) * blocks,
+                      output + token * stride + r * 8, blocks, stride,
+                      std::make_index_sequence<4>{});
+        }
       }
     }
   }
   for (; r < rows / 8; ++r)
     for (std::size_t token = 0; token + 4 <= count; token += 4)
-      tile(matrix + r * blocks, vectors + (token / 4) * blocks,
-           output + token * stride + r * 8, blocks, stride, std::make_index_sequence<4>{});
+      tile<NL>(matrix + r * blocks, vectors + (token / 4) * blocks,
+               output + token * stride + r * 8, blocks, stride, std::make_index_sequence<4>{});
 #else
   std::size_t token = 0;
 #if DOT4_WIDE
   for (; token + 16 <= count; token += 16) {
     for (std::size_t r = 0; r < rows / 8; ++r)
-      tile(matrix + r * blocks, vectors + (token / 4) * blocks, output + token * stride + r * 8,
-           blocks, stride, std::make_index_sequence<16>{});
+      tile<NL>(matrix + r * blocks, vectors + (token / 4) * blocks, output + token * stride + r * 8,
+               blocks, stride, std::make_index_sequence<16>{});
   }
 #endif
   for (; token + 4 <= count; token += 4) {
     for (std::size_t r = 0; r < rows / 8; ++r)
-      tile(matrix + r * blocks, vectors + (token / 4) * blocks, output + token * stride + r * 8,
-           blocks, stride, std::make_index_sequence<4>{});
+      tile<NL>(matrix + r * blocks, vectors + (token / 4) * blocks, output + token * stride + r * 8,
+               blocks, stride, std::make_index_sequence<4>{});
   }
 #endif
 }
-Q4_0ArgmaxResult DOT4_FN(argmax)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector,
+
+template <bool NL>
+Q4_0ArgmaxResult argmax_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector,
     const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
   Q4_0ArgmaxResult best{-std::numeric_limits<float>::infinity(), offset};
   alignas(32) float values[8];
   for (std::size_t r = 0; r < rows / 8; ++r) {
-    tile(matrix + r * blocks, vector, values, blocks, 8, std::make_index_sequence<1>{});
+    tile<NL>(matrix + r * blocks, vector, values, blocks, 8, std::make_index_sequence<1>{});
     for (std::size_t lane = 0; lane < 8; ++lane) {
       const std::size_t index = offset + r * 8 + lane;
       float value = values[lane];
@@ -254,5 +267,88 @@ Q4_0ArgmaxResult DOT4_FN(argmax)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 *
   }
   return best;
 }
+}
+void DOT4_FN(matvec)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, float * output,
+                     std::size_t rows, std::size_t blocks) noexcept {
+  matvec_impl<false>(matrix, vector, output, rows, blocks);
+}
+void DOT4_FN(matmul)(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, float * output,
+                     std::size_t rows, std::size_t count, std::size_t blocks, std::size_t stride) noexcept {
+  matmul_impl<false>(matrix, vectors, output, rows, count, blocks, stride);
+}
+Q4_0ArgmaxResult DOT4_FN(argmax)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector,
+    const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
+  return argmax_impl<false>(matrix, vector, counts, penalty, offset, rows, blocks);
+}
+void DOT4_NL_FN(matvec)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, float * output,
+                        std::size_t rows, std::size_t blocks) noexcept {
+  matvec_impl<true>(matrix, vector, output, rows, blocks);
+}
+void DOT4_NL_FN(matmul)(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, float * output,
+                        std::size_t rows, std::size_t count, std::size_t blocks, std::size_t stride) noexcept {
+  matmul_impl<true>(matrix, vectors, output, rows, count, blocks, stride);
+}
+Q4_0ArgmaxResult DOT4_NL_FN(argmax)(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector,
+    const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
+  return argmax_impl<true>(matrix, vector, counts, penalty, offset, rows, blocks);
+}
+#if !DOT4_AVX2
+namespace {
+template <std::size_t Token, typename Block>
+DOT4_INLINE void q8_accumulate(const __m256i (&w)[8], __m256 scales, const Block * vectors,
+                               std::size_t blocks, std::size_t block, __m256 & accumulator) noexcept {
+  const auto & a = vectors[(Token / 4) * blocks + block];
+  const auto * qs = a.qs + (Token % 4) * 32;
+  __m256i low = _mm256_setzero_si256(), high = _mm256_setzero_si256();
+  low = DOT4_DPBUSD(low, w[0], broadcast4(qs + 0));
+  high = DOT4_DPBUSD(high, w[1], broadcast4(qs + 4));
+  low = DOT4_DPBUSD(low, w[2], broadcast4(qs + 8));
+  high = DOT4_DPBUSD(high, w[3], broadcast4(qs + 12));
+  low = DOT4_DPBUSD(low, w[4], broadcast4(qs + 16));
+  high = DOT4_DPBUSD(high, w[5], broadcast4(qs + 20));
+  low = DOT4_DPBUSD(low, w[6], broadcast4(qs + 24));
+  high = DOT4_DPBUSD(high, w[7], broadcast4(qs + 28));
+  __m256i dot = _mm256_sub_epi32(_mm256_add_epi32(low, high),
+    _mm256_set1_epi32(128 * static_cast<int>(a.sums[Token % 4])));
+  const __m256 scale = _mm256_mul_ps(scales, _mm256_set1_ps(a.scales[Token % 4]));
+  accumulator = _mm256_fmadd_ps(_mm256_cvtepi32_ps(dot), scale, accumulator);
+}
+
+template <typename Block, std::size_t... Token>
+DOT4_INLINE void q8_tile(const Q8_0WeightX8 * matrix, const Block * vectors, float * output,
+                         std::size_t blocks, std::size_t stride, std::index_sequence<Token...>) noexcept {
+  __m256 accumulators[sizeof...(Token)] = {((void)Token, _mm256_setzero_ps())...};
+  for (std::size_t block = 0; block < blocks; ++block) {
+    __m256i w[8];
+    for (int part = 0; part < 8; ++part)
+      w[part] = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(matrix[block].qs + 32 * part));
+    const __m256 scales = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(matrix[block].d)));
+    (q8_accumulate<Token>(w, scales, vectors, blocks, block, accumulators[Token]), ...);
+  }
+  (_mm256_storeu_ps(output + Token * stride, accumulators[Token]), ...);
+}
+} // namespace
+void DOT4_Q8_FN(matvec)(const Q8_0WeightX8 * matrix, const Q8_0BlockX1 * vector, float * output,
+                        std::size_t rows, std::size_t blocks) noexcept {
+  for (std::size_t r = 0; r < rows / 8; ++r)
+    q8_tile(matrix + r * blocks, vector, output + r * 8, blocks, 8, std::make_index_sequence<1>{});
+}
+void DOT4_Q8_FN(matmul)(const Q8_0WeightX8 * matrix, const Q8_0BlockX4 * vectors, float * output,
+                        std::size_t rows, std::size_t count, std::size_t blocks, std::size_t stride) noexcept {
+  std::size_t token = 0;
+#if DOT4_WIDE
+  for (; token + 16 <= count; token += 16) {
+    for (std::size_t r = 0; r < rows / 8; ++r)
+      q8_tile(matrix + r * blocks, vectors + (token / 4) * blocks, output + token * stride + r * 8,
+              blocks, stride, std::make_index_sequence<16>{});
+  }
+#endif
+  for (; token + 4 <= count; token += 4) {
+    for (std::size_t r = 0; r < rows / 8; ++r)
+      q8_tile(matrix + r * blocks, vectors + (token / 4) * blocks, output + token * stride + r * 8,
+              blocks, stride, std::make_index_sequence<4>{});
+  }
+}
+#endif
 }
 #undef DOT4_INLINE

@@ -19,11 +19,14 @@ void dequantize_embedding_row(const TensorData& w,std::size_t row,
       row-=part.rows;
     }
   } else if(w.is_q4_0()) {
-    (w.q4_dot4?cpu::q4_dot4_dequantize_row:cpu::q4_0_packed_dequantize_row)(
-      w.packed_q4_0_blocks.data(),row,out,cols/32);
+    const auto fn = w.q4_nl ? cpu::q4_nl_dot4_dequantize_row
+      : (w.q4_dot4 ? cpu::q4_dot4_dequantize_row : cpu::q4_0_packed_dequantize_row);
+    fn(w.packed_q4_0_blocks.data(),row,out,cols/32);
     if(w.uses_q4_h128_transform)
       for(std::size_t block=0;block<cols/128;++block)
         cpu::q4_h128_inverse_block(out+block*128,block,w.q4_h128_sign_seed);
+  } else if(w.is_packed_q8_0()) {
+    cpu::q8_dot4_dequantize_row(w.packed_q8_0_weights.data(),row,out,cols/32);
   } else {
     cpu::q8_0_dequantize(w.q8_0_blocks.data()+row*(cols/32),out,cols/32,w.q8_0_backend);
   }

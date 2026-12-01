@@ -73,6 +73,43 @@ int main(int argc, char ** argv) {
                      std::numeric_limits<float>::quiet_NaN(), 1e10F}) {
     invalid[0] = value;
     if (q4_quantize_offline(invalid, &block, 1, Q4Quantizer::mse16)) return 6;
+    if (q4_quantize_offline(invalid, &block, 1, Q4Quantizer::iq4nl)) return 10;
   }
+  // Verify IQ4_NL determinism, DOT4 dequantize roundtrip, weighted non-regression, and lower Gaussian MSE.
+  double mse_uniform_total = 0.0, mse_nl_total = 0.0;
+  for (int trial = 0; trial < 200; ++trial) {
+    std::array<float, 256> values{}, importance{}, u_deq{}, nl_deq{}, nl_w_deq{};
+    for (int i = 0; i < 256; ++i) {
+      values[i] = normal(random) * 0.02F;
+      importance[i] = i % 5 == 0 ? 0.0F : i % 7 == 0 ? 10.0F : 1.0F;
+    }
+    std::array<Q4_0Block, 8> u_fit{}, nl_fit{}, nl_again{}, nl_weighted{};
+    Q4_0BlockX8 nl_packed{}, nl_w_packed{};
+    if (!q4_quantize_offline(values.data(), u_fit.data(), 8, Q4Quantizer::mse16) ||
+        !q4_quantize_offline(values.data(), nl_fit.data(), 8, Q4Quantizer::iq4nl) ||
+        !q4_quantize_offline(values.data(), nl_again.data(), 8, Q4Quantizer::iq4nl) ||
+        std::memcmp(nl_fit.data(), nl_again.data(), sizeof(nl_fit)) != 0 ||
+        !q4_quantize_offline(values.data(), nl_weighted.data(), 8, Q4Quantizer::iq4nl, importance.data())) {
+      return 11;
+    }
+    q4_0_dequantize(u_fit.data(), u_deq.data(), 8);
+    q4_dot4_pack_rows_8(nl_fit.data(), &nl_packed, 8, 1);
+    q4_dot4_pack_rows_8(nl_weighted.data(), &nl_w_packed, 8, 1);
+    for (std::size_t r = 0; r < 8; ++r) {
+      q4_nl_dot4_dequantize_row(&nl_packed, r, nl_deq.data() + r * 32, 1);
+      q4_nl_dot4_dequantize_row(&nl_w_packed, r, nl_w_deq.data() + r * 32, 1);
+    }
+    for (int b = 0; b < 8; ++b) {
+      double w_err = 0.0, u_w_err = 0.0;
+      for (int i = b * 32; i < (b + 1) * 32; ++i) {
+        mse_uniform_total += std::pow(double(values[i]) - u_deq[i], 2);
+        mse_nl_total += std::pow(double(values[i]) - nl_deq[i], 2);
+        w_err += importance[i] * std::pow(double(values[i]) - nl_w_deq[i], 2);
+        u_w_err += importance[i] * std::pow(double(values[i]) - nl_deq[i], 2);
+      }
+      if (w_err > u_w_err + 1e-12) return 12;
+    }
+  }
+  if (!(mse_nl_total < mse_uniform_total * 0.88)) return 13;
   std::cout << "Offline Q4 quantizer tests passed\n";
 }

@@ -503,7 +503,8 @@ bool compute_selected_logits_from_embedding(CpuExecutionContext *context,
   alignas(64) float values[8];
   for(std::size_t begin=0;begin<order.size();) {
     const auto tile=order[begin].first;
-    cpu::q4_dot4_matvec(embed.packed_q4_0_blocks.data()+tile*(cols/32),
+    (embed.q4_nl ? cpu::q4_nl_dot4_matvec : cpu::q4_dot4_matvec)(
+      embed.packed_q4_0_blocks.data()+tile*(cols/32),
       prepared.data(),values,8,cols/32,embed.q8_0_backend);
     auto end=begin;
     while(end<order.size() && order[end].first==tile) {

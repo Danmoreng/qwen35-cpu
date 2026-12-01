@@ -191,7 +191,8 @@ struct ConversionTensor {
 };
 
 std::vector<ConversionTensor> plan_conversion(
-  const std::vector<Q4H128TensorInfo> & sources, const bool cpu_packed, const bool dot4) {
+  const std::vector<Q4H128TensorInfo> & sources, const bool cpu_packed,
+  const bool dot4, const bool non_linear) {
   std::vector<ConversionTensor> plan;
   for (const auto & source : sources) {
     auto output = source;
@@ -204,11 +205,17 @@ std::vector<ConversionTensor> plan_conversion(
       }
     } else if (cpu_packed && (source.encoding == Q4H128TensorEncoding::q4_h128 ||
                             source.encoding == Q4H128TensorEncoding::q4_0)) {
-      output.encoding = source.encoding == Q4H128TensorEncoding::q4_h128
-        ? Q4H128TensorEncoding::q4_h128_cpu_x8
-        : Q4H128TensorEncoding::q4_0_cpu_x8;
-      if (dot4) output.encoding = source.encoding == Q4H128TensorEncoding::q4_h128
-        ? Q4H128TensorEncoding::q4_h128_cpu_dot4 : Q4H128TensorEncoding::q4_0_cpu_dot4;
+      const bool transformed = source.encoding == Q4H128TensorEncoding::q4_h128;
+      if (dot4 && non_linear) {
+        output.encoding = transformed
+          ? Q4H128TensorEncoding::q4_nl_h128_cpu_dot4 : Q4H128TensorEncoding::q4_nl_0_cpu_dot4;
+      } else if (dot4) {
+        output.encoding = transformed
+          ? Q4H128TensorEncoding::q4_h128_cpu_dot4 : Q4H128TensorEncoding::q4_0_cpu_dot4;
+      } else {
+        output.encoding = transformed
+          ? Q4H128TensorEncoding::q4_h128_cpu_x8 : Q4H128TensorEncoding::q4_0_cpu_x8;
+      }
       const std::pair<const char *, const char *> merges[] = {
         {"mlp.gate_proj.weight", "mlp.gate_up_proj.weight"},
         {"mlp.up_proj.weight", "mlp.gate_up_proj.weight"},
@@ -379,7 +386,7 @@ bool convert_tensor(
             ? qwen35x::cpu::q4_quantize_offline(tensor.data.data()+row*columns,
                 blocks.data()+row*(columns/32),columns/32,recipe,importance.empty()?nullptr:importance.data())
             : qwen35x::cpu::q4_quantize_covariance128(tensor.data.data()+row*columns,
-                blocks.data()+row*(columns/32),columns,importance.data(),covariance.data());
+                blocks.data()+row*(columns/32),columns,importance.data(),covariance.data(),recipe);
         if(!valid)fit_ok.store(false,std::memory_order_relaxed);
       }
     });
@@ -419,6 +426,7 @@ int main(int argc, char ** argv) {
   std::string layout = "cpu-dot4";
   std::string quantizer = "mse16";
   bool q8_gates = false, q8_head = false;
+  std::vector<std::string> q8_match;
   std::string head_basis = "identity";
   bool head_g16 = false;
   std::string importance_dir;
@@ -429,6 +437,16 @@ int main(int argc, char ** argv) {
     if (argument == "--head-g16") { head_g16 = true;
     } else if (argument == "--q8-gates") { q8_gates = true;
     } else if (argument == "--q8-head") { q8_head = true;
+    } else if (argument == "--q8-match" && index + 1 < argc) {
+      std::string list = argv[++index];
+      std::size_t pos = 0;
+      while (pos < list.size()) {
+        const auto comma = list.find(',', pos);
+        const auto token = list.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
+        if (!token.empty()) q8_match.push_back(token);
+        if (comma == std::string::npos) break;
+        pos = comma + 1;
+      }
     } else if (argument == "--head-basis" && index + 1 < argc) {
       head_basis = argv[++index];
     } else if (argument == "--hf-model-dir" && index + 1 < argc) {
@@ -481,20 +499,22 @@ int main(int argc, char ** argv) {
     std::cerr << "Unknown layout: " << layout << '\n';
     return 2;
   }
-  if (quantizer != "legacy-absmax15" && quantizer != "mse16") {
+  if (quantizer != "legacy-absmax15" && quantizer != "mse16" && quantizer != "iq4nl") {
     std::cerr << "Unknown quantizer: " << quantizer << '\n';
     return 2;
   }
-  if (!importance_dir.empty() && (quantizer != "mse16" ||
+  const bool calibratable = quantizer == "mse16" || quantizer == "iq4nl";
+  if (!importance_dir.empty() && (!calibratable ||
       !std::filesystem::exists(std::filesystem::path(importance_dir)/"manifest.json"))) {
-    std::cerr << "Importance requires mse16 and a calibration manifest\n";return 2;
+    std::cerr << "Importance requires mse16 or iq4nl and a calibration manifest\n";return 2;
   }
-  if (!covariance_dir.empty() && (importance_dir.empty() || quantizer!="mse16" || head_g16 || head_basis!="identity" ||
+  if (!covariance_dir.empty() && (importance_dir.empty() || !calibratable || head_g16 || head_basis!="identity" ||
       !std::filesystem::exists(std::filesystem::path(covariance_dir)/"manifest.json"))) {
-    std::cerr<<"Covariance fitting requires calibrated MSE16 G32 with identity head; Q8 tensors bypass the Q4 fit.\n";return 2;
+    std::cerr<<"Covariance fitting requires calibrated MSE16/IQ4_NL G32 with identity head; Q8 tensors bypass the Q4 fit.\n";return 2;
   }
-  const auto recipe = quantizer == "mse16" ? qwen35x::cpu::Q4Quantizer::mse16
-                                         : qwen35x::cpu::Q4Quantizer::legacy_absmax15;
+  const auto recipe = quantizer == "iq4nl" ? qwen35x::cpu::Q4Quantizer::iq4nl
+                    : (quantizer == "mse16" ? qwen35x::cpu::Q4Quantizer::mse16
+                                            : qwen35x::cpu::Q4Quantizer::legacy_absmax15);
   namespace fs = std::filesystem;
   if (fs::exists(output_path)) {
     std::cerr << "Refusing to overwrite existing output: " << output_path << '\n';
@@ -548,7 +568,32 @@ int main(int argc, char ** argv) {
       tensor.transform_size = 0; tensor.sign_seed = 0; tensor.scale_group = 32;
     }
   }
-  auto conversion = plan_conversion(tensors, layout != "canonical", layout == "cpu-dot4");
+  auto conversion = plan_conversion(tensors, layout != "canonical", layout == "cpu-dot4",
+                                    recipe == qwen35x::cpu::Q4Quantizer::iq4nl);
+  if (!q8_match.empty()) {
+    for (auto & item : conversion) {
+      if (item.output.encoding == Q4H128TensorEncoding::f32 ||
+          item.output.encoding == Q4H128TensorEncoding::bf16 ||
+          item.output.encoding == Q4H128TensorEncoding::q8_0) {
+        continue;
+      }
+      const bool matched = std::any_of(q8_match.begin(), q8_match.end(), [&](const std::string & pat) {
+        return item.output.name.find(pat) != std::string::npos;
+      });
+      if (matched) {
+        item.output.encoding = Q4H128TensorEncoding::q8_0;
+        item.output.transform_size = 0;
+        item.output.sign_seed = 0;
+        item.output.scale_group = 32;
+        for (auto & src : item.sources) {
+          src.encoding = Q4H128TensorEncoding::q8_0;
+          src.transform_size = 0;
+          src.sign_seed = 0;
+          src.scale_group = 32;
+        }
+      }
+    }
+  }
   if (head_g16) {
     auto& head=conversion.front().output;
     head.encoding=head_basis=="h128"?Q4H128TensorEncoding::q4_h128_g16_cpu_dot4:Q4H128TensorEncoding::q4_g16_cpu_dot4;

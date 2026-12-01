@@ -26,21 +26,31 @@ enum class Q4H128TensorEncoding : std::uint32_t {
   q4_g16_cpu_dot4 = 8,
   q4_h128_g16_cpu_dot4 = 9,
   bf16 = 10,
+  // Non-linear 4-bit Gaussian LUT (IQ4_NL 7-bit shifted codebook) in DOT4 layout.
+  q4_nl_0_cpu_dot4 = 11,
+  q4_nl_h128_cpu_dot4 = 12,
 };
 
 inline bool q4_g16_encoding(Q4H128TensorEncoding e) noexcept {
   return e == Q4H128TensorEncoding::q4_g16_cpu_dot4 || e == Q4H128TensorEncoding::q4_h128_g16_cpu_dot4;
 }
 
+inline bool q4_h128_encoding_nl(Q4H128TensorEncoding encoding) noexcept {
+  return encoding == Q4H128TensorEncoding::q4_nl_0_cpu_dot4 ||
+    encoding == Q4H128TensorEncoding::q4_nl_h128_cpu_dot4;
+}
+
 inline bool q4_h128_encoding_transformed(Q4H128TensorEncoding encoding) noexcept {
   return encoding == Q4H128TensorEncoding::q4_h128_g16_cpu_dot4 || encoding == Q4H128TensorEncoding::q4_h128 ||
     encoding == Q4H128TensorEncoding::q4_h128_cpu_x8 ||
-    encoding == Q4H128TensorEncoding::q4_h128_cpu_dot4;
+    encoding == Q4H128TensorEncoding::q4_h128_cpu_dot4 ||
+    encoding == Q4H128TensorEncoding::q4_nl_h128_cpu_dot4;
 }
 
 inline bool q4_h128_encoding_dot4(Q4H128TensorEncoding encoding) noexcept {
   return encoding == Q4H128TensorEncoding::q4_0_cpu_dot4 ||
-    encoding == Q4H128TensorEncoding::q4_h128_cpu_dot4;
+    encoding == Q4H128TensorEncoding::q4_h128_cpu_dot4 ||
+    q4_h128_encoding_nl(encoding);
 }
 
 inline bool q4_h128_encoding_cpu_packed(Q4H128TensorEncoding encoding) noexcept {
