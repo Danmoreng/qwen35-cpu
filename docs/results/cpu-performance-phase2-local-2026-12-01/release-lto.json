@@ -1,0 +1,486 @@
+{
+  "native_screen": {
+    "utc": "2026-12-01T18:02:11.5978300Z",
+    "runs": 1,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/phase2/build-lto/qwen35_cpu_bench": "437A10F90FC98573A8E222D14EBFA8ADA29DDED05E5FC637A563BB38F31E5875",
+      "benchmarks/phase2/build-e2-final/qwen35_cpu_bench": "CC72CE0D10BEB6DFE0454E3109F31CBF5EB46AC6128499D8FC8B15D1358940BA"
+    },
+    "inputs": {
+      "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+        "bytes": 2311,
+        "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81"
+      },
+      "models/qwen3.5-0.8b-linux/model.q35h": {
+        "bytes": 424964864,
+        "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A"
+      },
+      "models/qwen3.5-0.8b-linux/config.json": {
+        "bytes": 2907,
+        "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204"
+      },
+      "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+        "bytes": 16709,
+        "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C"
+      },
+      "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+        "bytes": 18715,
+        "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435"
+      },
+      "models/qwen3.5-0.8b-linux/tokenizer.json": {
+        "bytes": 12807982,
+        "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+      }
+    },
+    "runner_checkout": "7c43e450fba186ed985c1671280ef19883afb8cc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f1-screen-runs",
+    "measurements": [
+      {
+        "case": "0.8B-native-H128-linux-b1-t8-p512-n32-build-e2-final",
+        "command": [
+          "benchmarks/phase2/build-e2-final/qwen35_cpu_bench",
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b-linux",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b-linux/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "32"
+        ],
+        "medians": {
+          "prefill_forward_tokens_per_second": 3849.4496193,
+          "tokens_per_second": 127.113920906
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "3c4fa7418063a5ea28a49c251a2ffadb5609f1860176ae3928a93e2386cccc48",
+            "values": {
+              "prefill_forward_tokens_per_second": 1426.42107095,
+              "tokens_per_second": 126.572143407
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "07b06c91445094dbcc2e75f074f089f25d4d420a4cc09b334ea5fc411d833753",
+            "values": {
+              "prefill_forward_tokens_per_second": 3849.4496193,
+              "tokens_per_second": 127.113920906
+            }
+          }
+        ]
+      },
+      {
+        "case": "0.8B-native-H128-linux-b1-t8-p512-n32-build-lto",
+        "command": [
+          "benchmarks/phase2/build-lto/qwen35_cpu_bench",
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b-linux",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b-linux/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "32"
+        ],
+        "medians": {
+          "prefill_forward_tokens_per_second": 3852.93581782,
+          "tokens_per_second": 126.772594739
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "6adbc9a5bba27995d3ec98fbdfa88fdaf021e5428caa3556c8a870226ecefaba",
+            "values": {
+              "prefill_forward_tokens_per_second": 1610.01238527,
+              "tokens_per_second": 126.535108631
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "5e9f4c3d2d8e95542f2634ee4c04b71e344d9b7ea892b2fd8876643494bff7fb",
+            "values": {
+              "prefill_forward_tokens_per_second": 3852.93581782,
+              "tokens_per_second": 126.772594739
+            }
+          }
+        ]
+      },
+      {
+        "case": "0.8B-native-H128-linux-b1-t8-p4096-n2-build-e2-final",
+        "command": [
+          "benchmarks/phase2/build-e2-final/qwen35_cpu_bench",
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b-linux",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b-linux/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "248045,846",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "2"
+        ],
+        "medians": {
+          "prefill_forward_tokens_per_second": 3554.0137892,
+          "tokens_per_second": 90.8085988115
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "91ad2f766bacc04ee02c023dd39a0c833b3489b67e9427fa7bfed9134b50c58a",
+            "values": {
+              "prefill_forward_tokens_per_second": 3558.12377347,
+              "tokens_per_second": 90.3911741334
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "b01fe57e7822b86ea5fcc9bb30ee91d2ebccb1943b16f0959111afdd034e5788",
+            "values": {
+              "prefill_forward_tokens_per_second": 3554.0137892,
+              "tokens_per_second": 90.8085988115
+            }
+          }
+        ]
+      },
+      {
+        "case": "0.8B-native-H128-linux-b1-t8-p4096-n2-build-lto",
+        "command": [
+          "benchmarks/phase2/build-lto/qwen35_cpu_bench",
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b-linux",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b-linux/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "248045,846",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "2"
+        ],
+        "medians": {
+          "prefill_forward_tokens_per_second": 3531.28834282,
+          "tokens_per_second": 90.1368963126
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "c23351edcee99f9cf435876cffd8dda0e6fe98e42f24da8a2dce83709dbdeead",
+            "values": {
+              "prefill_forward_tokens_per_second": 3544.3909732,
+              "tokens_per_second": 91.2641082903
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "49ea1f7d81408e5947f6d08f46593d9d3f5d7d8f2ba57e76538badad22083c69",
+            "values": {
+              "prefill_forward_tokens_per_second": 3531.28834282,
+              "tokens_per_second": 90.1368963126
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "strict_avx2": {
+    "utc": "2026-12-01T18:02:21.9579409Z",
+    "runs": 1,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/phase2/build-lto/qwen35_cpu_bench": "437A10F90FC98573A8E222D14EBFA8ADA29DDED05E5FC637A563BB38F31E5875",
+      "benchmarks/phase2/build-e2-final/qwen35_cpu_bench": "CC72CE0D10BEB6DFE0454E3109F31CBF5EB46AC6128499D8FC8B15D1358940BA"
+    },
+    "inputs": {
+      "models/qwen3.5-0.8b-linux/tokenizer.json": {
+        "bytes": 12807982,
+        "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+      },
+      "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+        "bytes": 16709,
+        "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C"
+      },
+      "models/qwen3.5-0.8b-linux/model.q35h": {
+        "bytes": 424964864,
+        "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A"
+      },
+      "models/qwen3.5-0.8b-linux/config.json": {
+        "bytes": 2907,
+        "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204"
+      },
+      "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+        "bytes": 2311,
+        "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81"
+      }
+    },
+    "runner_checkout": "7c43e450fba186ed985c1671280ef19883afb8cc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f1-avx2-runs",
+    "measurements": [
+      {
+        "case": "0.8B-native-H128-linux-b1-t8-p512-n32-avx2-build-e2-final",
+        "command": [
+          "benchmarks/phase2/build-e2-final/qwen35_cpu_bench",
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b-linux",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b-linux/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "32",
+          "--cpu-isa",
+          "avx2",
+          "--cpu-isa-strict"
+        ],
+        "medians": {
+          "prefill_forward_tokens_per_second": 1964.90820546,
+          "tokens_per_second": 125.859210379
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "0165017f2dc71e1d721864705ca8804140222246648c598345d0b072ce67875d",
+            "values": {
+              "prefill_forward_tokens_per_second": 1218.97625379,
+              "tokens_per_second": 125.656868239
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "ece17fa47cc24825e7960351f73a7f1871120b60bf73070ee1949e0b19225087",
+            "values": {
+              "prefill_forward_tokens_per_second": 1964.90820546,
+              "tokens_per_second": 125.859210379
+            }
+          }
+        ]
+      },
+      {
+        "case": "0.8B-native-H128-linux-b1-t8-p512-n32-avx2-build-lto",
+        "command": [
+          "benchmarks/phase2/build-lto/qwen35_cpu_bench",
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b-linux",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b-linux/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "32",
+          "--cpu-isa",
+          "avx2",
+          "--cpu-isa-strict"
+        ],
+        "medians": {
+          "prefill_forward_tokens_per_second": 1962.43979914,
+          "tokens_per_second": 125.901341921
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "4e7453a66f8b785a252896237c5428f78b488912207131de30d472732769393b",
+            "values": {
+              "prefill_forward_tokens_per_second": 1050.70354874,
+              "tokens_per_second": 125.960164367
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "87c24f85a5f53c346751368e990eda674e18bd15f1dee5bedc967add6e447621",
+            "values": {
+              "prefill_forward_tokens_per_second": 1962.43979914,
+              "tokens_per_second": 125.901341921
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "evex_audit": {
+    "standard": {
+      "binary": "benchmarks/phase2/build-e2-final/qwen35_cpu_bench",
+      "dispatch_symbols": {
+        "qwen35x::CpuEngine::create(std::shared_ptr<qwen35x::CpuModel const>, qwen35x::CpuEngineConfig const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [clone .cold]": 0,
+        "qwen35x::CpuModel::load(qwen35x::ModelProfile const&, qwen35x::CpuLoadOptions const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [clone .cold]": 0,
+        "qwen35x::cpu::q8_0_resolve_backend(qwen35x::cpu::Q8_0Backend)": 0,
+        "qwen35x::CpuEngine::create(std::shared_ptr<qwen35x::CpuModel const>, qwen35x::CpuEngineConfig const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)": 0,
+        "qwen35x::CpuModel::load(qwen35x::ModelProfile const&, qwen35x::CpuLoadOptions const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)": 0,
+        "qwen35x::cpu::gated_delta_net_update_batch_rows(float*, float const*, float const*, float const*, float const*, float const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend, unsigned long)": 0,
+        "qwen35x::cpu::causal_attention_decode_gqa_pairs(float const*, float const*, float const*, float const*, unsigned short const*, unsigned short const*, float*, float*, unsigned long, unsigned long, unsigned long, int, int, int, int, float, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend, qwen35x::cpu::AttentionKvRows const*)": 0,
+        "qwen35x::cpu::causal_attention_tiled(qwen35x::cpu::TiledAttention const&, unsigned long, float*, qwen35x::cpu::Q8_0Backend, qwen35x::cpu::AttentionTileTimes*)": 0,
+        "qwen35x::cpu::q4_dot4_matvec(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend)": 0,
+        "qwen35x::cpu::q4_dot4_matmul(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend)": 0
+      },
+      "all_evex_symbols": {
+        "qwen35x::cpu::q4_g16_matmul_evex(qwen35x::cpu::Q4G16Tile const*, qwen35x::cpu::Q4G16ActivationTile const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 294,
+        "qwen35x::cpu::q4_g16_matmul_wide(qwen35x::cpu::Q4G16Tile const*, qwen35x::cpu::Q4G16ActivationTile const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 536,
+        "qwen35x::cpu::detail::add_f32_avx512(float const*, float const*, float*, unsigned long)": 21,
+        "qwen35x::cpu::detail::rope_f32_avx512(float*, unsigned long, unsigned long, unsigned long, float const*, float const*)": 10,
+        "qwen35x::cpu::detail::causal_conv1d_silu_f32_avx512(float*, unsigned long, float const*, unsigned long, float const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)": 39,
+        "qwen35x::cpu::detail::rms_norm_f32_avx512(float const*, float const*, float*, unsigned long, unsigned long, float, float)": 37,
+        "qwen35x::cpu::detail::l2_normalize_f32_avx512(float*, unsigned long, unsigned long, float, float)": 15,
+        "qwen35x::cpu::detail::silu_f32_avx512(float const*, float*, unsigned long)": 39,
+        "qwen35x::cpu::detail::silu_mul_f32_avx512(float const*, float const*, float*, unsigned long)": 40,
+        "void qwen35x::cpu::detail::(anonymous namespace)::update<4u>(float*, float const*, float const*, float const*, float, float, float*)": 56,
+        "qwen35x::cpu::detail::gated_delta_net_update_rows_avx512(float*, float const*, float const*, float const*, float const*, float const*, float*, unsigned long, unsigned long, unsigned long)": 157,
+        "qwen35x::cpu::detail::gated_delta_net_prefill_128_avx512(float*, float const*, float const*, float const*, float const*, float const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)": 438,
+        "qwen35x::cpu::detail::q4_h128_transform_block_avx512_signed(float const*, float*, unsigned long const*)": 187,
+        "qwen35x::cpu::detail::q4_h128_prepare_activation_1_avx512(float const*, qwen35x::cpu::Q8_0BlockX1*, unsigned long, unsigned long, qwen35x::cpu::Q4H128SignBlock const*)": 579,
+        "qwen35x::cpu::detail::q4_h128_prepare_activations_4_avx512(float const*, qwen35x::cpu::Q8_0BlockX4*, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q4H128SignBlock const*, bool)": 856,
+        "void qwen35x::cpu::detail::(anonymous namespace)::decode_f16<0ul, 1ul>(float const*, float const*, unsigned short const*, unsigned short const*, float*, float*, unsigned long, unsigned long, unsigned long, int, float, qwen35x::cpu::AttentionKvRows const*, std::integer_sequence<unsigned long, 0ul, 1ul>) [clone .isra.0]": 298,
+        "void qwen35x::cpu::detail::(anonymous namespace)::decode_f16<0ul, 1ul, 2ul, 3ul>(float const*, float const*, unsigned short const*, unsigned short const*, float*, float*, unsigned long, unsigned long, unsigned long, int, float, qwen35x::cpu::AttentionKvRows const*, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul>) [clone .isra.0]": 369,
+        "void qwen35x::cpu::(anonymous namespace)::qk<4>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 31,
+        "void qwen35x::cpu::(anonymous namespace)::qk<3>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 24,
+        "void qwen35x::cpu::(anonymous namespace)::qk<2>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 17,
+        "void qwen35x::cpu::(anonymous namespace)::pv<4>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 30,
+        "void qwen35x::cpu::(anonymous namespace)::pv<3>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 23,
+        "void qwen35x::cpu::(anonymous namespace)::pv<2>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 16,
+        "void qwen35x::cpu::(anonymous namespace)::wide_matmul<true, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>(float const*, float const*, float*, int, int, float, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>) [clone .constprop.0]": 58,
+        "void qwen35x::cpu::(anonymous namespace)::wide_matmul<false, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>(float const*, float const*, float*, int, int, float, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>) [clone .isra.0]": 62,
+        "void qwen35x::cpu::(anonymous namespace)::tile_impl<true>(qwen35x::cpu::TiledAttention const&, unsigned long, float*, qwen35x::cpu::AttentionTileTimes*)": 176,
+        "void qwen35x::cpu::(anonymous namespace)::tile_impl<false>(qwen35x::cpu::TiledAttention const&, unsigned long, float*, qwen35x::cpu::AttentionTileTimes*) [clone .constprop.0]": 178,
+        "qwen35x::cpu::detail::q4_0_packed_matmul_q8_0_avx512_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 342,
+        "qwen35x::cpu::detail::q4_0_packed_matmul_q8_0_evex_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 317,
+        "qwen35x::cpu::detail::q4_0_packed_matvec_q8_0_evex_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0Block const*, float*, unsigned long, unsigned long)": 33,
+        "qwen35x::cpu::detail::q4_0_packed_matvec_prepared_q8_0_evex_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long)": 28,
+        "qwen35x::cpu::detail::q4_0_packed_matvec_prepared_q8_0_argmax_evex_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, int const*, float, unsigned long, unsigned long, unsigned long)": 58,
+        "qwen35x::cpu::detail::q4_dot4_matvec_evex(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long)": 19,
+        "qwen35x::cpu::detail::q4_dot4_matmul_evex(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 486,
+        "qwen35x::cpu::detail::q4_dot4_argmax_evex(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, int const*, float, unsigned long, unsigned long, unsigned long)": 29,
+        "auto qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)::{lambda(auto:1)#1}::operator()<std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul> >(std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul>) const [clone .isra.0]": 157,
+        "auto qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)::{lambda(auto:1)#1}::operator()<std::integer_sequence<unsigned long, 0ul, 1ul, 2ul> >(std::integer_sequence<unsigned long, 0ul, 1ul, 2ul>) const [clone .isra.0]": 103,
+        "auto qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)::{lambda(auto:1)#1}::operator()<std::integer_sequence<unsigned long, 0ul, 1ul> >(std::integer_sequence<unsigned long, 0ul, 1ul>) const [clone .isra.0]": 73,
+        "qwen35x::cpu::detail::q4_dot4_matvec_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long)": 42,
+        "qwen35x::cpu::detail::q4_dot4_argmax_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, int const*, float, unsigned long, unsigned long, unsigned long)": 70,
+        "qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 1,
+        "qwen35x::cpu::detail::q4_dot4_matmul_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 1458
+      }
+    },
+    "lto": {
+      "binary": "benchmarks/phase2/build-lto/qwen35_cpu_bench",
+      "dispatch_symbols": {
+        "qwen35x::CpuModel::load(qwen35x::ModelProfile const&, qwen35x::CpuLoadOptions const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [clone .cold]": 0,
+        "qwen35x::cpu::q8_0_resolve_backend(qwen35x::cpu::Q8_0Backend)": 0,
+        "qwen35x::CpuModel::load(qwen35x::ModelProfile const&, qwen35x::CpuLoadOptions const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)": 0,
+        "qwen35x::cpu::q4_dot4_matmul(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend)": 0,
+        "qwen35x::cpu::q4_dot4_matvec(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend)": 0,
+        "qwen35x::cpu::gated_delta_net_update_batch_rows(float*, float const*, float const*, float const*, float const*, float const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q8_0Backend, unsigned long) [clone .part.0]": 0
+      },
+      "all_evex_symbols": {
+        "qwen35x::cpu::q4_g16_matmul_wide(qwen35x::cpu::Q4G16Tile const*, qwen35x::cpu::Q4G16ActivationTile const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 768,
+        "qwen35x::cpu::detail::q4_dot4_matmul_evex(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 486,
+        "void qwen35x::cpu::(anonymous namespace)::wide_matmul<false, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>(float const*, float const*, float*, int, int, float, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>) [clone .isra.0]": 62,
+        "void qwen35x::cpu::(anonymous namespace)::qk<4>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 31,
+        "void qwen35x::cpu::(anonymous namespace)::qk<3>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 24,
+        "void qwen35x::cpu::(anonymous namespace)::qk<2>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 17,
+        "void qwen35x::cpu::(anonymous namespace)::wide_matmul<true, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>(float const*, float const*, float*, int, int, float, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul, 5ul, 6ul, 7ul>) [clone .constprop.0]": 58,
+        "void qwen35x::cpu::(anonymous namespace)::pv<4>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 30,
+        "void qwen35x::cpu::(anonymous namespace)::pv<3>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 23,
+        "void qwen35x::cpu::(anonymous namespace)::pv<2>(float const*, float const*, float*, int, int, int, float) [clone .constprop.0]": 16,
+        "void qwen35x::cpu::detail::(anonymous namespace)::update<4u>(float*, float const*, float const*, float const*, float, float, float*)": 56,
+        "void qwen35x::cpu::detail::(anonymous namespace)::decode_f16<0ul, 1ul, 2ul, 3ul>(float const*, float const*, unsigned short const*, unsigned short const*, float*, float*, unsigned long, unsigned long, unsigned long, int, float, qwen35x::cpu::AttentionKvRows const*, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul>) [clone .isra.0]": 367,
+        "void qwen35x::cpu::detail::(anonymous namespace)::decode_f16<0ul, 1ul>(float const*, float const*, unsigned short const*, unsigned short const*, float*, float*, unsigned long, unsigned long, unsigned long, int, float, qwen35x::cpu::AttentionKvRows const*, std::integer_sequence<unsigned long, 0ul, 1ul>) [clone .isra.0]": 297,
+        "void qwen35x::cpu::(anonymous namespace)::tile_impl<true>(qwen35x::cpu::TiledAttention const&, unsigned long, float*, qwen35x::cpu::AttentionTileTimes*)": 176,
+        "void qwen35x::cpu::(anonymous namespace)::tile_impl<false>(qwen35x::cpu::TiledAttention const&, unsigned long, float*, qwen35x::cpu::AttentionTileTimes*) [clone .constprop.0]": 178,
+        "qwen35x::cpu::detail::add_f32_avx512(float const*, float const*, float*, unsigned long)": 21,
+        "qwen35x::cpu::detail::rope_f32_avx512(float*, unsigned long, unsigned long, unsigned long, float const*, float const*)": 10,
+        "qwen35x::cpu::detail::causal_conv1d_silu_f32_avx512(float*, unsigned long, float const*, unsigned long, float const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)": 39,
+        "qwen35x::cpu::detail::rms_norm_f32_avx512(float const*, float const*, float*, unsigned long, unsigned long, float, float)": 37,
+        "qwen35x::cpu::detail::rms_norm_f32_avx512(float const*, float const*, float*, unsigned long, unsigned long, float, float) [clone .constprop.2]": 35,
+        "qwen35x::cpu::detail::rms_norm_f32_avx512(float const*, float const*, float*, unsigned long, unsigned long, float, float) [clone .constprop.1]": 34,
+        "qwen35x::cpu::detail::rms_norm_f32_avx512(float const*, float const*, float*, unsigned long, unsigned long, float, float) [clone .constprop.0]": 60,
+        "qwen35x::cpu::detail::l2_normalize_f32_avx512(float*, unsigned long, unsigned long, float, float) [clone .constprop.0]": 15,
+        "qwen35x::cpu::detail::silu_mul_f32_avx512(float const*, float const*, float*, unsigned long)": 40,
+        "qwen35x::cpu::detail::silu_mul_f32_avx512(float const*, float const*, float*, unsigned long) [clone .constprop.0]": 220,
+        "qwen35x::cpu::detail::gated_delta_net_update_rows_avx512(float*, float const*, float const*, float const*, float const*, float const*, float*, unsigned long, unsigned long, unsigned long)": 157,
+        "qwen35x::cpu::detail::gated_delta_net_prefill_128_avx512(float*, float const*, float const*, float const*, float const*, float const*, float*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)": 438,
+        "qwen35x::cpu::detail::q4_h128_prepare_activation_1_avx512(float const*, qwen35x::cpu::Q8_0BlockX1*, unsigned long, unsigned long, qwen35x::cpu::Q4H128SignBlock const*)": 576,
+        "qwen35x::cpu::detail::q4_h128_prepare_activations_4_avx512(float const*, qwen35x::cpu::Q8_0BlockX4*, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q4H128SignBlock const*, bool)": 822,
+        "qwen35x::cpu::detail::q4_h128_prepare_activations_4_avx512(float const*, qwen35x::cpu::Q8_0BlockX4*, unsigned long, unsigned long, unsigned long, qwen35x::cpu::Q4H128SignBlock const*, bool) [clone .constprop.0]": 285,
+        "qwen35x::cpu::detail::q4_0_packed_matmul_q8_0_avx512_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 593,
+        "qwen35x::cpu::detail::q4_0_packed_matvec_prepared_q8_0_evex_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long)": 28,
+        "qwen35x::cpu::detail::q4_0_packed_matvec_prepared_q8_0_argmax_evex_vnni(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, int const*, float, unsigned long, unsigned long, unsigned long)": 58,
+        "qwen35x::cpu::detail::q4_dot4_matvec_evex(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long)": 19,
+        "qwen35x::cpu::detail::q4_dot4_argmax_evex(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, int const*, float, unsigned long, unsigned long, unsigned long)": 29,
+        "auto qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)::{lambda(auto:1)#1}::operator()<std::integer_sequence<unsigned long, 0ul, 1ul> >(std::integer_sequence<unsigned long, 0ul, 1ul>) const [clone .isra.0]": 73,
+        "auto qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)::{lambda(auto:1)#1}::operator()<std::integer_sequence<unsigned long, 0ul, 1ul, 2ul> >(std::integer_sequence<unsigned long, 0ul, 1ul, 2ul>) const [clone .isra.0]": 103,
+        "auto qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)::{lambda(auto:1)#1}::operator()<std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul> >(std::integer_sequence<unsigned long, 0ul, 1ul, 2ul, 3ul, 4ul>) const [clone .isra.0]": 157,
+        "qwen35x::cpu::detail::q4_dot4_matmul_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX4 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 1798,
+        "qwen35x::cpu::detail::q4_dot4_matmul_x1_avx512(qwen35x::cpu::Q4_0BlockX8 const*, qwen35x::cpu::Q8_0BlockX1 const*, float*, unsigned long, unsigned long, unsigned long, unsigned long)": 1
+      }
+    }
+  },
+  "extra_evex_function_names": [],
+  "linux_ctest_passed": 26
+}

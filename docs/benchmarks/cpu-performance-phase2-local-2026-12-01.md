@@ -142,3 +142,17 @@ The 2B P4096 replay matched full-vocabulary logits bitwise with contiguous
 and paged KV. The independent KV-packing candidate remains experimental.
 
 [Profile, screening and confirmation](../results/cpu-performance-phase2-local-2026-12-01/tiled-attention-prefill.json)
+
+
+## Link-time optimization
+
+GCC `-flto=auto` moved native 0.8B single-request prefill by +0.09% at
+P512 and −0.64% at P4096 in the short screen. Sustained P512 single
+decode moved −0.27%. Strict AVX2 resolved to `avx2+fma+f16c` in both
+builds and measured 125.9 tok/s. All 26 Linux CTests passed under IPO.
+The disassembly scan found no additional functions emitting EVEX
+instructions and no EVEX instructions in the inspected dispatchers.
+Windows was outside this local check. The standard Release flags remain
+the default.
+
+[Screen and Linux ISA audit](../results/cpu-performance-phase2-local-2026-12-01/release-lto.json)
