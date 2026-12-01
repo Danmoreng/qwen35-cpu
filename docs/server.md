@@ -483,6 +483,11 @@ For an installed vision binary, make the matching shared libraries from
 
 `--vision-threads` defaults to 4. The example gives the text and image
 workers eight threads each on a host with at least 16 physical cores.
+On the Ryzen test, eight encoder threads also reduced isolated cold request
+latency on an otherwise idle eight-core CPU set. Four leaves more capacity
+for text inference when it shares those cores.
+[Cold-image benchmark](benchmarks/cpu-performance-phase2-local-2026-12-01.md#vision-cold-image-latency)
+
 The image worker decodes, resizes and projects one image at a time. It
 hands the projected grid to the native inference queue. All questions in
 the request share that grid. The worker keeps up to 32 projected grids in

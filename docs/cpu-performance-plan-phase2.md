@@ -472,4 +472,4 @@ workstreams locally and push only on explicit request.
 - [x] **E1** Selected native 16-wide AVX-512 GQA-4 decode for non-Split-K FP16 contexts from 2,048 tokens. Validated batch-16 throughput through 8,192 tokens.
 - [x] **E2** Selected eight-row AVX-512 tiled attention from 1,024 context tokens. Measured independent 16-wide KV packing and six-row alternatives.
 - [x] **F1** Screened GCC LTO and checked Linux ISA dispatch. The measured cases showed no useful gain, so the standard Release build remains the default.
-- [ ] **F2** Benchmark Qev Vision sidecar `--vision-threads 4/6/8` and compact Q4 mmproj tradeoffs for cold-image latency.
+- [x] **F2** Tested four, six and eight encoder threads with 180- and 196-token images and replayed the compact Q4 quality fixtures. Four threads remain the shared-host default.

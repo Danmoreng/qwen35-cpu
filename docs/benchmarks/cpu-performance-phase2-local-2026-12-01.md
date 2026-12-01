@@ -156,3 +156,32 @@ Windows was outside this local check. The standard Release flags remain
 the default.
 
 [Screen and Linux ISA audit](../results/cpu-performance-phase2-local-2026-12-01/release-lto.json)
+
+
+## Vision cold-image latency
+
+The Q8_0-expanded encoder ran with four, six and eight threads on eight
+physical cores. The isolated first-image timings in the thread screen
+were 210/147/126 ms for the 180-token image and 230/156/131 ms for the
+196-token image. The separate HTTP confirmation used five questions,
+one uncached image per measurement, and an immediate replay of the same
+image. Values are median server milliseconds from three measured passes.
+
+| Image tokens | Cold, 4 threads | Cold, 8 threads | Warm, 4 threads | Warm, 8 threads |
+| --- | ---: | ---: | ---: | ---: |
+| 180 | 353.3 | 316.7 | 49.2 | 49.3 |
+| 196 | 406.3 | 392.4 | 49.2 | 49.4 |
+
+Cold medians improved by 10.4% and 3.4% respectively. The 196-token
+sample ranges overlap. The answer payloads matched exactly. Four remains
+the default for shared cores. Eight can reduce cold latency with idle
+cores available.
+
+At eight threads the compact Q4 projectors used about 108–135 MiB of
+peak probe RSS versus 240–254 MiB for expanded Q8_0. Their first encodes
+took 161–169 ms in these two cases, versus 126–131 ms for expanded Q8_0.
+A 12-fixture held-out replay reproduced every answer for each of the
+three formats. The prior 492-question study remains the broader quality
+reference and shows worse Brier scores for the two Q4 projectors.
+[Quality reference](qev-vision-sidecar.md#decision-quality) ·
+[Thread, HTTP and replay evidence](../results/cpu-performance-phase2-local-2026-12-01/vision-cold.json)

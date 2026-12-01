@@ -1,0 +1,1976 @@
+{
+  "projector-short": {
+    "utc": "2026-12-01T18:02:26.4688445Z",
+    "runs": 1,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/phase2/build-e2-final-vision/qev-vision-probe": "7881924A45919405DA38A3D806C7C7C471D0AD6D16E6CC994FE08B0240A3841C"
+    },
+    "inputs": {},
+    "runner_checkout": "7c43e450fba186ed985c1671280ef19883afb8cc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f-vision/projector-short-runs",
+    "measurements": [
+      {
+        "case": "landscape-Q8_0-4t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/landscape.jsonl",
+          "benchmarks/phase2/f-vision",
+          "4",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 180,
+          "samples.0.encode_ms": 205.059343,
+          "first_image_ms": 209.530564,
+          "peak_rss_bytes": 266694656,
+          "sidecar_load_ms": 149.331103
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "6ec25d4d28e231f4a58f50f278041cf8099aa66ad086baf0562cc779158265d3",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 204.583613,
+              "first_image_ms": 215.08467,
+              "peak_rss_bytes": 266506240,
+              "sidecar_load_ms": 140.071508
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "98a11fc943b0527c0ea16728f0abbbe2e0a3cf9703d7efaf43daf711938be8ce",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 205.059343,
+              "first_image_ms": 209.530564,
+              "peak_rss_bytes": 266694656,
+              "sidecar_load_ms": 149.331103
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-Q8_0-6t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/landscape.jsonl",
+          "benchmarks/phase2/f-vision",
+          "6",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 180,
+          "samples.0.encode_ms": 142.497374,
+          "first_image_ms": 146.82168,
+          "peak_rss_bytes": 266637312,
+          "sidecar_load_ms": 147.545123
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "d16cc0d51cd15195600c52c5fc71b9cb5aab28288ee1283270aec4861c7ae167",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 142.965169,
+              "first_image_ms": 146.956713,
+              "peak_rss_bytes": 266625024,
+              "sidecar_load_ms": 145.278555
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "3d8a0c26901902a7fc0df50b2ded22529e19580516b624744739abb4f80f71fb",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 142.497374,
+              "first_image_ms": 146.82168,
+              "peak_rss_bytes": 266637312,
+              "sidecar_load_ms": 147.545123
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-Q8_0-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/landscape.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 180,
+          "samples.0.encode_ms": 114.60677,
+          "first_image_ms": 125.917511,
+          "peak_rss_bytes": 266510336,
+          "sidecar_load_ms": 140.502004
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "cbebb754bb8c5f030cc0ffb20867da59a37bf00c4d21ab67790ea70e4789db62",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 113.989586,
+              "first_image_ms": 398.954489,
+              "peak_rss_bytes": 266645504,
+              "sidecar_load_ms": 148.175231
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "dce2dde7e9e356ef04497d985c6a7f0a8f228726ec630cad926543593a16f383",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 114.60677,
+              "first_image_ms": 125.917511,
+              "peak_rss_bytes": 266510336,
+              "sidecar_load_ms": 140.502004
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-ffn-q4-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+          "benchmarks/phase2/f-vision/landscape.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 180,
+          "samples.0.encode_ms": 155.225455,
+          "first_image_ms": 161.396425,
+          "peak_rss_bytes": 141107200,
+          "sidecar_load_ms": 8.095598
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "2131959001921500c4f99535bb28f28ff018011e811c613ee97b37e92df063c8",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 248.110126,
+              "first_image_ms": 156.947245,
+              "peak_rss_bytes": 141004800,
+              "sidecar_load_ms": 8.666926
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "8d4457c83805c80d248d0ce19a35428a1d82d312acbbb9b3c826ce33f8a77112",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 155.225455,
+              "first_image_ms": 161.396425,
+              "peak_rss_bytes": 141107200,
+              "sidecar_load_ms": 8.095598
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-tower-q4-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+          "benchmarks/phase2/f-vision/landscape.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 180,
+          "samples.0.encode_ms": 291.171779,
+          "first_image_ms": 168.990555,
+          "peak_rss_bytes": 126246912,
+          "sidecar_load_ms": 7.138779
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "6fbcb06f218d87f7a8e7e3ba4af92965c2fe20aeda0a86fa450987a8d7379cf1",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 253.747928,
+              "first_image_ms": 162.529343,
+              "peak_rss_bytes": 125939712,
+              "sidecar_load_ms": 7.274352
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "72ef78f7df5fb88a7a946504295b918312c1b499fd08797a2db3268d6a331dec",
+            "values": {
+              "samples.0.image_tokens": 180,
+              "samples.0.encode_ms": 291.171779,
+              "first_image_ms": 168.990555,
+              "peak_rss_bytes": 126246912,
+              "sidecar_load_ms": 7.138779
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-Q8_0-4t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "4",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 169,
+          "samples.0.encode_ms": 187.883836,
+          "first_image_ms": 191.745647,
+          "peak_rss_bytes": 254558208,
+          "sidecar_load_ms": 148.22225
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "52304a8b108c7b3c46b1dac92b5dfb49afdffe703acfba44d7e8743eb95976db",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 188.200558,
+              "first_image_ms": 198.711583,
+              "peak_rss_bytes": 254504960,
+              "sidecar_load_ms": 140.188607
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "04b404f02ecf5328b37800aa2d87121b55201e70c73b17c7fea86b4af92c5f6c",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 187.883836,
+              "first_image_ms": 191.745647,
+              "peak_rss_bytes": 254558208,
+              "sidecar_load_ms": 148.22225
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-Q8_0-6t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "6",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 169,
+          "samples.0.encode_ms": 130.406314,
+          "first_image_ms": 134.220667,
+          "peak_rss_bytes": 254595072,
+          "sidecar_load_ms": 148.89058
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "b481d0b7f452ebbf06905fe060ff342d1ccc9e6f609a32fcfda00bcef7ccb440",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 130.223363,
+              "first_image_ms": 134.311938,
+              "peak_rss_bytes": 254607360,
+              "sidecar_load_ms": 147.196511
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "334d2a8885305c5a0f7be4a9e59f06aba87c2494fea38110ce9202eb44a842ad",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 130.406314,
+              "first_image_ms": 134.220667,
+              "peak_rss_bytes": 254595072,
+              "sidecar_load_ms": 148.89058
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-Q8_0-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 169,
+          "samples.0.encode_ms": 103.244243,
+          "first_image_ms": 121.159003,
+          "peak_rss_bytes": 254697472,
+          "sidecar_load_ms": 141.154484
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "efbc53fe8c750ba6d3b56cfb588da3d0df4d1aeac1ec1dee1a0566645a102054",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 103.071149,
+              "first_image_ms": 106.723028,
+              "peak_rss_bytes": 254640128,
+              "sidecar_load_ms": 147.504607
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "c5f6c70427461142e8b389d0d0f5541e8152f83e9e8e4c53ca84dbd0501ebb2d",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 103.244243,
+              "first_image_ms": 121.159003,
+              "peak_rss_bytes": 254697472,
+              "sidecar_load_ms": 141.154484
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-ffn-q4-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+          "benchmarks/phase2/f-vision/square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 169,
+          "samples.0.encode_ms": 146.172717,
+          "first_image_ms": 143.086627,
+          "peak_rss_bytes": 131141632,
+          "sidecar_load_ms": 8.683207
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "99835740740bc8d45cbc8bf1dfa282a2e0355d0e45801751bdacbbfde71c9dac",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 162.332024,
+              "first_image_ms": 142.873789,
+              "peak_rss_bytes": 131379200,
+              "sidecar_load_ms": 8.906796
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "2d2a75172de92075c2d998027181f17f3144c127ac30e03a15609904e0027b45",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 146.172717,
+              "first_image_ms": 143.086627,
+              "peak_rss_bytes": 131141632,
+              "sidecar_load_ms": 8.683207
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-tower-q4-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+          "benchmarks/phase2/f-vision/square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 169,
+          "samples.0.encode_ms": 245.183233,
+          "first_image_ms": 148.906259,
+          "peak_rss_bytes": 116973568,
+          "sidecar_load_ms": 6.774628
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "bb2b49d52c63c9dfb47a8b1091a63fe2b47b991c1a91d90232f12c3885ca1e5c",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 211.795849,
+              "first_image_ms": 149.760065,
+              "peak_rss_bytes": 116842496,
+              "sidecar_load_ms": 6.908368
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "ceaa9f91f2c4cacecc263e88daadde6136e6224c19413f585a629f4e2e44e587",
+            "values": {
+              "samples.0.image_tokens": 169,
+              "samples.0.encode_ms": 245.183233,
+              "first_image_ms": 148.906259,
+              "peak_rss_bytes": 116973568,
+              "sidecar_load_ms": 6.774628
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "projector-196": {
+    "utc": "2026-12-01T18:03:37.5185499Z",
+    "runs": 1,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/phase2/build-e2-final-vision/qev-vision-probe": "7881924A45919405DA38A3D806C7C7C471D0AD6D16E6CC994FE08B0240A3841C"
+    },
+    "inputs": {},
+    "runner_checkout": "7c43e450fba186ed985c1671280ef19883afb8cc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f-vision/projector-196-runs",
+    "measurements": [
+      {
+        "case": "max-square-Q8_0-4t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/max-square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "4",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 196,
+          "samples.0.encode_ms": 223.995463,
+          "first_image_ms": 229.768528,
+          "peak_rss_bytes": 251707392,
+          "sidecar_load_ms": 149.225145
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "4e492cbac85da340538d97e44c3894bed64be0a53bd6e2329109416bbb0ba307",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 223.810326,
+              "first_image_ms": 235.02669,
+              "peak_rss_bytes": 251416576,
+              "sidecar_load_ms": 147.248408
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "68924fa34d46bf2529332b65b1bc8da2878b07a5ee6723918194bba95f3c186e",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 223.995463,
+              "first_image_ms": 229.768528,
+              "peak_rss_bytes": 251707392,
+              "sidecar_load_ms": 149.225145
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-Q8_0-6t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/max-square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "6",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 196,
+          "samples.0.encode_ms": 151.490512,
+          "first_image_ms": 156.491613,
+          "peak_rss_bytes": 251662336,
+          "sidecar_load_ms": 150.086696
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "eb1dc59db54e33459caa46dc39c59afff2488d0a79b20648096516ac03898d3e",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 151.304403,
+              "first_image_ms": 156.080614,
+              "peak_rss_bytes": 251453440,
+              "sidecar_load_ms": 148.172948
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "19263067a632a7979d14b6b8decf7a44e2ad9413f783aaf24b4ff3d83973e8a2",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 151.490512,
+              "first_image_ms": 156.491613,
+              "peak_rss_bytes": 251662336,
+              "sidecar_load_ms": 150.086696
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-Q8_0-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/max-square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196",
+          "--expand-q8"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 196,
+          "samples.0.encode_ms": 118.394213,
+          "first_image_ms": 131.298313,
+          "peak_rss_bytes": 251580416,
+          "sidecar_load_ms": 141.755367
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "ab02e7a290504e8c1e8fa4d0fb700b01c17a0e7e0d68958882150e35ed49a0cc",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 174.229092,
+              "first_image_ms": 153.458812,
+              "peak_rss_bytes": 251572224,
+              "sidecar_load_ms": 148.411474
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "8bf16d033fe99f5a7ad0398695c0c418ea239e528047fdbf92f032249ca53ba1",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 118.394213,
+              "first_image_ms": 131.298313,
+              "peak_rss_bytes": 251580416,
+              "sidecar_load_ms": 141.755367
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-ffn-q4-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+          "benchmarks/phase2/f-vision/max-square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 196,
+          "samples.0.encode_ms": 205.234511,
+          "first_image_ms": 162.087838,
+          "peak_rss_bytes": 127127552,
+          "sidecar_load_ms": 8.530482
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "6851a8737015cbe805901ed773ee2c8b6e6434703b103c3ae071e53c09193ed1",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 355.712378,
+              "first_image_ms": 161.822341,
+              "peak_rss_bytes": 126865408,
+              "sidecar_load_ms": 9.275465
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "2b8618f16f71f329494b58047180d0aac8deb2f818d4280c6a2cac5fae937063",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 205.234511,
+              "first_image_ms": 162.087838,
+              "peak_rss_bytes": 127127552,
+              "sidecar_load_ms": 8.530482
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-tower-q4-8t",
+        "command": [
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "--projector-only",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+          "benchmarks/phase2/f-vision/max-square.jsonl",
+          "benchmarks/phase2/f-vision",
+          "8",
+          "196"
+        ],
+        "medians": {
+          "samples.0.image_tokens": 196,
+          "samples.0.encode_ms": 385.642226,
+          "first_image_ms": 169.330501,
+          "peak_rss_bytes": 113205248,
+          "sidecar_load_ms": 6.889663
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "5ba564e71b1f7f0aeb48db403c89f2f4980f7ea7404067b1b9831f54ddc65fb7",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 337.716065,
+              "first_image_ms": 168.451117,
+              "peak_rss_bytes": 113147904,
+              "sidecar_load_ms": 7.078206
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "fa905f9af4cbf043518760cbf173405f1459aa9a7f19a9eb13f7be104b21ddbb",
+            "values": {
+              "samples.0.image_tokens": 196,
+              "samples.0.encode_ms": 385.642226,
+              "first_image_ms": 169.330501,
+              "peak_rss_bytes": 113205248,
+              "sidecar_load_ms": 6.889663
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "http-short": {
+    "utc": "2026-12-01T18:03:03.9518075Z",
+    "runs": 1,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/qev-vision-08b/venv/bin/python": "2F02AA4F93265E0AD19D8FFAAEF9703D515921C14474A451B8E2D83C583CA233"
+    },
+    "inputs": {
+      "dist/qev-h128-public-final/config.json": {
+        "bytes": 2485,
+        "sha256": "D9AB6F1698A46BBF04895D171FA0666816745E0D7209B9493D44D3DF0CAA1B5F"
+      },
+      "dist/qev-h128-public-final/model.q35h": {
+        "bytes": 424964864,
+        "sha256": "E7D61E7B191DE6C2AFB8663E8A1F8C5F4D52315E9492DB7A690708D744F8DC69"
+      },
+      "dist/qev-h128-public-final/tokenizer_config.json": {
+        "bytes": 16712,
+        "sha256": "E611FBCCC7C29EF3B1CAFB1CB7EA548D189968632901D678FD62BE68C47885DE"
+      },
+      "dist/qev-h128-public-final/tokenizer.json": {
+        "bytes": 12807181,
+        "sha256": "466F27FEFA1F44A7BB82CB1B42163C761E01DC6F7F51FC4F3D0A499A5A9B4249"
+      }
+    },
+    "runner_checkout": "7c43e450fba186ed985c1671280ef19883afb8cc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f-vision/http-short-runs",
+    "measurements": [
+      {
+        "case": "landscape-4t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/landscape.png",
+          "--vision-threads",
+          "4"
+        ],
+        "medians": {
+          "image_tokens": 180,
+          "cold_server_ms": 363.530268,
+          "cold_wall_ms": 364.1134179997607,
+          "warm_server_ms": 49.163574,
+          "warm_wall_ms": 49.714334003510885
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "3b92cbac8f7591124676a367adb9c1c84464cf5cae8273a946120b3576c12711",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 359.027627,
+              "cold_wall_ms": 359.6208159942762,
+              "warm_server_ms": 49.196095,
+              "warm_wall_ms": 50.647087999095675
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "7af39d83b5b4b72b171381d50da7f59e9788aedd868d80ed049d5814977e1459",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 363.530268,
+              "cold_wall_ms": 364.1134179997607,
+              "warm_server_ms": 49.163574,
+              "warm_wall_ms": 49.714334003510885
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-6t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/landscape.png",
+          "--vision-threads",
+          "6"
+        ],
+        "medians": {
+          "image_tokens": 180,
+          "cold_server_ms": 323.250586,
+          "cold_wall_ms": 323.8105429991265,
+          "warm_server_ms": 49.11319,
+          "warm_wall_ms": 49.59017199871596
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "e8265ab4d3175b4e5701700fd491868b5117a7fd100b304b5fa747f54b6ff523",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 349.754227,
+              "cold_wall_ms": 350.36289500567364,
+              "warm_server_ms": 49.356194,
+              "warm_wall_ms": 49.86833199654939
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "a752c0ea414c4b6506d9a7bee6fad8a07057440f3396a0f2bfb2572219a20e4c",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 323.250586,
+              "cold_wall_ms": 323.8105429991265,
+              "warm_server_ms": 49.11319,
+              "warm_wall_ms": 49.59017199871596
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-8t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/landscape.png",
+          "--vision-threads",
+          "8"
+        ],
+        "medians": {
+          "image_tokens": 180,
+          "cold_server_ms": 319.334232,
+          "cold_wall_ms": 319.99422600347316,
+          "warm_server_ms": 49.390328,
+          "warm_wall_ms": 49.916952004423365
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "a3542865aeaca61fe0c28515aa1bfa5ae5f96c4618e942597c5fad0654fc4d63",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 326.398072,
+              "cold_wall_ms": 326.9754409993766,
+              "warm_server_ms": 49.182028,
+              "warm_wall_ms": 49.71186899638269
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "b469463e2fd831d107b0729a486eb70ec90a3f0f3c3e4e1989a314396c9551f5",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 319.334232,
+              "cold_wall_ms": 319.99422600347316,
+              "warm_server_ms": 49.390328,
+              "warm_wall_ms": 49.916952004423365
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-4t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/square.png",
+          "--vision-threads",
+          "4"
+        ],
+        "medians": {
+          "image_tokens": 169,
+          "cold_server_ms": 348.709242,
+          "cold_wall_ms": 349.3076820013812,
+          "warm_server_ms": 49.156911,
+          "warm_wall_ms": 49.66797700035386
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "4612b312f6bf8c0d70fcec1a9a0b9aab6489d66a48afd76a4b6c8aecfca5aaab",
+            "values": {
+              "image_tokens": 169,
+              "cold_server_ms": 322.278378,
+              "cold_wall_ms": 322.83605999691645,
+              "warm_server_ms": 48.990039,
+              "warm_wall_ms": 49.46606999874348
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "06d25d6fd9df0308ec4ae0078741b7475ad8bd3282f6a717ac345b82527babdd",
+            "values": {
+              "image_tokens": 169,
+              "cold_server_ms": 348.709242,
+              "cold_wall_ms": 349.3076820013812,
+              "warm_server_ms": 49.156911,
+              "warm_wall_ms": 49.66797700035386
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-6t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/square.png",
+          "--vision-threads",
+          "6"
+        ],
+        "medians": {
+          "image_tokens": 169,
+          "cold_server_ms": 331.939524,
+          "cold_wall_ms": 332.54980499623343,
+          "warm_server_ms": 49.222254,
+          "warm_wall_ms": 49.71800099883694
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "4d57560eda6e99cf48be817aac82829903bcb8c103765a991429755723b2794b",
+            "values": {
+              "image_tokens": 169,
+              "cold_server_ms": 324.774636,
+              "cold_wall_ms": 325.3480880011921,
+              "warm_server_ms": 49.218116,
+              "warm_wall_ms": 49.72383200220065
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "bdf1796339b69dace3953e9e4f8d3d1502e5a92d7842a418706694abb60659de",
+            "values": {
+              "image_tokens": 169,
+              "cold_server_ms": 331.939524,
+              "cold_wall_ms": 332.54980499623343,
+              "warm_server_ms": 49.222254,
+              "warm_wall_ms": 49.71800099883694
+            }
+          }
+        ]
+      },
+      {
+        "case": "square-8t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/square.png",
+          "--vision-threads",
+          "8"
+        ],
+        "medians": {
+          "image_tokens": 169,
+          "cold_server_ms": 338.220179,
+          "cold_wall_ms": 338.81486999598565,
+          "warm_server_ms": 49.15638,
+          "warm_wall_ms": 49.72963299951516
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "1bdc64753dc85aa9b8b14d8aaf19e4e3c9de41801d34fd756126e40ef4140ff9",
+            "values": {
+              "image_tokens": 169,
+              "cold_server_ms": 341.918143,
+              "cold_wall_ms": 342.49279799405485,
+              "warm_server_ms": 49.238314,
+              "warm_wall_ms": 49.8019070000737
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "89d46c7c2ada5b42438b49a4145bdbf3f633a0d7d3a1b323b2711d8e85c21263",
+            "values": {
+              "image_tokens": 169,
+              "cold_server_ms": 338.220179,
+              "cold_wall_ms": 338.81486999598565,
+              "warm_server_ms": 49.15638,
+              "warm_wall_ms": 49.72963299951516
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "http-196": {
+    "utc": "2026-12-01T18:03:42.8145574Z",
+    "runs": 1,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/qev-vision-08b/venv/bin/python": "2F02AA4F93265E0AD19D8FFAAEF9703D515921C14474A451B8E2D83C583CA233"
+    },
+    "inputs": {
+      "dist/qev-h128-public-final/tokenizer_config.json": {
+        "bytes": 16712,
+        "sha256": "E611FBCCC7C29EF3B1CAFB1CB7EA548D189968632901D678FD62BE68C47885DE"
+      },
+      "dist/qev-h128-public-final/config.json": {
+        "bytes": 2485,
+        "sha256": "D9AB6F1698A46BBF04895D171FA0666816745E0D7209B9493D44D3DF0CAA1B5F"
+      },
+      "dist/qev-h128-public-final/model.q35h": {
+        "bytes": 424964864,
+        "sha256": "E7D61E7B191DE6C2AFB8663E8A1F8C5F4D52315E9492DB7A690708D744F8DC69"
+      },
+      "dist/qev-h128-public-final/tokenizer.json": {
+        "bytes": 12807181,
+        "sha256": "466F27FEFA1F44A7BB82CB1B42163C761E01DC6F7F51FC4F3D0A499A5A9B4249"
+      }
+    },
+    "runner_checkout": "7c43e450fba186ed985c1671280ef19883afb8cc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f-vision/http-196-runs",
+    "measurements": [
+      {
+        "case": "max-square-4t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/max-square.png",
+          "--vision-threads",
+          "4"
+        ],
+        "medians": {
+          "image_tokens": 196,
+          "cold_server_ms": 409.549461,
+          "cold_wall_ms": 410.10189499502303,
+          "warm_server_ms": 49.399265,
+          "warm_wall_ms": 49.911501999304164
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "3312470fdb254aedba0b1142104f740a4d69fddc271606b7d9f69c10535bcfc3",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 395.373903,
+              "cold_wall_ms": 396.8337429978419,
+              "warm_server_ms": 49.223516,
+              "warm_wall_ms": 49.70512599538779
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "25560abcf3581e8a1a7c1b323dc6b998a848e7191f8128ff669c9b7d05d74c73",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 409.549461,
+              "cold_wall_ms": 410.10189499502303,
+              "warm_server_ms": 49.399265,
+              "warm_wall_ms": 49.911501999304164
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-6t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/max-square.png",
+          "--vision-threads",
+          "6"
+        ],
+        "medians": {
+          "image_tokens": 196,
+          "cold_server_ms": 408.954098,
+          "cold_wall_ms": 409.5031350007048,
+          "warm_server_ms": 49.413772,
+          "warm_wall_ms": 49.960504002228845
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "0f080f0c150ce970592e247a3d35450c72f3ce35e755d8e662bf128bde9021f8",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 376.499329,
+              "cold_wall_ms": 377.04167300398694,
+              "warm_server_ms": 49.384256,
+              "warm_wall_ms": 49.86736000137171
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "d6a7b81071d02e0f8798aaccf98bd6d02c419a5a9a36c34d12a857d99546866f",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 408.954098,
+              "cold_wall_ms": 409.5031350007048,
+              "warm_server_ms": 49.413772,
+              "warm_wall_ms": 49.960504002228845
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-8t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/max-square.png",
+          "--vision-threads",
+          "8"
+        ],
+        "medians": {
+          "image_tokens": 196,
+          "cold_server_ms": 380.014582,
+          "cold_wall_ms": 380.5880750005599,
+          "warm_server_ms": 49.357266,
+          "warm_wall_ms": 49.88181699445704
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "66041575f6e59e43a1aa82a3d5691a97a9f8c2e6b2c2b3c938532e00ba262789",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 388.074093,
+              "cold_wall_ms": 388.60621800267836,
+              "warm_server_ms": 49.647068,
+              "warm_wall_ms": 50.15091000677785
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "80d5702a0f10f70ddc66aca6fefdf2119f848f139ca14281abeeae54ae60e51b",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 380.014582,
+              "cold_wall_ms": 380.5880750005599,
+              "warm_server_ms": 49.357266,
+              "warm_wall_ms": 49.88181699445704
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "http-confirm": {
+    "utc": "2026-12-01T18:04:24.4669322Z",
+    "runs": 3,
+    "warmup_runs": 1,
+    "affinity": 255,
+    "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "binaries": {
+      "benchmarks/qev-vision-08b/venv/bin/python": "2F02AA4F93265E0AD19D8FFAAEF9703D515921C14474A451B8E2D83C583CA233"
+    },
+    "inputs": {
+      "dist/qev-h128-public-final/tokenizer_config.json": {
+        "sha256": "E611FBCCC7C29EF3B1CAFB1CB7EA548D189968632901D678FD62BE68C47885DE",
+        "bytes": 16712
+      },
+      "dist/qev-h128-public-final/config.json": {
+        "sha256": "D9AB6F1698A46BBF04895D171FA0666816745E0D7209B9493D44D3DF0CAA1B5F",
+        "bytes": 2485
+      },
+      "dist/qev-h128-public-final/tokenizer.json": {
+        "sha256": "466F27FEFA1F44A7BB82CB1B42163C761E01DC6F7F51FC4F3D0A499A5A9B4249",
+        "bytes": 12807181
+      },
+      "dist/qev-h128-public-final/model.q35h": {
+        "sha256": "E7D61E7B191DE6C2AFB8663E8A1F8C5F4D52315E9492DB7A690708D744F8DC69",
+        "bytes": 424964864
+      }
+    },
+    "runner_checkout": "e5a8dbf35ab2d98f1a3020ae52f87842b6c3c5bc",
+    "profile_argument": "--profile-json RAW_FOLDER/case-INDEX-run-RUN.json",
+    "raw_folder": "benchmarks/phase2/f-vision/http-confirm-runs",
+    "measurements": [
+      {
+        "case": "landscape-4t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/landscape.png",
+          "--vision-threads",
+          "4"
+        ],
+        "medians": {
+          "image_tokens": 180,
+          "cold_server_ms": 353.31258,
+          "cold_wall_ms": 353.891222999664,
+          "warm_server_ms": 49.16729,
+          "warm_wall_ms": 49.668427993310615
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "94df8d3886d5a2cf84bf5dc764ccc78a286e09c7283f041f98f0aebbaa7c95c8",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 344.523786,
+              "cold_wall_ms": 345.0954950021696,
+              "warm_server_ms": 49.111917,
+              "warm_wall_ms": 49.58673600049224
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "7e8b20fba92ce9d4f9b08868cc784875abc2a859170fc3927a881f153f2bc53f",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 353.31258,
+              "cold_wall_ms": 353.891222999664,
+              "warm_server_ms": 49.012672,
+              "warm_wall_ms": 49.50731699500466
+            }
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "sha256": "ee5928fff0fe8ac730c6f72f462b3e4309fa02dc57ccea1b7f100c737cefc620",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 372.619393,
+              "cold_wall_ms": 373.2423179972102,
+              "warm_server_ms": 49.16729,
+              "warm_wall_ms": 49.668427993310615
+            }
+          },
+          {
+            "run": 3,
+            "warmup": false,
+            "sha256": "c7a6a9322ff0444c5dab0c9f4e76146f06a5736b4eecc953b83aa3f931e620c4",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 344.243081,
+              "cold_wall_ms": 344.81062200211454,
+              "warm_server_ms": 49.171218,
+              "warm_wall_ms": 49.67974899773253
+            }
+          }
+        ]
+      },
+      {
+        "case": "landscape-8t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/landscape.png",
+          "--vision-threads",
+          "8"
+        ],
+        "medians": {
+          "image_tokens": 180,
+          "cold_server_ms": 316.693093,
+          "cold_wall_ms": 317.29832499695476,
+          "warm_server_ms": 49.277136,
+          "warm_wall_ms": 49.85372499504592
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "45a1289c8a293b8c3a46b58b6d56f197265fa32ea2a04dfc759c6c3f132c8c6f",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 327.158794,
+              "cold_wall_ms": 327.7536060049897,
+              "warm_server_ms": 50.068816,
+              "warm_wall_ms": 50.64803000277607
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "ef67668662dcc14447d3847ac0e230b09a8c3cb3795925a2756b2cee15782d5a",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 316.693093,
+              "cold_wall_ms": 317.29832499695476,
+              "warm_server_ms": 49.200203,
+              "warm_wall_ms": 49.7249140025815
+            }
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "sha256": "e32569fac2f4d95bc4a8641ceb44e69bda88993d805fe688e9575d8d22efa8bc",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 318.475136,
+              "cold_wall_ms": 319.08636800653767,
+              "warm_server_ms": 49.277136,
+              "warm_wall_ms": 49.85372499504592
+            }
+          },
+          {
+            "run": 3,
+            "warmup": false,
+            "sha256": "a9f816324be9bde6742f38b21eae7143beb7f4cf1cb9565be98df52d347627ed",
+            "values": {
+              "image_tokens": 180,
+              "cold_server_ms": 293.600011,
+              "cold_wall_ms": 294.18073600390926,
+              "warm_server_ms": 49.384748,
+              "warm_wall_ms": 49.962117001996376
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-4t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/max-square.png",
+          "--vision-threads",
+          "4"
+        ],
+        "medians": {
+          "image_tokens": 196,
+          "cold_server_ms": 406.336513,
+          "cold_wall_ms": 406.86105400527595,
+          "warm_server_ms": 49.231551,
+          "warm_wall_ms": 49.79398300201865
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "c34ae45346e83a9679b0a20b9fd1e7e8f9619a5d8b1216e3997df8a7d8f1c1cd",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 405.988582,
+              "cold_wall_ms": 406.52815199428005,
+              "warm_server_ms": 49.784545,
+              "warm_wall_ms": 50.303534997510724
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "2121968e53dc3f921d5ef0f213032f57a5e195d24a647e7297a023bf90fd6ba9",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 416.6189,
+              "cold_wall_ms": 417.1800809999695,
+              "warm_server_ms": 49.415685,
+              "warm_wall_ms": 49.93547800404485
+            }
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "sha256": "ea89504b4fe8761e771042a3692b42f8c90676041f844d33aff08d148992eaed",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 378.974988,
+              "cold_wall_ms": 379.54595500195865,
+              "warm_server_ms": 49.231551,
+              "warm_wall_ms": 49.79398300201865
+            }
+          },
+          {
+            "run": 3,
+            "warmup": false,
+            "sha256": "521d8bc2c170d54351b8ae2af36793129b0c6e367526472b99fd5b6f7f898056",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 406.336513,
+              "cold_wall_ms": 406.86105400527595,
+              "warm_server_ms": 49.160097,
+              "warm_wall_ms": 49.70472599961795
+            }
+          }
+        ]
+      },
+      {
+        "case": "max-square-8t",
+        "command": [
+          "benchmarks/qev-vision-08b/venv/bin/python",
+          "benchmarks/phase2/f-vision/http-vision.py",
+          "--server",
+          "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+          "--hf-model-dir",
+          "dist/qev-h128-public-final",
+          "--cpu-q4-h128",
+          "dist/qev-h128-public-final/model.q35h",
+          "--projector",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "--image",
+          "benchmarks/phase2/f-vision/max-square.png",
+          "--vision-threads",
+          "8"
+        ],
+        "medians": {
+          "image_tokens": 196,
+          "cold_server_ms": 392.415963,
+          "cold_wall_ms": 392.94400999642676,
+          "warm_server_ms": 49.346296,
+          "warm_wall_ms": 49.85098000179278
+        },
+        "profiles": [
+          {
+            "run": 0,
+            "warmup": true,
+            "sha256": "864e65b0e89eb78576a3be29d1c079031e073b396a3e8e88708dd3773be4a9c7",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 393.191413,
+              "cold_wall_ms": 393.8402249987121,
+              "warm_server_ms": 49.581896,
+              "warm_wall_ms": 50.08802299562376
+            }
+          },
+          {
+            "run": 1,
+            "warmup": false,
+            "sha256": "3b72169edf8200811a17f25010c2853459de9a2929f7c842b26ba0debf84a246",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 389.477838,
+              "cold_wall_ms": 390.0134200011962,
+              "warm_server_ms": 49.346296,
+              "warm_wall_ms": 49.85098000179278
+            }
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "sha256": "b9ac52f6612dad1225e0f43f1fa561a2740b509f3912c2d5faea2cca083c27a4",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 392.415963,
+              "cold_wall_ms": 392.94400999642676,
+              "warm_server_ms": 49.211043,
+              "warm_wall_ms": 49.773664999520406
+            }
+          },
+          {
+            "run": 3,
+            "warmup": false,
+            "sha256": "56e8a8bcbd3d9708752481a6fc7f9a8b6cf4aea75b5a8e54074eafdb9efd3722",
+            "values": {
+              "image_tokens": 196,
+              "cold_server_ms": 394.177546,
+              "cold_wall_ms": 394.74088899441995,
+              "warm_server_ms": 49.413421,
+              "warm_wall_ms": 49.9369300014223
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "quality_replay": {
+    "probe_sha256": "7881924a45919405da38a3d806c7c7c471d0ad6d16e6cc994fe08b0240a3841c",
+    "variants": [
+      {
+        "variant": "Q8_0-expanded",
+        "exact_answers": 12,
+        "replayed": 12,
+        "command": [
+          "taskset",
+          "-c",
+          "0-7",
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "dist/qev-h128-public-final",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+          "benchmarks/phase2/f-vision/quality-replay/requests.jsonl",
+          "benchmarks/qev-vision-08b",
+          "8",
+          "0",
+          "196",
+          "--expand-q8"
+        ],
+        "prior_answers_sha256": "f146a022737462392f2c18a568cd2198d47272a06e32e07048dd1abcbf21ab23",
+        "fresh_answers_sha256": "9aa104084f75c0f0fe072e669ac4130d00e93283557c00d6e445398fd195d4a9",
+        "requests_sha256": "73f5d71727578b697141252169cb0c741dfe4ad45f12987cc2f4476fb36afc8d",
+        "artifact_sha256": "f70a977ff361a64993ecc0fd8636446b0b8c14b888eb86bc163923e46453b8a3"
+      },
+      {
+        "variant": "ffn-q4",
+        "exact_answers": 12,
+        "replayed": 12,
+        "command": [
+          "taskset",
+          "-c",
+          "0-7",
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "dist/qev-h128-public-final",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+          "benchmarks/phase2/f-vision/quality-replay/requests.jsonl",
+          "benchmarks/qev-vision-08b",
+          "8",
+          "0",
+          "196"
+        ],
+        "prior_answers_sha256": "d130f6a452a26d0c956485da23175cdcae55ca043be0cb6fb357ac52c7a5f10a",
+        "fresh_answers_sha256": "4e79e89dd567996846560498404bf878bcc41678941fd40a7523660f5aa1cdd6",
+        "requests_sha256": "73f5d71727578b697141252169cb0c741dfe4ad45f12987cc2f4476fb36afc8d",
+        "artifact_sha256": "81e4a09e21dfca84f83861bb2932a6252b7b3dc5d73c3990e414e1289ec138ca"
+      },
+      {
+        "variant": "tower-q4",
+        "exact_answers": 12,
+        "replayed": 12,
+        "command": [
+          "taskset",
+          "-c",
+          "0-7",
+          "benchmarks/phase2/build-e2-final-vision/qev-vision-probe",
+          "dist/qev-h128-public-final",
+          "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+          "benchmarks/phase2/f-vision/quality-replay/requests.jsonl",
+          "benchmarks/qev-vision-08b",
+          "8",
+          "0",
+          "196"
+        ],
+        "prior_answers_sha256": "d0a2c017eabdcb22a81bdf374d92619a80350c5683a1c5d6663366cfa2b99dc5",
+        "fresh_answers_sha256": "ed44abfbfabeefe1f509394489b5cbf85cb418575f18a63e16a088cded14f8df",
+        "requests_sha256": "73f5d71727578b697141252169cb0c741dfe4ad45f12987cc2f4476fb36afc8d",
+        "artifact_sha256": "60dba1e7925a195da93b595a461e4f7b85c93c61973533aa828114960f5548e1"
+      }
+    ]
+  },
+  "image_sha256": {
+    "landscape": "25619f0a1264008010f9a8b71cfb9e661e4f2c372efb76ebb63d26d462476cff",
+    "max-square": "5c825f1807e9a4b5c096de5e8a84a7a5cdaddcc7b4ad2bd9233851a86652aca0",
+    "square": "a47b1e2c04b38a70098dd83b6cb157aa4048fe7d8e1f3ea1162e048476c02017"
+  },
+  "confirmed_server_commands_and_answers": [
+    {
+      "server_command": [
+        "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "60691",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--vision-threads",
+        "4",
+        "--vision-sidecar",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "--vision-weights",
+        "expand-q8",
+        "--max-context",
+        "4096",
+        "--residents",
+        "4",
+        "--batch-width",
+        "1",
+        "--prefill-requests",
+        "4"
+      ],
+      "server_sha256": "c1cd03aaad6bae792c545130a439476e3f89a7e245703c5ccdb2af8c45352892",
+      "projector_sha256": "f70a977ff361a64993ecc0fd8636446b0b8c14b888eb86bc163923e46453b8a3",
+      "image_sha256": "25619f0a1264008010f9a8b71cfb9e661e4f2c372efb76ebb63d26d462476cff",
+      "answers": {
+        "side": {
+          "type": "choice",
+          "confidence": 0.933,
+          "x_p_max": 0.9665,
+          "certainty": 0.7884,
+          "probabilities": {
+            "left": 0.9665,
+            "right": 0.0335
+          },
+          "choice": "left"
+        },
+        "red": {
+          "type": "noul",
+          "noul": 0.9995
+        },
+        "blue": {
+          "type": "noul",
+          "noul": 0.9992
+        },
+        "color": {
+          "type": "choice",
+          "confidence": 0.983,
+          "x_p_max": 0.9887,
+          "certainty": 0.9369,
+          "probabilities": {
+            "red": 0.9887,
+            "green": 0.0073,
+            "blue": 0.004
+          },
+          "choice": "red"
+        },
+        "background": {
+          "type": "choice",
+          "confidence": 0.9239,
+          "x_p_max": 0.9492,
+          "certainty": 0.7896,
+          "probabilities": {
+            "white": 0.9492,
+            "black": 0.0363,
+            "gray": 0.0145
+          },
+          "choice": "white"
+        }
+      }
+    },
+    {
+      "server_command": [
+        "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "48967",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--vision-threads",
+        "8",
+        "--vision-sidecar",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "--vision-weights",
+        "expand-q8",
+        "--max-context",
+        "4096",
+        "--residents",
+        "4",
+        "--batch-width",
+        "1",
+        "--prefill-requests",
+        "4"
+      ],
+      "server_sha256": "c1cd03aaad6bae792c545130a439476e3f89a7e245703c5ccdb2af8c45352892",
+      "projector_sha256": "f70a977ff361a64993ecc0fd8636446b0b8c14b888eb86bc163923e46453b8a3",
+      "image_sha256": "25619f0a1264008010f9a8b71cfb9e661e4f2c372efb76ebb63d26d462476cff",
+      "answers": {
+        "side": {
+          "type": "choice",
+          "confidence": 0.933,
+          "x_p_max": 0.9665,
+          "certainty": 0.7884,
+          "probabilities": {
+            "left": 0.9665,
+            "right": 0.0335
+          },
+          "choice": "left"
+        },
+        "red": {
+          "type": "noul",
+          "noul": 0.9995
+        },
+        "blue": {
+          "type": "noul",
+          "noul": 0.9992
+        },
+        "color": {
+          "type": "choice",
+          "confidence": 0.983,
+          "x_p_max": 0.9887,
+          "certainty": 0.9369,
+          "probabilities": {
+            "red": 0.9887,
+            "green": 0.0073,
+            "blue": 0.004
+          },
+          "choice": "red"
+        },
+        "background": {
+          "type": "choice",
+          "confidence": 0.9239,
+          "x_p_max": 0.9492,
+          "certainty": 0.7896,
+          "probabilities": {
+            "white": 0.9492,
+            "black": 0.0363,
+            "gray": 0.0145
+          },
+          "choice": "white"
+        }
+      }
+    },
+    {
+      "server_command": [
+        "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "53015",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--vision-threads",
+        "4",
+        "--vision-sidecar",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "--vision-weights",
+        "expand-q8",
+        "--max-context",
+        "4096",
+        "--residents",
+        "4",
+        "--batch-width",
+        "1",
+        "--prefill-requests",
+        "4"
+      ],
+      "server_sha256": "c1cd03aaad6bae792c545130a439476e3f89a7e245703c5ccdb2af8c45352892",
+      "projector_sha256": "f70a977ff361a64993ecc0fd8636446b0b8c14b888eb86bc163923e46453b8a3",
+      "image_sha256": "5c825f1807e9a4b5c096de5e8a84a7a5cdaddcc7b4ad2bd9233851a86652aca0",
+      "answers": {
+        "side": {
+          "type": "choice",
+          "confidence": 0.9386,
+          "x_p_max": 0.9693,
+          "certainty": 0.8021,
+          "probabilities": {
+            "left": 0.9693,
+            "right": 0.0307
+          },
+          "choice": "left"
+        },
+        "red": {
+          "type": "noul",
+          "noul": 0.9996
+        },
+        "blue": {
+          "type": "noul",
+          "noul": 0.9991
+        },
+        "color": {
+          "type": "choice",
+          "confidence": 0.9751,
+          "x_p_max": 0.9834,
+          "certainty": 0.9127,
+          "probabilities": {
+            "red": 0.9834,
+            "green": 0.0083,
+            "blue": 0.0083
+          },
+          "choice": "red"
+        },
+        "background": {
+          "type": "choice",
+          "confidence": 0.7636,
+          "x_p_max": 0.8424,
+          "certainty": 0.5125,
+          "probabilities": {
+            "white": 0.8424,
+            "black": 0.1055,
+            "gray": 0.0521
+          },
+          "choice": "white"
+        }
+      }
+    },
+    {
+      "server_command": [
+        "benchmarks/phase2/build-e2-final-vision/qwen35_cpu_server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "60567",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--vision-threads",
+        "8",
+        "--vision-sidecar",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "--vision-weights",
+        "expand-q8",
+        "--max-context",
+        "4096",
+        "--residents",
+        "4",
+        "--batch-width",
+        "1",
+        "--prefill-requests",
+        "4"
+      ],
+      "server_sha256": "c1cd03aaad6bae792c545130a439476e3f89a7e245703c5ccdb2af8c45352892",
+      "projector_sha256": "f70a977ff361a64993ecc0fd8636446b0b8c14b888eb86bc163923e46453b8a3",
+      "image_sha256": "5c825f1807e9a4b5c096de5e8a84a7a5cdaddcc7b4ad2bd9233851a86652aca0",
+      "answers": {
+        "side": {
+          "type": "choice",
+          "confidence": 0.9386,
+          "x_p_max": 0.9693,
+          "certainty": 0.8021,
+          "probabilities": {
+            "left": 0.9693,
+            "right": 0.0307
+          },
+          "choice": "left"
+        },
+        "red": {
+          "type": "noul",
+          "noul": 0.9996
+        },
+        "blue": {
+          "type": "noul",
+          "noul": 0.9991
+        },
+        "color": {
+          "type": "choice",
+          "confidence": 0.9751,
+          "x_p_max": 0.9834,
+          "certainty": 0.9127,
+          "probabilities": {
+            "red": 0.9834,
+            "green": 0.0083,
+            "blue": 0.0083
+          },
+          "choice": "red"
+        },
+        "background": {
+          "type": "choice",
+          "confidence": 0.7636,
+          "x_p_max": 0.8424,
+          "certainty": 0.5125,
+          "probabilities": {
+            "white": 0.8424,
+            "black": 0.1055,
+            "gray": 0.0521
+          },
+          "choice": "white"
+        }
+      }
+    }
+  ]
+}
