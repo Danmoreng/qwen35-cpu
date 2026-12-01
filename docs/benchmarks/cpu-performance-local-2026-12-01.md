@@ -126,3 +126,23 @@ three model sizes at P32, P512 and P4096. The grouped-head regression
 checks state and output across uneven head splits, and the 4B model
 batch test matched single-request logits through B32.
 [Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/deltanet-geometry.json)
+
+## 7. AVX-512 VNNI DOT4 prefill tiles and decode
+
+In this GCC build, disassembly of the matmul entry point contained 43
+ZMM instructions referencing the stack or frame pointer for stock, four
+for 32×6, 14 for 48×4, and zero for 16×12. These static counts cover the
+entire function. GCC emitted register operands for the tested VNNI dots.
+The 32×6 variant gained 2.5% at P68 and 1.0% at P4096, with a 1.6%
+loss at P512. The 48×4 and 16×12 variants lost 2.6% and 12.7% at P512.
+
+Enabling the 16-token tile at batch 16 in isolation slowed decode by
+4.8%. Extending the existing 32×8 kernel to consume complete tiles in a
+68-token chunk produced paired changes of +0.4%, +14.1% and −0.4% at
+P68. It slowed the P512 control by 0.6%.
+
+The 32-row matvec slowed batch-1 forced decode by 5.2%. Adding
+prefetching slowed it by 8.7%. The SIMD argmax changed batch-1 greedy
+decode by −3.6%. All 16 greedy runs emitted the same 129 tokens. Each
+build passed all 10,080 DOT4 kernel cases. The variants stayed
+experimental. [Per-run evidence](../results/cpu-performance-local-2026-12-01/dot4-avx512.json)
