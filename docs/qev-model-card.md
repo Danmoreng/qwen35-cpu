@@ -128,9 +128,9 @@ estimates, not guarantees about real-world outcomes.
 
 ## CPU performance
 
-On the **Ryzen 9 9955HX3D**, the calibrated checkpoint answered a 74-token ticket in **40.29 ms** and a 579-token ticket in **180.07 ms**. Both were the first request after a native server became ready. Across 64 German routing requests (178–216 tokens) sent serially to a resident server, median latency was **57.50 ms**, down from **63.08 ms** before the two prefill optimizations.
+On the **Ryzen 9 9955HX3D**, the calibrated checkpoint answered a 74-token ticket in **42.77 ms** and a 579-token ticket in **168.93 ms**. Both were the first request after a native server became ready. Across 64 German routing requests (178–216 tokens) sent serially to a resident server, median latency was **57.36 ms**. The November native binary measured **62.31 ms** on the same routing requests in the December replay.
 
-The November 20, 2026 measurements used eight physical cores, the adaptive chunk size, one warmup and three measured passes. Timings include localhost HTTP, tokenization and option scoring. Model loading is excluded. All 66 inputs produced identical returned answers and probabilities across the three engine builds. [Paired timings and methodology](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/laptop-refresh-9955hx3d.md#qev-08b-decision-latency) · [Earlier llama.cpp and concurrency comparisons](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/decision-http.md)
+The December 1, 2026 measurements used eight physical cores, the adaptive chunk size, one warmup and three measured passes. Timings include localhost HTTP, tokenization and option scoring. Model loading is excluded. Both builds selected the same option on all 66 inputs. [Paired timings and methodology](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/readme-refresh-2026-12-01.md#qev-08b-decision-latency) · [Earlier llama.cpp and concurrency comparisons](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/decision-http.md)
 
 ## Source and limitations
 

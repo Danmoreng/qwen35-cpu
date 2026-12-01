@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-01",
+  "host": {
+    "cpu": "AMD Ryzen 9 9955HX3D 16-Core Processor",
+    "kernel": "7.3.6-arch1-1",
+    "compiler": "c++ (GCC) 16.2.1 20260810",
+    "affinity": "0xff",
+    "threads": 8,
+    "platform_profile": "max-power",
+    "ac_online": "1",
+    "scaling_driver": "amd-pstate-epp",
+    "governor": "powersave",
+    "epp": "balance_performance",
+    "cpu0_L3_size": "98304K",
+    "cpu0_L3_shared": "0-7,16-23"
+  },
+  "native_current_revision": "ce5e42ca84b9ce5f1bf2a5653d837108dd0e1759",
+  "native_replay_revision": "a3e993555c949f12e6b28f5707684eac352b4937",
+  "reused_comparator_capture": {
+    "date": "2026-11-20",
+    "manifest": "../laptop-refresh-2026-11-20/manifest.json",
+    "manifest_sha256": "669ef79d423e1fe0709645c2559675b2d9e01d574cde9fef876b9e5afe9b0ccd",
+    "performance_csv": "../laptop-refresh-2026-11-20/performance.csv",
+    "performance_csv_sha256": "86fe0d8e1c60919ee1e3620fc2be9538696b17e573bebd714567baa71d122e82",
+    "engine_revisions": {
+      "llama": "7170cad4d02f7907517613931840cbb2367399a3",
+      "ik": "98aca8692ae334e6e23e4d39ac43ce0d21029c35",
+      "ik_b16": "98aca8692ae334e6e23e4d39ac43ce0d21029c35"
+    },
+    "binaries": {
+      "build-llama-refresh/bin/llama-fixed-cpu-bench": "350c52a1dadfb0593e0056a9dc1c48bd15fbed5d4e5035c0e303536e36618601",
+      "build-ik-refresh-b16/bin/ik-fixed-cpu-bench": "747f2267f3ba312ef89bf645eacd3deaa27e5d22d341a95d35cde9933773498f",
+      "build-ik-refresh/bin/ik-fixed-cpu-bench": "f9444895d81b95abdf1a176aa7436a6e27b2a9d17bcbe90521aaa43f0a91639e"
+    },
+    "kernel": "7.3.4-arch1-2"
+  },
+  "runner": "scripts/benchmark-inference-seq.ps1",
+  "runner_sha256": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2",
+  "runner_args": [
+    "-Matrix",
+    "benchmarks/readme-refresh-2026-12-01/matrix.json",
+    "-OutputDir",
+    "benchmarks/readme-refresh-2026-12-01/speed",
+    "-Affinity",
+    "255",
+    "-WarmupRuns",
+    "1",
+    "-Runs",
+    "3"
+  ],
+  "runner_appended_args": [
+    "--profile-json",
+    "<output>/case-<zero-based matrix index>-run-<run>.json"
+  ],
+  "case_order": "forward on runs 0 and 2, reverse on 1 and 3",
+  "started_utc": "2026-12-01T10:48:12.9040463Z",
+  "runs": 3,
+  "warmup_runs": 1,
+  "affinity": 255,
+  "omp_num_threads": 8,
+  "binaries": {
+    "build-q4-prefill/qwen35_cpu_bench": "3CF914AC5F1A416BCEF7FA6B2FDA54F06E94A1E99734864DB5F1D0BFF6D9C036",
+    "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench": "4FCFF76F8A039F3D5CE98A4C771E575808E28AA4AE48FA8846E0239DF999AE49"
+  },
+  "inputs": {
+    "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+      "bytes": 16709,
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C"
+    },
+    "models/qwen3.5-2b/config.json": {
+      "bytes": 2908,
+      "sha256": "ED1C1723241F23F7F4E23430759CBD7DCFB4103CBDFE052BFE7626B57C2615B4"
+    },
+    "models/qwen3.5-2b/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+    },
+    "models/qwen3.5-0.8b-linux/config.json": {
+      "bytes": 2907,
+      "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204"
+    },
+    "models/qwen3.5-4b/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+    },
+    "models/qwen3.5-4b/config.json": {
+      "bytes": 3161,
+      "sha256": "DDC63E1C717AFA86C865BB5E01313D89D72BB53B97AD4A8A03BA8510C0621670"
+    },
+    "models/qwen3.5-0.8b-linux/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+    },
+    "models/qwen3.5-0.8b-linux/model.q35h": {
+      "bytes": 424964864,
+      "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A"
+    },
+    "models/qwen3.5-2b/tokenizer_config.json": {
+      "bytes": 16709,
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C"
+    },
+    "models/qwen3.5-2b/model.q35h": {
+      "bytes": 1060442880,
+      "sha256": "1084C3A2751D3813A2AA686337F717E56291E6A1A79FF8BE1B6D1665D22892A3"
+    },
+    "models/qwen3.5-4b/tokenizer_config.json": {
+      "bytes": 16710,
+      "sha256": "316230D6A809701F4DB5EA8F8FC862BC3A6F3229C937C174E674FF3CA0A64AC8"
+    },
+    "models/qwen3.5-4b/model-mse16.q35h": {
+      "bytes": 2369080576,
+      "sha256": "7DB1DD7BE2E74444465F833D6B639D895FF09E0B8226FB06EB925A5729A85EAE"
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+      "bytes": 2311,
+      "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81"
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+      "bytes": 18715,
+      "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435"
+    }
+  },
+  "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "metadata_sha256": "8a3918d8e13917e851fbd9860537a8a0a5d47c48bf10b62bb1f5aad1358bc428",
+  "raw_directory": "benchmarks/readme-refresh-2026-12-01/speed"
+}

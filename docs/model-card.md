@@ -67,26 +67,28 @@ hashes and calibration provenance. [SHA256SUMS](SHA256SUMS) covers the package.
 
 ## CPU performance
 
-Measured November 20, 2026 on the **AMD Ryzen 9 9955HX3D** laptop with eight threads pinned to
-physical cores 0–7. Rates are median **tokens/s** from three runs after one
-warmup. Prefill measures one prompt. Decode uses 512 input and 128 output
-tokens per request. B=16 is total throughput across 16 private requests.
+Native measurements are from December 1, 2026. The llama.cpp and ik_llama.cpp
+results are from November 20, 2026. Both series ran on the **AMD Ryzen 9
+9955HX3D** laptop with eight threads pinned to physical cores 0–7. Rates are
+median **tokens/s** from three runs after one warmup. Prefill measures one
+prompt. Decode uses 512 input and 128 output tokens per request. B=16 is
+total throughput across 16 private requests.
 
 | Model | Engine / checkpoint | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | 0.8B | ik_llama.cpp IQ4_KS_R4 | 401.4 | 134.2 | 440.1 | 3,715.4 | 3,214.2 |
 | 0.8B | ik_llama.cpp IQ4_K_R4 | 424.9 | 126.2 | 425.1 | 3,703.7 | 3,195.1 |
-| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 121.5 | 647.2 | 3,348.4 | 2,912.2 |
 | 0.8B | llama.cpp Q4_0 | 424.9 | 112.5 | 493.1 | 1,119.6 | 1,089.0 |
+| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 99.8 | 525.6 | 3,529.6 | 3,068.0 |
 | 0.8B | llama.cpp Unsloth Q4_K_M | 521.6 | 90.8 | 429.3 | 1,025.0 | 1,103.0 |
 | 2B | ik_llama.cpp IQ4_K_R4 | 1,060.4 | 48.9 | 265.9 | 1,771.2 | 1,656.1 |
-| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 47.5 | 435.5 | 1,639.0 | 1,526.9 |
 | 2B | llama.cpp Q4_0 | 1,060.4 | 47.0 | 345.9 | 644.9 | 633.1 |
+| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 38.8 | 348.8 | 1,652.5 | 1,482.2 |
 | 4B | ik_llama.cpp IQ4_K_R4 | 2,369.0 | 21.2 | 115.9 | 717.1 | 645.8 |
-| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 20.8 | 186.2 | 674.4 | 608.2 |
 | 4B | llama.cpp Q4_0 | 2,369.0 | 20.4 | 112.9 | 182.5 | 178.1 |
+| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 17.1 | 148.9 | 667.0 | 605.9 |
 
-Native had the highest batch-16 decode throughput at all three model sizes. The three charted formats have the same tensor size within each model size. [Throughput measurements](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/laptop-refresh-9955hx3d.md#base-model-throughput)
+Native recorded the highest batch-16 decode throughput at all three model sizes. The three charted formats have the same tensor size within each model size. [Throughput measurements](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/readme-refresh-2026-12-01.md#base-model-throughput)
 
 <a id="quantization-quality"></a>
 
@@ -102,13 +104,14 @@ test windows. MB measures the on-disk tensor payload.
 | llama.cpp BF16 reference | 1,505.8 | 14.38556 | 0 |
 | llama.cpp Unsloth Q4_K_M | 521.6 | 14.77209 | 0.034894 |
 | ik_llama.cpp IQ4_K_R4 | 424.9 | 15.77716 | 0.068812 |
-| **Native H128/Q4-G32-DOT4** | 424.9 | 15.79649 | 0.060100 |
+| **Native H128/Q4-G32-DOT4** | 424.9 | 15.80035 | 0.060208 |
 | llama.cpp Q4_0 | 424.9 | 18.03403 | 0.144830 |
 | ik_llama.cpp IQ4_KS_R4 | 401.4 | 15.86784 | 0.084944 |
 
-The November 19 native build reproduced every vocabulary logit from the October
-quality run. The comparator scores come from that run with the same binaries
-and weights. [Native verification](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/results/readme-2026-11-19/native-quality.json) · [Quality measurements](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/cpu.md#quality-and-size)
+The December 1 native build was checked on the same token fixtures. Its KL
+uses a local llama.cpp rerun of the same BF16 checkpoint (teacher PPL
+14.38172). The other rows use the frozen October BF16 reference.
+[Native verification](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/results/readme-refresh-2026-12-01/native-quality.json) · [Quality measurements](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/cpu.md#quality-and-size)
 
 ## License
 

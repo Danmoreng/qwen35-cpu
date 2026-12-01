@@ -1,0 +1,425 @@
+{
+  "runner": "scripts/benchmark-inference-seq.ps1",
+  "runner_args": [
+    "-Matrix",
+    "benchmarks/readme-refresh-2026-12-01/decision-matrix.json",
+    "-OutputDir",
+    "benchmarks/readme-refresh-2026-12-01/decisions",
+    "-Affinity",
+    "255",
+    "-WarmupRuns",
+    "1",
+    "-Runs",
+    "3"
+  ],
+  "git_revision": "ce5e42ca84b9ce5f1bf2a5653d837108dd0e1759",
+  "archive_revision": "a3e993555c949f12e6b28f5707684eac352b4937",
+  "utc": "2026-12-01T10:58:48.0608320Z",
+  "runs": 3,
+  "warmup_runs": 1,
+  "affinity": 255,
+  "matrix": [
+    {
+      "name": "short-nov20",
+      "executable": "/usr/bin/python3",
+      "args": [
+        "scripts/benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "build-qev-refresh/qwen35_cpu_server",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--request",
+        "docs/results/qev-api-2026-10-21/short-request.json"
+      ]
+    },
+    {
+      "name": "short-current",
+      "executable": "/usr/bin/python3",
+      "args": [
+        "scripts/benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--request",
+        "docs/results/qev-api-2026-10-21/short-request.json"
+      ]
+    },
+    {
+      "name": "long-nov20",
+      "executable": "/usr/bin/python3",
+      "args": [
+        "scripts/benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "build-qev-refresh/qwen35_cpu_server",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--request",
+        "docs/results/qev-api-2026-10-21/long-request.json"
+      ]
+    },
+    {
+      "name": "long-current",
+      "executable": "/usr/bin/python3",
+      "args": [
+        "scripts/benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--request",
+        "docs/results/qev-api-2026-10-21/long-request.json"
+      ]
+    },
+    {
+      "name": "routing-de-nov20",
+      "executable": "/usr/bin/python3",
+      "args": [
+        "scripts/benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "build-qev-refresh/qwen35_cpu_server",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--request",
+        "docs/results/decision-followup-2026-11-20/routing-de-inputs.jsonl",
+        "--jsonl-panel"
+      ]
+    },
+    {
+      "name": "routing-de-current",
+      "executable": "/usr/bin/python3",
+      "args": [
+        "scripts/benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+        "--model-dir",
+        "dist/qev-h128-public-final",
+        "--weights",
+        "dist/qev-h128-public-final/model.q35h",
+        "--threads",
+        "8",
+        "--request",
+        "docs/results/decision-followup-2026-11-20/routing-de-inputs.jsonl",
+        "--jsonl-panel"
+      ]
+    }
+  ],
+  "metadata_sha256": "12fdbd060657c49db9c5367ae4968b13cd688007909bbb566ab8d74521044905",
+  "raw_directory": "benchmarks/readme-refresh-2026-12-01/decisions",
+  "inputs": {
+    "dist/qev-h128-public-final/model.q35h": "e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69",
+    "docs/results/qev-api-2026-10-21/short-request.json": "1bb5833036e0cbc6a38c2a031657942aecad6b8e6a05b2428527d28450c70faa",
+    "build-qev-refresh/qwen35_cpu_server": "c76a3e5cd5336fbe14ca59e69d1207f6cfd59d05d9fbead3ad85d5f15bccaea3",
+    "scripts/benchmark-systemone-http.py": "bb90f377962a7d682000929ef80046caa4597612fb570892ede3ed6d9e3113b1",
+    "/usr/bin/python3": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233",
+    "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server": "aa024c7ee1a808bd987d89347c337f8e92ecfd8eac40120384ee96af026da274",
+    "docs/results/qev-api-2026-10-21/long-request.json": "4ea4b8f8fb73224a7d31a90700ac63093ae645f2f2590e19d5a5c62d1a14ee3d",
+    "docs/results/decision-followup-2026-11-20/routing-de-inputs.jsonl": "571f48461fccc82271cff6ae395bf95c600620276b8bd933146fdf086506e172"
+  },
+  "samples": {
+    "short-nov20": {
+      "by_round": [
+        {
+          "run": 0,
+          "warmup": true,
+          "http_p50_ms": 84.06728299996757,
+          "http_p95_ms": 84.06728299996757,
+          "profile_sha256": "dd5259cc3e7f70abc43cf5c40f8096d200f344172b81eb177f2dd5cacd9ca6b8"
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "http_p50_ms": 43.58548300115217,
+          "http_p95_ms": 43.58548300115217,
+          "profile_sha256": "71d410ea770e0478a36fe1a634cac86f1a130f3e7cf1d779ca100c449ab4f072"
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "http_p50_ms": 43.81334900062939,
+          "http_p95_ms": 43.81334900062939,
+          "profile_sha256": "229bdd07d957f4ea63b4bac693bb4ca149138cba106f57f0a5ddaefb9ff2926a"
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "http_p50_ms": 42.755050999403466,
+          "http_p95_ms": 42.755050999403466,
+          "profile_sha256": "8496b3fdccbc9cca659b195b12406395cf7b5dd98bb5359d09da0bd3f0456522"
+        }
+      ],
+      "token_range": [
+        74,
+        74
+      ],
+      "http_p50_ms": 43.58548300115217,
+      "http_p95_ms": 43.58548300115217,
+      "cases": 1,
+      "fixture": "docs/results/qev-api-2026-10-21/short-request.json",
+      "server": "build-qev-refresh/qwen35_cpu_server",
+      "server_sha256": "c76a3e5cd5336fbe14ca59e69d1207f6cfd59d05d9fbead3ad85d5f15bccaea3"
+    },
+    "short-current": {
+      "by_round": [
+        {
+          "run": 0,
+          "warmup": true,
+          "http_p50_ms": 39.41991399915423,
+          "http_p95_ms": 39.41991399915423,
+          "profile_sha256": "1badc6545de1e963b6e6fe7526ed3c649f01574e6c0e8513423f06c6f6219e51"
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "http_p50_ms": 44.81062399827351,
+          "http_p95_ms": 44.81062399827351,
+          "profile_sha256": "6993034188c192ee9338ae4f144c6f1ded42549d812b2055708a41bb86b28ac7"
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "http_p50_ms": 41.72148699944955,
+          "http_p95_ms": 41.72148699944955,
+          "profile_sha256": "fe6cb72d0ee1b1258e02712dee02a8650eef6bd057a2d9c2906393406fd69cae"
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "http_p50_ms": 42.76776400001836,
+          "http_p95_ms": 42.76776400001836,
+          "profile_sha256": "0769983b3199f5fe03b5aad37efba93fff1b059933c8e689bce6ff12c554830f"
+        }
+      ],
+      "token_range": [
+        74,
+        74
+      ],
+      "http_p50_ms": 42.76776400001836,
+      "http_p95_ms": 42.76776400001836,
+      "cases": 1,
+      "fixture": "docs/results/qev-api-2026-10-21/short-request.json",
+      "server": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+      "server_sha256": "aa024c7ee1a808bd987d89347c337f8e92ecfd8eac40120384ee96af026da274"
+    },
+    "long-nov20": {
+      "by_round": [
+        {
+          "run": 0,
+          "warmup": true,
+          "http_p50_ms": 187.13611700150068,
+          "http_p95_ms": 187.13611700150068,
+          "profile_sha256": "5e5489a4779b99eb1f817e38cf6d987038f1883ab7d9f7374f3593cc9c9302a9"
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "http_p50_ms": 187.39574299979722,
+          "http_p95_ms": 187.39574299979722,
+          "profile_sha256": "9f67755a55fc783e55d83a4c494efe2254cf5e5e0ea7004d19a1d08e1d0842a7"
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "http_p50_ms": 187.85646399919642,
+          "http_p95_ms": 187.85646399919642,
+          "profile_sha256": "ea1d9e26f7c17df0c819f78294e73a8c2d10181e03d3d7f7fbeea0d137972eff"
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "http_p50_ms": 182.87504900035856,
+          "http_p95_ms": 182.87504900035856,
+          "profile_sha256": "c33909ef39f23cba8da8aab02691989ba1391a0c4dc11e4dc7c5c5278f54c2a0"
+        }
+      ],
+      "token_range": [
+        579,
+        579
+      ],
+      "http_p50_ms": 187.39574299979722,
+      "http_p95_ms": 187.39574299979722,
+      "cases": 1,
+      "fixture": "docs/results/qev-api-2026-10-21/long-request.json",
+      "server": "build-qev-refresh/qwen35_cpu_server",
+      "server_sha256": "c76a3e5cd5336fbe14ca59e69d1207f6cfd59d05d9fbead3ad85d5f15bccaea3"
+    },
+    "long-current": {
+      "by_round": [
+        {
+          "run": 0,
+          "warmup": true,
+          "http_p50_ms": 168.57544999948004,
+          "http_p95_ms": 168.57544999948004,
+          "profile_sha256": "49d4d85974dc314990cf14784beecfd55906a6fb946b0973331011a3d11d726f"
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "http_p50_ms": 168.92973199901462,
+          "http_p95_ms": 168.92973199901462,
+          "profile_sha256": "f720eeb2b0f2bae8eed73dc3b22d47e70a606e87e65b87fdb1b50955eb94fe8c"
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "http_p50_ms": 192.3128969992831,
+          "http_p95_ms": 192.3128969992831,
+          "profile_sha256": "463e6c676a4085e8fe04ca7af2b03b574c9619381ce0618a3047da3c436c27ac"
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "http_p50_ms": 168.20823300076881,
+          "http_p95_ms": 168.20823300076881,
+          "profile_sha256": "5f7c12f46605a20b8750017edf27993411a9b3ae3be82892cf6e620783fe305b"
+        }
+      ],
+      "token_range": [
+        579,
+        579
+      ],
+      "http_p50_ms": 168.92973199901462,
+      "http_p95_ms": 168.92973199901462,
+      "cases": 1,
+      "fixture": "docs/results/qev-api-2026-10-21/long-request.json",
+      "server": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+      "server_sha256": "aa024c7ee1a808bd987d89347c337f8e92ecfd8eac40120384ee96af026da274"
+    },
+    "routing-de-nov20": {
+      "by_round": [
+        {
+          "run": 0,
+          "warmup": true,
+          "http_p50_ms": 60.92484249984409,
+          "http_p95_ms": 71.94206899839628,
+          "profile_sha256": "af728a31d30c75b985165e64bf17d0b404803127bdaea9fbc3647c1f2b032eea"
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "http_p50_ms": 62.64835499951005,
+          "http_p95_ms": 70.67542000004323,
+          "profile_sha256": "f313d49eb46e08e93b67588f815d2bd5b404614123b2c6ff8c0d6086d6de7e2b"
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "http_p50_ms": 60.5344919995332,
+          "http_p95_ms": 78.01059700068436,
+          "profile_sha256": "b56ec3834183bca885091c0a074c85645b289fe0d72985de920036d4b4ac7361"
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "http_p50_ms": 62.31393449888856,
+          "http_p95_ms": 68.92488700032118,
+          "profile_sha256": "e38e6796fac89ed20261822fa12c325a4605a4ce84f60f42c3826ccc86c4ea1e"
+        }
+      ],
+      "token_range": [
+        178,
+        216
+      ],
+      "http_p50_ms": 62.31393449888856,
+      "http_p95_ms": 70.67542000004323,
+      "cases": 64,
+      "fixture": "docs/results/decision-followup-2026-11-20/routing-de-inputs.jsonl",
+      "server": "build-qev-refresh/qwen35_cpu_server",
+      "server_sha256": "c76a3e5cd5336fbe14ca59e69d1207f6cfd59d05d9fbead3ad85d5f15bccaea3"
+    },
+    "routing-de-current": {
+      "by_round": [
+        {
+          "run": 0,
+          "warmup": true,
+          "http_p50_ms": 57.78153399933217,
+          "http_p95_ms": 66.24750999981188,
+          "profile_sha256": "1b456e5cf870a8d6b5fac6d03baf1db543f261e7317dcd5a17b32d7f2a0d346e"
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "http_p50_ms": 57.35724550049781,
+          "http_p95_ms": 65.91540899898973,
+          "profile_sha256": "cc5084e9705aee3e1c7d7d654028d302764dbe60bac037987236d0cf249225ac"
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "http_p50_ms": 55.570454499502375,
+          "http_p95_ms": 62.01226000121096,
+          "profile_sha256": "e55c2e4acda5f5a93f90d025d4f9e5d950bdc37b9a4fa945d826b1a97ea40bce"
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "http_p50_ms": 57.888008499503485,
+          "http_p95_ms": 67.17814000148792,
+          "profile_sha256": "686ace7c6c8a5c26bbe9cb0813da3f5331e8ad8f629e03c80392f86b4e0ed173"
+        }
+      ],
+      "token_range": [
+        178,
+        216
+      ],
+      "http_p50_ms": 57.35724550049781,
+      "http_p95_ms": 65.91540899898973,
+      "cases": 64,
+      "fixture": "docs/results/decision-followup-2026-11-20/routing-de-inputs.jsonl",
+      "server": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+      "server_sha256": "aa024c7ee1a808bd987d89347c337f8e92ecfd8eac40120384ee96af026da274"
+    }
+  },
+  "response_validation": {
+    "short": {
+      "max_absolute_option_probability_delta": 0.0,
+      "matching_responses": 1,
+      "matching_choices": 1,
+      "compared": 1
+    },
+    "long": {
+      "max_absolute_option_probability_delta": 0.0005000000000000004,
+      "matching_responses": 0,
+      "matching_choices": 1,
+      "compared": 1
+    },
+    "routing-de": {
+      "max_absolute_option_probability_delta": 0.009599999999999997,
+      "matching_responses": 2,
+      "matching_choices": 64,
+      "compared": 64
+    }
+  }
+}
