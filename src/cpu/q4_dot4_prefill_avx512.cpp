@@ -199,11 +199,23 @@ void q4_dot4_matmul_avx512(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vecto
                           float * output, std::size_t rows, std::size_t count,
                           std::size_t blocks, std::size_t stride) noexcept {
   std::size_t row = 0;
-  if (count >= 64 && count % 8 == 0) {
+  if (count >= 16) {
     for (; row + 32 <= rows; row += 32) {
-      for (std::size_t token = 0; token < count; token += 8)
+      std::size_t token = 0;
+      for (; token + 8 <= count; token += 8)
         tile_32x8(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
                   output + token * stride + row, blocks, stride);
+      if (token + 4 <= count) {
+        tile(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
+             output + token * stride + row, blocks, stride, std::make_index_sequence<4>{});
+        tile(matrix + ((row + 16) / 8) * blocks, vectors + (token / 4) * blocks,
+             output + token * stride + row + 16, blocks, stride, std::make_index_sequence<4>{});
+        token += 4;
+      }
+      if (token < count) {
+        q4_dot4_matmul_evex(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
+                           output + token * stride + row, 32, count - token, blocks, stride);
+      }
     }
   }
   // Remaining row pairs and smaller batches use the existing token tiles.

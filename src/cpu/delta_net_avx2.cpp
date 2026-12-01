@@ -122,7 +122,99 @@ void update_value_row_tile(
   }
 }
 
+inline __m256 sum_column_chains_avx2(const __m256 sums[8]) noexcept {
+  const __m256 low_high_0 = _mm256_add_ps(sums[0], sums[4]);
+  const __m256 low_high_1 = _mm256_add_ps(sums[1], sums[5]);
+  const __m256 low_high_2 = _mm256_add_ps(sums[2], sums[6]);
+  const __m256 low_high_3 = _mm256_add_ps(sums[3], sums[7]);
+  const __m256 pair_0 = _mm256_add_ps(low_high_0, low_high_2);
+  const __m256 pair_1 = _mm256_add_ps(low_high_1, low_high_3);
+  return _mm256_add_ps(pair_0, pair_1);
+}
+
+inline void transpose8(const float * in, std::size_t src_stride,
+                       float * out, std::size_t dst_stride) noexcept {
+  const __m256 r0 = _mm256_loadu_ps(in + 0 * src_stride);
+  const __m256 r1 = _mm256_loadu_ps(in + 1 * src_stride);
+  const __m256 r2 = _mm256_loadu_ps(in + 2 * src_stride);
+  const __m256 r3 = _mm256_loadu_ps(in + 3 * src_stride);
+  const __m256 r4 = _mm256_loadu_ps(in + 4 * src_stride);
+  const __m256 r5 = _mm256_loadu_ps(in + 5 * src_stride);
+  const __m256 r6 = _mm256_loadu_ps(in + 6 * src_stride);
+  const __m256 r7 = _mm256_loadu_ps(in + 7 * src_stride);
+  const __m256 t0 = _mm256_unpacklo_ps(r0, r1), t1 = _mm256_unpackhi_ps(r0, r1);
+  const __m256 t2 = _mm256_unpacklo_ps(r2, r3), t3 = _mm256_unpackhi_ps(r2, r3);
+  const __m256 t4 = _mm256_unpacklo_ps(r4, r5), t5 = _mm256_unpackhi_ps(r4, r5);
+  const __m256 t6 = _mm256_unpacklo_ps(r6, r7), t7 = _mm256_unpackhi_ps(r6, r7);
+  const __m256 s0 = _mm256_shuffle_ps(t0, t2, 0x44), s1 = _mm256_shuffle_ps(t0, t2, 0xee);
+  const __m256 s2 = _mm256_shuffle_ps(t1, t3, 0x44), s3 = _mm256_shuffle_ps(t1, t3, 0xee);
+  const __m256 s4 = _mm256_shuffle_ps(t4, t6, 0x44), s5 = _mm256_shuffle_ps(t4, t6, 0xee);
+  const __m256 s6 = _mm256_shuffle_ps(t5, t7, 0x44), s7 = _mm256_shuffle_ps(t5, t7, 0xee);
+  _mm256_storeu_ps(out + 0 * dst_stride, _mm256_permute2f128_ps(s0, s4, 0x20));
+  _mm256_storeu_ps(out + 1 * dst_stride, _mm256_permute2f128_ps(s1, s5, 0x20));
+  _mm256_storeu_ps(out + 2 * dst_stride, _mm256_permute2f128_ps(s2, s6, 0x20));
+  _mm256_storeu_ps(out + 3 * dst_stride, _mm256_permute2f128_ps(s3, s7, 0x20));
+  _mm256_storeu_ps(out + 4 * dst_stride, _mm256_permute2f128_ps(s0, s4, 0x31));
+  _mm256_storeu_ps(out + 5 * dst_stride, _mm256_permute2f128_ps(s1, s5, 0x31));
+  _mm256_storeu_ps(out + 6 * dst_stride, _mm256_permute2f128_ps(s2, s6, 0x31));
+  _mm256_storeu_ps(out + 7 * dst_stride, _mm256_permute2f128_ps(s3, s7, 0x31));
+}
+
 } // namespace
+
+void gated_delta_net_prefill_128_avx2(
+  float * state, const float * q, const float * k, const float * v,
+  const float * alpha, const float * beta, float * output,
+  const std::size_t batch, const std::size_t heads, const std::size_t value_dim,
+  const std::size_t head_begin, const std::size_t head_end,
+  const std::size_t values_per_key) noexcept {
+  constexpr std::size_t columns = 128, rows = 8;
+  alignas(32) float tile[columns * rows];
+  for (std::size_t head = head_begin; head < head_end; ++head) {
+    const std::size_t key_head = head / values_per_key;
+    for (std::size_t row = 0; row < value_dim; row += rows) {
+      float * state_rows = state + (head * value_dim + row) * columns;
+      for (std::size_t col = 0; col < columns; col += rows)
+        transpose8(state_rows + col, columns, tile + col * rows, rows);
+
+      for (std::size_t token = 0; token < batch; ++token) {
+        const std::size_t ht = head * batch + token;
+        const std::size_t key_token = key_head * batch + token;
+        const float * keys = k + key_token * columns;
+        const float * queries = q + key_token * columns;
+        const __m256 decay = _mm256_set1_ps(alpha[ht]);
+        __m256 key_sums[8]{};
+        for (std::size_t col = 0; col < columns; col += 8) {
+          for (std::size_t chain = 0; chain < 8; ++chain) {
+            const float * values = tile + (col + chain) * rows;
+            const __m256 decayed = _mm256_mul_ps(_mm256_load_ps(values), decay);
+            key_sums[chain] = _mm256_fmadd_ps(
+              decayed, _mm256_set1_ps(keys[col + chain]), key_sums[chain]);
+          }
+        }
+        const __m256 target = _mm256_loadu_ps(v + ht * value_dim + row);
+        const __m256 delta = _mm256_mul_ps(
+          _mm256_sub_ps(target, sum_column_chains_avx2(key_sums)), _mm256_set1_ps(beta[ht]));
+        __m256 query_sums[8]{};
+        for (std::size_t col = 0; col < columns; col += 8) {
+          for (std::size_t chain = 0; chain < 8; ++chain) {
+            float * values = tile + (col + chain) * rows;
+            const __m256 decayed = _mm256_mul_ps(_mm256_load_ps(values), decay);
+            const __m256 next = _mm256_fmadd_ps(delta, _mm256_set1_ps(keys[col + chain]), decayed);
+            _mm256_store_ps(values, next);
+            query_sums[chain] = _mm256_fmadd_ps(
+              next, _mm256_set1_ps(queries[col + chain]), query_sums[chain]);
+          }
+        }
+        _mm256_storeu_ps(output + (token * heads + head) * value_dim + row,
+                         sum_column_chains_avx2(query_sums));
+      }
+
+      for (std::size_t col = 0; col < columns; col += rows)
+        transpose8(tile + col * rows, rows, state_rows + col, columns);
+    }
+  }
+}
 
 void gated_delta_net_update_rows_avx2(
   float * state,

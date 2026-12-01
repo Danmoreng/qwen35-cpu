@@ -169,6 +169,9 @@ void gated_delta_net_update_batch_rows_avx2(
   std::size_t value_dim,
   std::size_t row_begin,
   std::size_t row_end, std::size_t values_per_key) noexcept;
+void gated_delta_net_prefill_128_avx2(float *, const float *, const float *, const float *,
+    const float *, const float *, float *, std::size_t, std::size_t, std::size_t,
+    std::size_t, std::size_t, std::size_t) noexcept;
 #endif
 
 #if QWEN35X_Q8_0_HAS_AVX512_TU
@@ -260,6 +263,12 @@ void gated_delta_net_update_batch_rows(
   }
 #endif
 #if QWEN35X_Q8_0_HAS_AVX2_TU
+  if (batch_size >= 32 && key_dim == 128 && value_dim % 8 == 0 &&
+      q8_0_backend_uses_avx2(backend)) {
+    detail::gated_delta_net_prefill_128_avx2(state, q, k, v, alpha, beta, output,
+        batch_size, head_count, value_dim, row_begin, bounded_end, values_per_key);
+    return;
+  }
   if (q8_0_backend_uses_avx2(backend)) {
     detail::gated_delta_net_update_batch_rows_avx2(
       state,

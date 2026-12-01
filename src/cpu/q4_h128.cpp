@@ -266,6 +266,12 @@ bool q4_h128_prepare_activation_1(
   }
   [[maybe_unused]] const bool avx2 = q8_0_backend_uses_avx2(backend);
   [[maybe_unused]] const bool avx512 = q8_0_backend_uses_avx512(backend);
+#if QWEN35X_Q8_0_HAS_AVX512_TU
+  if (avx512) {
+    detail::q4_h128_prepare_activation_1_avx512(input, output, column_count, sign_seed, signs);
+    return true;
+  }
+#endif
   alignas(32) float transformed[q4_h128_transform_size];
   for (std::size_t block = 0; block < column_count / q4_h128_transform_size; ++block) {
     auto * destination = output + block * q4_h128_q4_blocks_per_transform;
@@ -336,6 +342,13 @@ static bool prepare_activations_4(
       column_count % q4_h128_transform_size != 0) {
     return false;
   }
+#if QWEN35X_Q8_0_HAS_AVX512_TU
+  if (q8_0_backend_uses_avx512(backend)) {
+    detail::q4_h128_prepare_activations_4_avx512(
+      input, output, vector_count, column_count, sign_seed, signs, FuseSilu);
+    return true;
+  }
+#endif
   // Full-model trials favor keeping the four-token prefill transform on AVX2.
   [[maybe_unused]] const bool avx2 = q8_0_backend_uses_avx2(backend);
   const std::size_t blocks_per_vector = column_count / q8_0_values_per_block;
