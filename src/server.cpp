@@ -181,6 +181,9 @@ class Service {
       const auto &image = job->vision->image;
       spec.image = CpuImagePrompt{job->vision->offset, image->width, image->height,
                                  std::shared_ptr<const std::vector<float>>(image, &image->rows)};
+      spec.trust_namespace = "local-server-qev-image:" + job->vision->digest + ":" +
+                             std::to_string(job->vision->offset);
+      configure_cache(spec, job->decision_prefix);
     } else {
       spec.trust_namespace = "local-server-qev";
       configure_cache(spec, job->decision_prefix);
@@ -225,6 +228,7 @@ class Service {
                 const auto &image = *job->vision->image;
                 job->vision->offset = systemone::expand_image_rows(*job->decision, *vision_tokens_,
                                                                   image.width * image.height, max_context_);
+                job->decision_prefix = job->decision->context_tokens;
               } else job->decision_prefix = systemone::common_prefix_tokens(job->decision->rows);
             }
             catch (const std::exception &e) { finish(job, failure(400, e.what())); continue; }
@@ -616,8 +620,8 @@ int main(int argc, char **argv) try {
   server::ResponseStore responses;
   httplib::Server http;
   http.new_task_queue = [] { return new httplib::ThreadPool(32, 32, 64); };
-  constexpr std::size_t upload_body_limit = 4 * 1024 * 1024 + 16384;
   constexpr std::size_t json_body_limit = 256 * 1024;
+  constexpr std::size_t upload_body_limit = 4 * 1024 * 1024 + json_body_limit;
   http.set_payload_max_length(upload_body_limit);
   http.set_read_timeout(10, 0); http.set_write_timeout(10, 0); http.set_keep_alive_max_count(1);
   auto send = [](httplib::Response &response, const Reply &reply, bool messages = false) {

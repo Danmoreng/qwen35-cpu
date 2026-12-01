@@ -18,6 +18,7 @@ struct VisionUploadTooLarge : std::runtime_error {
 
 struct VisionRequest {
   std::vector<unsigned char> bytes;
+  std::string digest;
   std::shared_ptr<const QevImageEmbeddings> image;
   std::size_t offset = 0;
   bool cached = false;
@@ -74,6 +75,7 @@ public:
   void encode(VisionRequest &request, QevVisionSidecar &encoder) {
     auto bytes = std::move(request.bytes);
     auto digest = qev_image_digest(bytes);
+    request.digest = digest;
     const auto hit = std::find_if(entries_.begin(), entries_.end(), [&](const Entry &entry) {
       return entry.digest == digest;
     });

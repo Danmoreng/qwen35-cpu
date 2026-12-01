@@ -144,6 +144,7 @@ struct Request {
   std::vector<Question> questions;
   std::vector<std::vector<std::int32_t>> rows;
   std::string encoding;
+  std::size_t context_tokens = 0;
   std::size_t input_tokens = 0;
   Json answers = Json::object();
 };
@@ -177,6 +178,7 @@ inline Request parse(const std::string &body, const std::string &default_encodin
 }
 inline void prepare(Request &r, const QwenTokenizer &tok, const Config &cfg, std::size_t max_context) {
   auto context = encode(tok, "Context:\n" + state_text(r.state));
+  r.context_tokens = context.size();
   auto joint = context; std::size_t total = 0;
   for (std::size_t i = 0; i < r.questions.size(); ++i) {
     const auto &q = r.questions[i];

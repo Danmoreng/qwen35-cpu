@@ -56,6 +56,7 @@ inline std::size_t expand_image_rows(Request &request, const VisionTokens &visio
     total += tokens.size();
     require(total <= 131072, "Decision request exceeds 131072 evaluated input tokens");
   }
+  if (request.context_tokens > 0) request.context_tokens += rows - 1;
   request.input_tokens = total;
   return offset;
 }

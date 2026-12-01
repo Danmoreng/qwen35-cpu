@@ -122,6 +122,7 @@ def check_server(args, folder, parity):
             def cache_hit(side):
                 status, result = call(port, image_request(urls[side], state='Answer using the visible image.'))
                 assert status == 200 and result['image']['cached'] and result['answers']['side']['choice'] == side, result
+                assert result['cache']['read_tokens'] >= 84, result
             with ThreadPoolExecutor(3) as pool:
                 concurrent = [pool.submit(cache_hit, side) for side in ('left', 'right')]
                 plain = pool.submit(call, port, TEXT_REQUEST)
@@ -139,9 +140,16 @@ def check_server(args, folder, parity):
                 assert status == 200 and result['answers']['side']['choice'] == side, result
                 assert result['answers']['yes']['noul'] > .5, result
                 assert result['image'] == {'width': 576, 'height': 320, 'tokens': 180, 'cached': False}, result
+                assert result['cache']['read_tokens'] >= 180, result
                 print(f'3840 × 2160 {extension.upper()} upload encoded at 576 × 320 / 180 tokens')
                 status, cached = call(port, image_request(url, questions=additional))
                 assert status == 200 and cached['image']['cached'] and cached['answers'] == result['answers']
+                assert cached['cache']['read_tokens'] >= 360, cached
+                followup = {'shape': {'type': 'choice', 'instructions': 'What color is the circle?',
+                                      'criteria': {'red': None, 'blue': None}}}
+                status, reused = call(port, image_request(url, questions=followup))
+                assert status == 200 and reused['image']['cached'] and reused['answers']['shape']['choice'] == 'red', reused
+                assert reused['cache']['read_tokens'] >= 180, reused
 
             square = folder / 'square.jpg'
             large_image(square, 'right', size=(4000, 4000))

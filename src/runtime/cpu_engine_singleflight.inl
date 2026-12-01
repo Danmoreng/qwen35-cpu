@@ -3,6 +3,10 @@ static bool same_build(const CpuRequestSpec &a, const CpuRequestSpec &b) {
   return a.register_prefix_tokens &&
          a.register_prefix_tokens == b.register_prefix_tokens &&
          (a.draft_mode == CpuDraftMode::mtp) == (b.draft_mode == CpuDraftMode::mtp) &&
+         a.image.has_value() == b.image.has_value() &&
+         (!a.image || (a.image->token_offset == b.image->token_offset &&
+                       a.image->width == b.image->width &&
+                       a.image->height == b.image->height)) &&
          a.trust_namespace == b.trust_namespace &&
          std::equal(a.prompt_tokens.begin(),
                     a.prompt_tokens.begin() + a.register_prefix_tokens,
@@ -17,6 +21,10 @@ bool prefix_admissible(Sequence &s) {
     if (prefix->token_count() == count &&
         prefix->impl_->trust_namespace == s.spec.trust_namespace &&
         prefix->impl_->has_mtp() == mtp &&
+        prefix->impl_->has_image == s.spec.image.has_value() &&
+        (!s.spec.image || (prefix->impl_->image_token_offset == s.spec.image->token_offset &&
+                           prefix->impl_->image_width == s.spec.image->width &&
+                           prefix->impl_->image_height == s.spec.image->height)) &&
         std::equal(prefix->impl_->snapshot.prefix_tokens.begin(),
                    prefix->impl_->snapshot.prefix_tokens.end(),
                    s.spec.prompt_tokens.begin())) {
@@ -64,6 +72,12 @@ std::shared_ptr<const CpuPrefix> capture_prefix(const Sequence &s, std::size_t c
   prefix->trust_namespace = s.spec.trust_namespace;
   prefix->prefill_chunk_size = config.prefill_chunk_size;
   prefix->paged_kv = config.shared_kv_pages;
+  prefix->has_image = s.spec.image.has_value();
+  if (s.spec.image) {
+    prefix->image_token_offset = s.spec.image->token_offset;
+    prefix->image_width = s.spec.image->width;
+    prefix->image_height = s.spec.image->height;
+  }
   prefix->snapshot.prefix_tokens.assign(s.spec.prompt_tokens.begin(),
                                         s.spec.prompt_tokens.begin() + count);
   prefix->final_hidden = std::move(hidden);
