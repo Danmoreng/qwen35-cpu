@@ -1,4 +1,5 @@
 #include "qwen35x/cpu/q4_h128.h"
+#include "qwen35x/cpu/activation.h"
 #include "qwen35x/cpu/q4_quantizer.h"
 
 #include <algorithm>
@@ -224,6 +225,40 @@ bool test_fused_packed_activation() {
   return ok;
 }
 
+bool test_fused_silu_activation() {
+  using namespace qwen35x::cpu;
+  constexpr std::size_t count = 12;
+  constexpr std::uint64_t seed = 41;
+  bool ok = true;
+  for (auto backend : {Q8_0Backend::scalar, Q8_0Backend::avx2, Q8_0Backend::avx512_vnni}) {
+    if (!q8_0_backend_available(backend)) continue;
+    for (std::size_t width : {128U, 3584U, 9216U}) {
+      const auto gate_up = make_values(count * 2 * width, 0.39F);
+      std::vector<float> hidden(count * width);
+      std::vector<Q8_0BlockX4> expected(count * width / 128), actual(expected.size());
+      std::vector<Q4H128SignBlock> signs(width / 128);
+      q4_h128_prepare_signs(signs.data(), signs.size(), seed);
+      for (std::size_t token = 0; token < count; ++token) {
+        const auto * gate = gate_up.data() + token * 2 * width;
+        silu_mul_f32(gate, gate + width, hidden.data() + token * width, width, backend);
+      }
+      ok = expect(q4_h128_prepare_activations_4(hidden.data(), expected.data(), count,
+                    width, seed, backend), "SiLU reference preparation failed") && ok;
+      ok = expect(q4_h128_prepare_silu_activations_4(gate_up.data(), actual.data(), count,
+                    width, seed, backend, signs.data()), "fused SiLU preparation failed") && ok;
+      for (std::size_t i = 0; i < actual.size(); ++i) {
+        const auto & a = actual[i];
+        const auto & b = expected[i];
+        ok = expect(std::memcmp(a.scales, b.scales, sizeof(a.scales)) == 0 &&
+                      std::memcmp(a.sums, b.sums, sizeof(a.sums)) == 0 &&
+                      std::memcmp(a.qs, b.qs, sizeof(a.qs)) == 0,
+                    "fused SiLU differs from separate activation and packing") && ok;
+      }
+    }
+  }
+  return ok;
+}
+
 bool test_fused_decode_activation() {
   using namespace qwen35x::cpu;
   bool ok = true;
@@ -321,6 +356,7 @@ int main() {
   ok = test_unscaled_q8_preparation() && ok;
   ok = test_quantized_projection() && ok;
   ok = test_fused_packed_activation() && ok;
+  ok = test_fused_silu_activation() && ok;
   ok = test_fused_decode_activation() && ok;
   if (ok) {
     std::cout << "Q4_H128 tests passed\n";

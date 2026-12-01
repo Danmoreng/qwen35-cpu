@@ -64,16 +64,15 @@ int main() {
   }
   for (std::size_t width : {128U, 1024U, 3584U})
     for (std::size_t count : {4U, 8U, 12U, 32U}) {
-      std::vector<float> gate_up(width*count*2), hidden(width*count), reference(hidden.size());
+      std::vector<float> gate_up(width*count*2), reference(width*count);
       for(auto &x:gate_up)x=(static_cast<int>(rng()%20001)-10000)*.001f;
       std::vector<Q8_0BlockX4> actual(width/32*count/4), expected(actual.size());
       for(std::size_t t=0;t<count;++t)
         silu_mul_f32(gate_up.data()+t*2*width,gate_up.data()+t*2*width+width,
                      reference.data()+t*width,width);
       if(!q4_h128_prepare_activations_4(reference.data(),expected.data(),count,width) ||
-         !q4_h128_prepare_silu_activations_4(gate_up.data(),hidden.data(),actual.data(),
+         !q4_h128_prepare_silu_activations_4(gate_up.data(),actual.data(),
            count,width,q4_h128_default_sign_seed,Q8_0Backend::auto_select)) return 5;
-      if(std::memcmp(hidden.data(),reference.data(),hidden.size()*sizeof(float)))return 6;
       for(std::size_t b=0;b<actual.size();++b)if(!equal_fields(actual[b],expected[b],4))return 7;
     }
   // FP16 storage must match the same scalar attention arithmetic after exact

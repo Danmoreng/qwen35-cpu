@@ -13,8 +13,41 @@ void rms_norm_qwen3next_batch(
     eps, 1.0F);
 }
 
+bool matmul_mlp_down_batch(CpuExecutionContext * context,
+  const TensorData & weight, const std::vector<float> & gate_up,
+  const std::size_t count, const std::size_t width, std::vector<float> & hidden,
+  std::vector<float> & output, std::string & error) {
+  const bool fused = context->executor && context->executor->thread_count() > 1 &&
+    context->mlp_prepare_min_tokens && count >= context->mlp_prepare_min_tokens &&
+    count >= cpu::q8_0_packed_vectors && weight.uses_q4_h128_transform &&
+    weight.q4_dot4 && !weight.packed_q4_0_blocks.empty() && !weight.q8_gate_rows &&
+    weight.g16_tiles.empty() && weight.gguf_parts.empty() &&
+    (cpu::q8_0_backend_uses_avx2(weight.q8_0_backend) ||
+      weight.q8_0_backend == cpu::Q8_0Backend::wasm_simd);
+  const auto start = context->stages ? std::chrono::steady_clock::now()
+                                     : std::chrono::steady_clock::time_point{};
+  if (!fused) {
+    hidden.resize(count * width);
+    for (std::size_t token = 0; token < count; ++token) {
+      const float * gate = gate_up.data() + token * 2 * width;
+      cpu::silu_mul_f32(gate, gate + width, hidden.data() + token * width,
+                        width, weight.q8_0_backend);
+    }
+  }
+  if (context->stages) {
+    CpuPrefillStage stage;
+    stage.kind = "mlp-activation";
+    stage.tokens = count;
+    stage.activation_ms = elapsed_ms(start);
+    context->stages->push_back(stage);
+  }
+  return matmul_2d_quantized_batch(context, weight, hidden, count, output, error,
+                                   fused ? gate_up.data() : nullptr);
+}
+
 struct LinearPrefillPrepareJob;
 void run_linear_prefill_prepare(void *, std::size_t, std::size_t) noexcept;
+void run_linear_prefill_gate(const LinearPrefillPrepareJob &, std::size_t, std::size_t) noexcept;
 
 struct GatedDeltaNetBatchCpuJob {
   float * state = nullptr;
@@ -30,6 +63,7 @@ struct GatedDeltaNetBatchCpuJob {
   std::size_t value_dim = 0;
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
   LinearPrefillPrepareJob *prepare = nullptr;
+  const LinearPrefillPrepareJob *gate = nullptr;
 };
 
 struct CausalConvBatchCpuJob {
@@ -77,6 +111,7 @@ void run_gated_delta_net_batch_cpu_rows(
     row_begin,
     row_end,
     job.backend);
+  if (job.gate) run_linear_prefill_gate(*job.gate, row_begin, row_end);
 }
 
 struct LinearPrefillPrepareJob {
@@ -88,6 +123,20 @@ struct LinearPrefillPrepareJob {
   std::size_t head_count, key_dim, value_dim;
   float q_scale;
 };
+
+void run_linear_prefill_gate(const LinearPrefillPrepareJob & job,
+                            std::size_t begin, std::size_t end) noexcept {
+  const auto backend = job.layer.linear.out_proj.q8_0_backend;
+  const auto head_offset = begin * job.value_dim;
+  for (std::size_t token = 0; token < job.batch_size; ++token) {
+    const float * gate = job.projected.data() + token * job.projection_width +
+                        job.conv_channels + head_offset;
+    float * core = job.scratch.core_batch.data() + token * job.value_width + head_offset;
+    cpu::rms_norm_f32(core, job.layer.linear.norm.data.data(), core, end - begin,
+                      job.value_dim, job.dims.rms_eps, 0.0F, backend);
+    cpu::silu_mul_f32(gate, core, core, (end - begin) * job.value_dim, backend);
+  }
+}
 void run_linear_prefill_prepare(void *opaque, std::size_t begin, std::size_t end) noexcept {
   auto &job = *static_cast<LinearPrefillPrepareJob *>(opaque);
   auto &[scratch, projected, layer, dims, batch_size, projection_width, conv_channels,
@@ -196,8 +245,6 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
     return false;
   }
 
-  auto & gated = scratch.gated;
-  gated.resize(batch_size * value_width);
   auto & conv_batch = scratch.conv_batch;
   conv_batch.resize(batch_size * conv_channels);
   auto & q_batch = scratch.q_batch;
@@ -250,9 +297,14 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   // the existing dispatch. Short chunks preserve the serial preparation path.
   const bool fused_prepare = runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
     batch_size >= runtime->linear_prepare_min_tokens;
+  // Long AVX-512 chunks can gate the completed head range without another
+  // dispatch. Short chunks keep the contiguous serial pass.
+  const bool fused_gate = fused_prepare && batch_size >= 128 && value_dim % 16 == 0 &&
+    cpu::q8_0_backend_uses_avx512(layer.linear.out_proj.q8_0_backend);
   if (!fused_prepare) run_linear_prefill_prepare(&prepare_job, 0, head_count);
 
   if(fine) {stage.head_prepare_ms=elapsed_ms(mark);stage.prepare_ms=stage.conv_ms+stage.head_prepare_ms;mark=std::chrono::steady_clock::now();stage.kernel=fused_prepare ? "deltanet+prepare" : "deltanet";stage.participants=runtime->executor ? std::min(head_count,runtime->executor->thread_count()) : 1;}
+  if (fine && fused_gate) stage.kernel += "+gate";
   if (runtime != nullptr && runtime->executor != nullptr) {
     GatedDeltaNetBatchCpuJob job{
       state.recurrent_state.data(),
@@ -268,6 +320,7 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
       value_dim,
       layer.linear.out_proj.q8_0_backend,
       fused_prepare ? &prepare_job : nullptr,
+      fused_gate ? &prepare_job : nullptr,
     };
     const cpu::CpuExecutorStatus status = runtime->executor->parallel_for_rows(
       head_count, run_gated_delta_net_batch_cpu_rows, &job);
@@ -295,23 +348,11 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   }
 
   if(fine) {stage.attention_wall_ms=elapsed_ms(mark);mark=std::chrono::steady_clock::now();}
-  for (std::size_t token = 0; token < batch_size; ++token) {
-    const float * projection = projected.data() + token * projection_width;
-    const float * z = projection + conv_channels;
-    const float * core_out = core_batch.data() + token * value_width;
-    float * gated_token = gated.data() + token * value_width;
-    cpu::rms_norm_f32(
-      core_out, layer.linear.norm.data.data(), gated_token,
-      head_count, value_dim, dims.rms_eps, 0.0F,
-      layer.linear.out_proj.q8_0_backend);
-    cpu::silu_mul_f32(
-      z, gated_token, gated_token, value_width,
-      layer.linear.out_proj.q8_0_backend);
-  }
+  if (!fused_gate) run_linear_prefill_gate(prepare_job, 0, head_count);
 
   if(fine) stage.post_ms=elapsed_ms(mark);
   const bool ok = matmul_2d_quantized_batch(cpu_context,
-    layer.linear.out_proj, gated, batch_size, output, error_message);
+    layer.linear.out_proj, core_batch, batch_size, output, error_message);
   if(fine) {stage.output_ms=elapsed_ms(mark);runtime->stages->push_back(stage);}
   return ok;
 }
@@ -649,7 +690,6 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
   auto & post_norm = scratch.post_norm;
   auto & gate_up = scratch.gate_up;
   auto & mlp_hidden = scratch.mlp_hidden;
-  mlp_hidden.resize(batch_size * intermediate);
   auto & mlp_output = scratch.mlp_output;
   std::vector<float> segment_output;
   int full_index = 0;
@@ -711,32 +751,8 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
       }
       return false;
     }
-    const bool fused_mlp_prepare = cpu_context && cpu_context->executor &&
-      cpu_context->executor->thread_count() > 1 && cpu_context->mlp_prepare_min_tokens &&
-      batch_size >= cpu_context->mlp_prepare_min_tokens && batch_size >= 4 &&
-      layer.mlp_down.uses_q4_h128_transform && layer.mlp_down.is_q4_0() &&
-      layer.mlp_down.q4_dot4 && !layer.mlp_down.packed_q4_0_blocks.empty() &&
-      layer.mlp_down.g16_tiles.empty() && layer.mlp_down.gguf_parts.empty() &&
-      layer.mlp_down.q8_0_backend == cpu::Q8_0Backend::wasm_simd;
-    MlpPrepareProducer producer{gate_up.data(), mlp_hidden.data()};
-    std::chrono::steady_clock::time_point activation_start;
-    if (cpu_context && cpu_context->stages) activation_start=std::chrono::steady_clock::now();
-    for (std::size_t token = 0; !fused_mlp_prepare && token < batch_size; ++token) {
-      const float * gate = gate_up.data() + token * 2 * intermediate;
-      cpu::silu_mul_f32(
-        gate,
-        gate + intermediate,
-        mlp_hidden.data() + token * intermediate,
-        intermediate,
-        layer.mlp_down.q8_0_backend);
-    }
-    if (cpu_context && cpu_context->stages) {
-      CpuPrefillStage stage; stage.kind="mlp-activation"; stage.tokens=batch_size;
-      stage.activation_ms=elapsed_ms(activation_start); cpu_context->stages->push_back(stage);
-    }
-    if (!matmul_2d_quantized_batch(cpu_context,
-          layer.mlp_down, mlp_hidden, batch_size, mlp_output, error_message,
-          fused_mlp_prepare ? &producer : nullptr)) {
+    if (!matmul_mlp_down_batch(cpu_context, layer.mlp_down, gate_up, batch_size,
+          intermediate, mlp_hidden, mlp_output, error_message)) {
       return false;
     }
     cpu::add_f32(

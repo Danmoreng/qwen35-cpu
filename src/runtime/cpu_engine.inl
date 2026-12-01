@@ -207,7 +207,6 @@ struct CpuEngine::Impl {
     auto &b = batch;
     b.x.resize(count * hidden);
     b.residual.resize(count * hidden);
-    b.mlp_hidden.resize(count * intermediate);
     for (std::size_t r = 0; r < count; ++r)
       dequantize_embedding_row(w.embed_tokens, causal_inputs.empty() ? rows[r]->pending_token : causal_inputs[r],
                                b.x.data()+r*hidden, hidden);
@@ -291,14 +290,10 @@ struct CpuEngine::Impl {
                                b.post_norm);
       if (!project(layer.mlp_gate_up_cpu, b.post_norm, b.gate_up))
         return false;
-      for (std::size_t r = 0; r < count; ++r) {
-        const auto *gate = b.gate_up.data() + r * 2 * intermediate;
-        cpu::silu_mul_f32(gate, gate + intermediate,
-                          b.mlp_hidden.data() + r * intermediate, intermediate,
-                          layer.mlp_down.q8_0_backend);
-      }
-      if (!project(layer.mlp_down, b.mlp_hidden, b.mlp_output))
+      if (!matmul_mlp_down_batch(context.get(), layer.mlp_down, b.gate_up, count,
+            intermediate, b.mlp_hidden, b.mlp_output, error))
         return false;
+      ++stats.projection_batches;
       cpu::add_f32(b.residual.data(), b.mlp_output.data(), b.x.data(),
                    b.x.size());
     }

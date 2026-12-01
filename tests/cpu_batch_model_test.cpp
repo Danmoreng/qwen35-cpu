@@ -5,6 +5,7 @@
 #include <cstring>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 
 using namespace qwen35x;
 namespace {
@@ -39,8 +40,8 @@ bool compare(void *context, std::size_t, std::int32_t, const float *values,
 } // namespace
 
 int main(int argc, char **argv) try {
-  if (argc != 3)
-    throw std::runtime_error("Usage: cpu_batch_model_test <HF directory> <Q4 artifact>");
+  if (argc != 3 && (argc != 4 || std::string_view(argv[3]) != "--avx2"))
+    throw std::runtime_error("Usage: cpu_batch_model_test <HF directory> <Q4 artifact> [--avx2]");
   std::string error;
   auto check = [&](bool ok) {
     if (!ok) throw std::runtime_error("Batch model check failed: " + error);
@@ -50,6 +51,11 @@ int main(int argc, char **argv) try {
   CpuLoadOptions options;
   options.model_dir = argv[1];
   options.cpu_q4_h128_path = argv[2];
+  if (argc == 4) {
+    options.cpu_q8_backend = cpu::Q8_0Backend::avx2;
+    if (!cpu::q8_0_backend_available(options.cpu_q8_backend))
+      throw std::runtime_error("AVX2 unavailable");
+  }
   auto model = CpuModel::load(*profile, options, error);
   check(bool(model));
   CpuEngineConfig config;
@@ -57,7 +63,9 @@ int main(int argc, char **argv) try {
   config.max_resident_requests = 32;
   config.max_context = 256;
   config.batch_greedy = false;
-  auto engine = CpuEngine::create(model, config, error);
+  auto reference_config = config;
+  reference_config.mlp_prepare_min_tokens = 0;
+  auto engine = CpuEngine::create(model, reference_config, error);
   check(bool(engine));
   std::vector<Logits> reference(32);
   std::vector<CpuRequestSpec> specs(32);
@@ -81,7 +89,10 @@ int main(int argc, char **argv) try {
     check(engine->release(id));
     spec.logits_callback = compare;
   }
-  for (std::size_t count : {4U, 8U, 12U, 16U, 20U, 32U}) {
+  engine.reset();
+  engine = CpuEngine::create(model, config, error);
+  check(bool(engine));
+  for (std::size_t count : {4U, 8U, 9U, 12U, 16U, 17U, 20U, 32U}) {
     std::vector<CpuRequestId> ids;
     for (std::size_t r = 0; r < count; ++r) {
       reference[r].compared = 0;

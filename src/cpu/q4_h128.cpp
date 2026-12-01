@@ -323,7 +323,8 @@ bool q4_h128_prepare_activation_1(
   return true;
 }
 
-bool q4_h128_prepare_activations_4(
+template <bool FuseSilu>
+static bool prepare_activations_4(
   const float * input,
   Q8_0BlockX4 * output,
   const std::size_t vector_count,
@@ -341,6 +342,7 @@ bool q4_h128_prepare_activations_4(
   const std::size_t transform_blocks = column_count / q4_h128_transform_size;
   alignas(32) float transformed[
     q8_0_packed_vectors * q4_h128_transform_size];
+  alignas(32) float hidden[FuseSilu ? q4_h128_transform_size : 1];
   for (std::size_t vector_tile = 0;
        vector_tile < vector_count / q8_0_packed_vectors;
        ++vector_tile) {
@@ -355,26 +357,32 @@ bool q4_h128_prepare_activations_4(
       }
       for (std::size_t token = 0; token < q8_0_packed_vectors; ++token) {
         const std::size_t vector = vector_tile * q8_0_packed_vectors + token;
+        const float * source = input + transform_block * q4_h128_transform_size;
+        if constexpr (FuseSilu) {
+          const float * gate = source + vector * 2 * column_count;
+          silu_mul_f32(gate, gate + column_count, hidden, q4_h128_transform_size, backend);
+          source = hidden;
+        } else {
+          source += vector * column_count;
+        }
 #if QWEN35X_HAS_WASM_SIMD_TU
         if (q8_0_resolve_backend(backend) == Q8_0Backend::wasm_simd) {
-          detail::q4_h128_transform_block_wasm_signed(input + vector * column_count +
-            transform_block * q4_h128_transform_size, transformed + token * q4_h128_transform_size,
-            block_signs->words); continue;
+          detail::q4_h128_transform_block_wasm_signed(
+            source, transformed + token * q4_h128_transform_size, block_signs->words);
+          continue;
         }
 #endif
 #if QWEN35X_Q8_0_HAS_AVX2_TU
         if (avx2) {
           detail::q4_h128_transform_block_avx2_signed(
-            input + vector * column_count +
-              transform_block * q4_h128_transform_size,
+            source,
             transformed + token * q4_h128_transform_size,
             block_signs->words);
           continue;
         }
 #endif
         detail::q4_h128_transform_block_scalar_unscaled(
-          input + vector * column_count +
-            transform_block * q4_h128_transform_size,
+          source,
           transformed + token * q4_h128_transform_size,
           transform_block,
           sign_seed);
@@ -400,22 +408,18 @@ bool q4_h128_prepare_activations_4(
   return true;
 }
 
+bool q4_h128_prepare_activations_4(
+  const float * input, Q8_0BlockX4 * output, std::size_t vector_count,
+  std::size_t columns, std::uint64_t seed, Q8_0Backend backend,
+  const Q4H128SignBlock * signs) noexcept {
+  return prepare_activations_4<false>(input, output, vector_count, columns, seed, backend, signs);
+}
+
 bool q4_h128_prepare_silu_activations_4(
-  const float * gate_up, float * hidden, Q8_0BlockX4 * output,
-  std::size_t vector_count, std::size_t columns, std::uint64_t seed,
-  Q8_0Backend backend, const Q4H128SignBlock * signs) noexcept {
-  if (!gate_up || !hidden || !output || !vector_count || vector_count % 4 ||
-      !columns || columns % 128) return false;
-  for (std::size_t tile = 0; tile < vector_count; tile += 4) {
-    for (std::size_t token = tile; token < tile + 4; ++token)
-      silu_mul_f32(gate_up + token * 2 * columns,
-                   gate_up + token * 2 * columns + columns,
-                   hidden + token * columns, columns, backend);
-    if (!q4_h128_prepare_activations_4(hidden + tile * columns,
-          output + tile / 4 * (columns / 32), 4, columns, seed, backend, signs))
-      return false;
-  }
-  return true;
+  const float * gate_up, Q8_0BlockX4 * output, std::size_t vector_count,
+  std::size_t columns, std::uint64_t seed, Q8_0Backend backend,
+  const Q4H128SignBlock * signs) noexcept {
+  return prepare_activations_4<true>(gate_up, output, vector_count, columns, seed, backend, signs);
 }
 
 } // namespace qwen35x::cpu

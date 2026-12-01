@@ -23,7 +23,7 @@ struct CpuPrefillWorkspace {
     std::vector<float> gate_up, mlp_hidden, mlp_output, final_hidden;
   } forward;
   struct Linear {
-    std::vector<float> projected, gated, conv_batch;
+    std::vector<float> projected, conv_batch;
     std::vector<float> q_batch, k_batch, v_batch, alpha_batch, beta_batch, core_batch;
   } linear;
   struct Full {
@@ -193,11 +193,6 @@ struct Q4H128TransformJob {
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
 };
 
-struct MlpPrepareProducer {
-  const float * gate_up = nullptr;
-  float * hidden = nullptr;
-};
-
 struct Q4H128PreparePackedJob {
   const float * input = nullptr;
   cpu::Q8_0BlockX4 * output = nullptr;
@@ -206,7 +201,7 @@ struct Q4H128PreparePackedJob {
   std::uint64_t sign_seed = 0;
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
   const cpu::Q4H128SignBlock * signs = nullptr;
-  const MlpPrepareProducer * producer = nullptr;
+  const float * gate_up = nullptr;
 };
 
 void run_q4_h128_transform_rows(
@@ -228,10 +223,9 @@ void run_q4_h128_prepare_packed_tiles(
   const std::size_t tile_begin,
   const std::size_t tile_end) noexcept {
   auto & job = *static_cast<Q4H128PreparePackedJob *>(opaque_context);
-  if (job.producer) {
+  if (job.gate_up) {
     static_cast<void>(cpu::q4_h128_prepare_silu_activations_4(
-      job.producer->gate_up + tile_begin * 8 * job.columns,
-      job.producer->hidden + tile_begin * 4 * job.columns,
+      job.gate_up + tile_begin * 8 * job.columns,
       job.output + tile_begin * job.blocks_per_vector,
       (tile_end - tile_begin) * 4, job.columns, job.sign_seed,
       job.backend, job.signs));
@@ -1300,7 +1294,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
   const std::size_t batch_size,
   std::vector<float> & out,
   std::string & error_message,
-  const MlpPrepareProducer * producer = nullptr) {
+  const float * gate_up = nullptr) {
   if (!w.is_cpu_quantized() || w.shape.size() != 2 || cpu_context == nullptr) {
     error_message = "CPU batched matmul requires a 2D Q4_0/Q8_0 tensor with a runtime.";
     return false;
@@ -1310,7 +1304,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
   const std::size_t cols = static_cast<std::size_t>(w.shape[1]);
   if (cols == 0 || (cols % cpu::q8_0_values_per_block) != 0 ||
       batch_size > std::numeric_limits<std::size_t>::max() / cols ||
-      inputs.size() != batch_size * cols) {
+      (!gate_up && inputs.size() != batch_size * cols)) {
     error_message = "CPU batched matmul input shape mismatch.";
     return false;
   }
@@ -1394,7 +1388,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
         if (cpu_context->executor != nullptr && vector_tiles > 1) {
           Q4H128PreparePackedJob prepare_job{
             inputs.data(), packed.data(), cols, blocks_per_row,
-            w.q4_h128_sign_seed, w.q8_0_backend, w.q4_h128_signs.data(), producer,
+            w.q4_h128_sign_seed, w.q8_0_backend, w.q4_h128_signs.data(), gate_up,
           };
           const cpu::CpuExecutorStatus status =
             cpu_context->executor->parallel_for_rows(
@@ -1405,10 +1399,10 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
               cpu::cpu_executor_status_name(status) + ".";
             return false;
           }
-        } else if (producer) {
+        } else if (gate_up) {
           Q4H128PreparePackedJob job{inputs.data(), packed.data(), cols,
             blocks_per_row, w.q4_h128_sign_seed, w.q8_0_backend,
-            w.q4_h128_signs.data(), producer};
+            w.q4_h128_signs.data(), gate_up};
           run_q4_h128_prepare_packed_tiles(&job, 0, vector_tiles);
         } else if (!cpu::q4_h128_prepare_activations_4(
                      inputs.data(), packed.data(), packed_vector_count, cols,
@@ -1447,15 +1441,19 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
       CpuDecodeProbe probe(cpu_context, "q4-matvec-tail", rows, cols, tail_vector_count);
       auto & prepared = cpu_context->prepared_q4_input;
       prepared.resize(tail_vector_count * blocks_per_row);
+      auto & tail_hidden = cpu_context->q4_h128_transform_scratch;
+      if (gate_up) tail_hidden.resize(cols);
       for (std::size_t token = 0; token < tail_vector_count; ++token) {
-        if (producer) {
-          const auto row = packed_vector_count + token;
-          cpu::silu_mul_f32(producer->gate_up + row * 2 * cols,
-            producer->gate_up + row * 2 * cols + cols,
-            producer->hidden + row * cols, cols, w.q8_0_backend);
+        const auto row = packed_vector_count + token;
+        const float * input;
+        if (gate_up) {
+          const float * gate = gate_up + row * 2 * cols;
+          cpu::silu_mul_f32(gate, gate + cols, tail_hidden.data(), cols, w.q8_0_backend);
+          input = tail_hidden.data();
+        } else {
+          input = inputs.data() + row * cols;
         }
-        if (!prepare_q4_decode_activation(w,
-              inputs.data() + (packed_vector_count + token) * cols,
+        if (!prepare_q4_decode_activation(w, input,
               cols, prepared.data() + token * blocks_per_row, error_message)) {
           return false;
         }
