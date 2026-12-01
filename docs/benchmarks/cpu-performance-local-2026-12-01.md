@@ -43,3 +43,19 @@ transparent-huge-page policy. A separate P4096 run peaked at 288 MiB of
 anonymous huge pages for stock and 278 MiB for the hinted build. Batch-1
 decode medians fell 3.3% on AVX2 and 4.7% on AVX-512/VNNI. The hint stayed
 experimental. [Per-run evidence](../results/cpu-performance-local-2026-12-01/executor-memory.json)
+
+## 3. H128 and Q8 register fusion
+
+The AVX2 prototype fed each final butterfly group directly into Q8
+packing. The first AVX-512 prototype fed the eight ZMM butterfly values
+into the same packer by halves. The second performed the int32 quantization
+and byte narrowing in 16-lane vectors. It retained the original float
+scale reduction and rounded through FP16 before applying the H128 scale.
+The tested instructions fit the existing AVX-512F dispatch. The Q4, Q8
+and H128 kernel tests passed. The wide variant matched full logits on
+all three base checkpoints at P32, P512 and P4096.
+
+On 0.8B the AVX2 prototype changed the P512 median by +0.8% and P4096 by
+−1.7%. The wide AVX-512/VNNI variant changed P512 by −1.7%, P4096 by
+−6.6%, batch-1 decode by −0.6% and batch-16 decode by +3.1%. Both fused
+paths stayed experimental. [Per-run evidence](../results/cpu-performance-local-2026-12-01/h128.json)

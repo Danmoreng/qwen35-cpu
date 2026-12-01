@@ -318,7 +318,7 @@ of each complete workstream.
 - [x] **#2** Lock-free executor dispatch (`store` + conditional `notify_one`), `MADV_HUGEPAGE`, cached RoPE tables
   - [x] Screen release-store dispatch, conditional notifications and a per-engine RoPE cache. See the report for the workload tradeoffs.
   - [x] Evaluate a shared job publication and the Linux huge-page hint.
-- [ ] **#3** Register-fused H128 + Q8 activation preparation (AVX2 & AVX-512 with `-mavx512bw`)
+- [x] **#3** Evaluate register-fused H128 + Q8 activation preparation on AVX2 and AVX-512.
 - [ ] **#4** Tiled attention SIMD gate/softmax/packing + 4-head GQA / FlashDecoding split-K decode
 - [ ] **#5** AVX2 Q4-DOT4 16-row matvec, SIMD argmax, and `paired_tile` threshold sweep
 - [ ] **#6** Chunkwise-WY DeltaNet prefill (AVX2 & AVX-512) + 4B Q/K deduplication
