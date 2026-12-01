@@ -110,7 +110,8 @@ void gated_delta_net_update_batch_rows_scalar(
   const std::size_t key_dim,
   const std::size_t value_dim,
   const std::size_t head_begin,
-  const std::size_t head_end, std::size_t values_per_key) noexcept {
+  const std::size_t head_end,
+  const std::size_t values_per_key) noexcept {
   const std::size_t state_rows = head_count * value_dim;
   for (std::size_t head = head_begin; head < head_end; ++head) {
     const auto key_head = head / values_per_key;
@@ -243,7 +244,8 @@ void gated_delta_net_update_batch_rows(
   const std::size_t value_dim,
   const std::size_t row_begin,
   const std::size_t row_end,
-  const Q8_0Backend backend, std::size_t values_per_key) noexcept {
+  const Q8_0Backend backend,
+  const std::size_t values_per_key) noexcept {
   if (values_per_key == 0 || head_count % values_per_key != 0 || batch_size == 0 || row_begin >= row_end || row_begin >= head_count) {
     return;
   }

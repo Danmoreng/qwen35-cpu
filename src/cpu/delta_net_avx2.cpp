@@ -165,9 +165,9 @@ inline void transpose8(const float * in, std::size_t src_stride,
 void gated_delta_net_prefill_128_avx2(
   float * state, const float * q, const float * k, const float * v,
   const float * alpha, const float * beta, float * output,
-  const std::size_t batch, const std::size_t heads, const std::size_t value_dim,
-  const std::size_t head_begin, const std::size_t head_end,
-  const std::size_t values_per_key) noexcept {
+  std::size_t batch, std::size_t heads, std::size_t value_dim,
+  std::size_t head_begin, std::size_t head_end,
+  std::size_t values_per_key) noexcept {
   constexpr std::size_t columns = 128, rows = 8;
   alignas(32) float tile[columns * rows];
   for (std::size_t head = head_begin; head < head_end; ++head) {
@@ -281,12 +281,13 @@ void gated_delta_net_update_batch_rows_avx2(
   const float * alpha,
   const float * beta,
   float * output,
-  const std::size_t batch_size,
-  const std::size_t head_count,
-  const std::size_t key_dim,
-  const std::size_t value_dim,
-  const std::size_t head_begin,
-  const std::size_t head_end, std::size_t values_per_key) noexcept {
+  std::size_t batch_size,
+  std::size_t head_count,
+  std::size_t key_dim,
+  std::size_t value_dim,
+  std::size_t head_begin,
+  std::size_t head_end,
+  std::size_t values_per_key) noexcept {
   const std::size_t state_rows = head_count * value_dim;
   for (std::size_t head = head_begin; head < head_end; ++head) {
     const std::size_t key_head = head / values_per_key;
