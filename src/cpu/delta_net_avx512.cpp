@@ -93,21 +93,53 @@ void gated_delta_net_update_rows_avx512(float *state, const float *q, const floa
   }
 }
 
+namespace {
+void transpose16(const float *in, std::size_t src_stride, float *out,
+                 std::size_t dst_stride) noexcept {
+  // Interleave four input rows within each 128-bit lane, then collect
+  // lanes from the four row groups into complete transposed rows.
+  __m512 partial[4][4];
+  for (std::size_t group = 0; group < 4; ++group) {
+    const auto *r = in + group * 4 * src_stride;
+    const auto a = _mm512_loadu_ps(r), b = _mm512_loadu_ps(r + src_stride);
+    const auto c = _mm512_loadu_ps(r + 2 * src_stride), d = _mm512_loadu_ps(r + 3 * src_stride);
+    const auto lo0 = _mm512_unpacklo_ps(a, b), hi0 = _mm512_unpackhi_ps(a, b);
+    const auto lo1 = _mm512_unpacklo_ps(c, d), hi1 = _mm512_unpackhi_ps(c, d);
+    partial[group][0] = _mm512_shuffle_ps(lo0, lo1, 0x44);
+    partial[group][1] = _mm512_shuffle_ps(lo0, lo1, 0xee);
+    partial[group][2] = _mm512_shuffle_ps(hi0, hi1, 0x44);
+    partial[group][3] = _mm512_shuffle_ps(hi0, hi1, 0xee);
+  }
+  const auto emit = [&]<int Lane>() {
+    for (std::size_t c = 0; c < 4; ++c) {
+      auto value = _mm512_castps128_ps512(_mm512_extractf32x4_ps(partial[0][c], Lane));
+      value = _mm512_insertf32x4(value, _mm512_extractf32x4_ps(partial[1][c], Lane), 1);
+      value = _mm512_insertf32x4(value, _mm512_extractf32x4_ps(partial[2][c], Lane), 2);
+      value = _mm512_insertf32x4(value, _mm512_extractf32x4_ps(partial[3][c], Lane), 3);
+      _mm512_storeu_ps(out + (Lane * 4 + c) * dst_stride, value);
+    }
+  };
+  emit.template operator()<0>();
+  emit.template operator()<1>();
+  emit.template operator()<2>();
+  emit.template operator()<3>();
+}
+} // namespace
+
 void gated_delta_net_prefill_128_avx512(float *state, const float *q, const float *k,
     const float *v, const float *alpha, const float *beta, float *output,
     std::size_t batch, std::size_t heads, std::size_t value_dim,
     std::size_t head_begin, std::size_t head_end, std::size_t values_per_key) noexcept {
   constexpr std::size_t columns = 128, rows = 16;
-  alignas(64) float tile[columns][rows];
+  alignas(64) float tile[columns * rows];
   for (std::size_t head = head_begin; head < head_end; ++head) {
     const std::size_t key_head = head / values_per_key;
     for (std::size_t row = 0; row < value_dim; row += rows) {
       float *state_rows = state + (head * value_dim + row) * columns;
       // Keep these 16 recurrent rows in an 8 KiB column-major tile for the
       // complete causal scan. Transpose only on entry and exit.
-      for (std::size_t col = 0; col < columns; ++col)
-        for (std::size_t lane = 0; lane < rows; ++lane)
-          tile[col][lane] = state_rows[lane * columns + col];
+      for (std::size_t col = 0; col < columns; col += rows)
+        transpose16(state_rows + col, columns, tile + col * rows, rows);
 
       for (std::size_t token = 0; token < batch; ++token) {
         const std::size_t ht = head * batch + token;
@@ -118,9 +150,8 @@ void gated_delta_net_prefill_128_avx512(float *state, const float *q, const floa
         __m512 key_sums[8]{};
         for (std::size_t col = 0; col < columns; col += 8) {
           for (std::size_t chain = 0; chain < 8; ++chain) {
-            float *values = tile[col + chain];
+            float *values = tile + (col + chain) * rows;
             const __m512 decayed = _mm512_mul_ps(_mm512_load_ps(values), decay);
-            _mm512_store_ps(values, decayed);
             key_sums[chain] = _mm512_fmadd_ps(decayed,
                 _mm512_set1_ps(keys[col + chain]), key_sums[chain]);
           }
@@ -131,9 +162,10 @@ void gated_delta_net_prefill_128_avx512(float *state, const float *q, const floa
         __m512 query_sums[8]{};
         for (std::size_t col = 0; col < columns; col += 8) {
           for (std::size_t chain = 0; chain < 8; ++chain) {
-            float *values = tile[col + chain];
-            const __m512 next = _mm512_fmadd_ps(delta, _mm512_set1_ps(keys[col + chain]),
-                                                _mm512_load_ps(values));
+            float *values = tile + (col + chain) * rows;
+            // Recompute the same rounded decay and write the state once.
+            const __m512 decayed = _mm512_mul_ps(_mm512_load_ps(values), decay);
+            const __m512 next = _mm512_fmadd_ps(delta, _mm512_set1_ps(keys[col + chain]), decayed);
             _mm512_store_ps(values, next);
             query_sums[chain] = _mm512_fmadd_ps(next,
                 _mm512_set1_ps(queries[col + chain]), query_sums[chain]);
@@ -142,9 +174,8 @@ void gated_delta_net_prefill_128_avx512(float *state, const float *q, const floa
         _mm512_storeu_ps(output + (token * heads + head) * value_dim + row,
                          sum_column_chains(query_sums));
       }
-      for (std::size_t col = 0; col < columns; ++col)
-        for (std::size_t lane = 0; lane < rows; ++lane)
-          state_rows[lane * columns + col] = tile[col][lane];
+      for (std::size_t col = 0; col < columns; col += rows)
+        transpose16(tile + col * rows, rows, state_rows + col, columns);
     }
   }
 }

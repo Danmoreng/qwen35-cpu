@@ -166,3 +166,24 @@ The repacked kernels passed 1,260 exact cases and the model passed
 full-logit batch and chunk/prefix tests. The X16 and K-blocking
 prototypes stayed experimental.
 [Per-run evidence](../results/cpu-performance-local-2026-12-01/dot4-x16.json)
+
+## 9. AVX-512 DeltaNet prefill and contiguous decode
+
+The prefill kernel now transposes each state tile with SIMD and
+recomputes the rounded decay in the update pass. This removes one write
+per state element per token. In the 0.8B screen, removing the stores
+alone changed P4096 by +1.5%, transpose alone by +0.0%, and both by
++1.6%. With the final flat tile storage, the model gained 1.7% at
+P4096 and 0.8% at P512. P512 gained 1.1% on 2B and 0.8% on 4B. 0.8B
+single-request decode was unchanged. Whole-vocabulary logits matched
+across the three checkpoints at P32, P512 and P4096.
+
+The contiguous 16-wide decode prototype gained 1.0% at 0.8B B16 and
+was flat at B1. It passed the numerical kernel comparison and failed
+the existing exact AVX2 and batched-state comparisons. Four frozen
+WikiText-2 windows (2,048 tokens) gave PPL 12.9123 for the baseline and
+12.9059 for the prototype, with mean KL from the llama.cpp BF16 teacher
+of 0.055431 and 0.055347. The decode prototype stayed experimental.
+The measurements cover the local Zen 5 host. Zen 4 and Xeon were
+outside the local test matrix.
+[Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/deltanet-avx512.json)
