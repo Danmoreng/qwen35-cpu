@@ -187,3 +187,32 @@ of 0.055431 and 0.055347. The decode prototype stayed experimental.
 The measurements cover the local Zen 5 host. Zen 4 and Xeon were
 outside the local test matrix.
 [Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/deltanet-avx512.json)
+
+## Cumulative local comparison
+
+The full sequence compares the original review revision `df4e777`
+with the selected runtime in `d0f91e2`. Both builds use the same
+H128/Q4-G32-DOT4 artifacts and prompt fixtures. Prefill figures count
+forward tokens. Decode uses forced continuations and counts generated
+tokens after the first token. B16 values are aggregate across requests.
+
+| Model | Workload | Baseline tok/s | Optimized tok/s | Change |
+| --- | --- | ---: | ---: | ---: |
+| 0.8B | AVX-512/VNNI prefill, 512 prompt tokens | 3210.3 | 3572.0 | +11.3% |
+| 0.8B | AVX-512/VNNI prefill, 4,096 prompt tokens | 2738.3 | 2932.8 | +7.1% |
+| 0.8B | AVX-512/VNNI B1 decode, 32 prompt tokens | 98.3 | 98.0 | -0.3% |
+| 0.8B | AVX-512/VNNI B1 decode, 4,096 prompt tokens | 78.9 | 85.8 | +8.8% |
+| 0.8B | AVX-512/VNNI B16 decode, 32 prompt tokens per request | 552.8 | 572.9 | +3.6% |
+| 0.8B | AVX2 prefill, 512 prompt tokens | 1699.4 | 1811.7 | +6.6% |
+| 0.8B | AVX2 prefill, 4,096 prompt tokens | 1433.7 | 1523.9 | +6.3% |
+| 0.8B | AVX2 B1 decode, 32 prompt tokens | 104.2 | 104.7 | +0.5% |
+| 0.8B | AVX2 B16 decode, 32 prompt tokens per request | 586.6 | 587.7 | +0.2% |
+| 2B | AVX-512/VNNI prefill, 512 prompt tokens | 1578.0 | 1691.3 | +7.2% |
+| 2B | AVX-512/VNNI B16 decode, 32 prompt tokens per request | 376.9 | 369.6 | -1.9% |
+| 4B | AVX-512/VNNI prefill, 512 prompt tokens | 651.9 | 693.5 | +6.4% |
+| 4B | AVX-512/VNNI B16 decode, 32 prompt tokens per request | 159.4 | 160.0 | +0.4% |
+
+The selected builds passed all 25 native CTest targets, the WASM DeltaNet,
+DOT4 and quantization tests, and 0.8B chunk/prefix regression tests on
+AVX2 and AVX-512. The 4B model batch test matched full logits through B32.
+[Per-run comparison and validation](../results/cpu-performance-local-2026-12-01/final-comparison.json)
