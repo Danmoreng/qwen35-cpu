@@ -23,7 +23,8 @@ headline benchmarks. The guides below describe the supported engine and tools.
 ## Benchmarks and model cards
 
 - [qev CPU serving profiles and AVX2 kernel trials](benchmarks/decision-tuning-9955hx3d.md) covers short decisions, concurrent routing and two DOT4 prototypes.
-- [Current laptop throughput and qev decision latency](benchmarks/readme-refresh-2026-12-01.md) covers the three base-model sizes, the paired native replay and the current quality verification.
+- [Current laptop CPU comparison](benchmarks/readme-all-engines-2026-12-01.md) covers the same-day native, llama.cpp and ik_llama.cpp runs at 0.8B, 2B and 4B.
+- [Native replay and qev decision latency](benchmarks/readme-refresh-2026-12-01.md) records the paired native controls and the current quality verification.
 - [Core i7-8750H vs Ryzen 9 9955HX3D](benchmarks/i7-8750h-vs-ryzen-9955hx3d.md) compares the README workloads on six Intel cores and eight Ryzen V-Cache cores with identical checkpoints.
 - [Qev decision servers on the i7](benchmarks/qev-i7-server-comparison.md) compares native H128/Q4-G32-DOT4, llama.cpp and ik_llama.cpp over System One HTTP.
 - [Ryzen and i7 Qev server comparison](benchmarks/qev-ryzen-server-comparison.md) pairs HTTP latency, throughput and per-ticket choices across the same three servers and 66 inputs.

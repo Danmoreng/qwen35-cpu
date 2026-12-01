@@ -22,8 +22,10 @@ Percentages compare the two native medians on December 1. The archived
 0.8B binary measured 101.5 tok/s at B1 and 520.8 tok/s at B16 in that
 series. Its published November medians were 121.5 and 647.2 tok/s.
 The host ran Linux 7.3.6-arch1-1 in December and 7.3.4-arch1-2 in
-November. The README and model card identify the December native
-rates and the retained November comparator rates by date.
+November. The first December README refresh combined these native
+rates with the dated November comparator rates. The
+[full December comparison](readme-all-engines-2026-12-01.md) then
+remeasured all engines in one series.
 [Combined rates](../results/readme-refresh-2026-12-01/performance.csv) ·
 [Native replay](../results/readme-refresh-2026-12-01/native-paired.csv) ·
 [Samples](../results/readme-refresh-2026-12-01/native-samples.csv) ·

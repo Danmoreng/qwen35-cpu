@@ -6,7 +6,8 @@ build versions. Existing evidence files are preserved byte for byte.
 
 | Directories | Used by |
 | --- | --- |
-| `readme-refresh-2026-12-01` | [Current README benchmarks](../benchmarks/readme-refresh-2026-12-01.md), native throughput and qev replays, the comparison chart and WikiText-2 verification |
+| `readme-all-engines-2026-12-01` | [Current README CPU comparison](../benchmarks/readme-all-engines-2026-12-01.md), same-day throughput, engine and library hashes, samples and chart |
+| `readme-refresh-2026-12-01` | [Native replay and qev decisions](../benchmarks/readme-refresh-2026-12-01.md), paired native controls and WikiText-2 verification |
 | `wasm-decode-attention-2026-11-29` | [WASM SIMD full attention during decode](../benchmarks/wasm-decode-attention.md), per-run throughput, before/after token parity and paired-head kernel timing |
 | `llmos-08b-2026-11-29` | [Qwen3.5-0.8B native and browser throughput](../benchmarks/llmos-cpu-wasm.md), two complete series, artifact hashes, repack validation and English chart |
 | `wasm-prefix-argmax-2026-11-29` | [Browser prefix reuse and greedy decode](../benchmarks/wasm-prefix-argmax.md), paired Snake requests, token IDs, timings and replay harness |
@@ -21,7 +22,7 @@ build versions. Existing evidence files are preserved byte for byte.
 | `i7-avx2-followup-2026-11-20` | [AVX2 prefill follow-up on the i7-8750H](../benchmarks/avx2-prefill-followup-i7.md), paired and instrumented timings, build provenance and logit parity |
 | `i7-dot4-pair4-2026-11-20` | [Four-token AVX2 DOT4 on the i7-8750H](../benchmarks/dot4-pair4-i7.md), sequential samples, build provenance and logit parity |
 | `decision-tuning-2026-11-20` | [qev latency, concurrent serving and AVX2 prototypes](../benchmarks/decision-tuning-9955hx3d.md) |
-| `laptop-refresh-2026-11-20` | [November laptop benchmarks](../benchmarks/laptop-refresh-9955hx3d.md), the retained throughput comparators and the earlier qev trials |
+| `laptop-refresh-2026-11-20` | [November laptop benchmarks](../benchmarks/laptop-refresh-9955hx3d.md), the November throughput comparison and the earlier qev trials |
 | `q4-prefill-2026-11-20` | [Ryzen Q4 matrix kernel](../benchmarks/q4-prefill-9955hx3d.md), paired prefill rates, Q4 operation timings and full-vocabulary logit parity |
 | `prefill-profile-2026-11-20` | [Ryzen prefill study](../benchmarks/prefill-9955hx3d.md), operation timings, runtime comparisons and full-vocabulary logit parity |
 | `ryzen-large-2026-11-20` | [2B and 4B on the Ryzen 9 9955HX3D](../benchmarks/ryzen-9955hx3d-large.md), matched tensor sizes, per-run CPU throughput and reproduction matrix |
