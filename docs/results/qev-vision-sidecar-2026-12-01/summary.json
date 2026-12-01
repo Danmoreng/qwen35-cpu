@@ -1,0 +1,1557 @@
+{
+  "machine": "AMD Ryzen 9 9955HX3D",
+  "performance_cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "performance_warmups": 1,
+  "performance_runs": 3,
+  "performance_encode_samples": {
+    "Q8_0-expanded-8t-128": {
+      "encode_ms": {
+        "p50": 63.6818275,
+        "p95": 72.131684
+      },
+      "sidecar_load_ms": [
+        149.651061,
+        140.615365,
+        148.612159
+      ],
+      "first_image_ms": [
+        32.430894,
+        40.823648,
+        33.838527
+      ],
+      "peak_rss_bytes": [
+        251453440,
+        251322368,
+        251289600
+      ],
+      "image_tokens": 2286
+    },
+    "Q8_0-8t-128": {
+      "encode_ms": {
+        "p50": 79.369553,
+        "p95": 89.47768
+      },
+      "sidecar_load_ms": [
+        12.855229,
+        12.003666,
+        12.271828
+      ],
+      "first_image_ms": [
+        99.220498,
+        42.418701,
+        37.27899
+      ],
+      "peak_rss_bytes": [
+        149397504,
+        149753856,
+        149778432
+      ],
+      "image_tokens": 2286
+    },
+    "Q8_0-expanded-4t-196": {
+      "encode_ms": {
+        "p50": 122.630965,
+        "p95": 199.52827
+      },
+      "sidecar_load_ms": [
+        141.205619,
+        140.477848,
+        142.208534
+      ],
+      "first_image_ms": [
+        64.544686,
+        64.706508,
+        64.368346
+      ],
+      "peak_rss_bytes": [
+        256483328,
+        256503808,
+        256688128
+      ],
+      "image_tokens": 2638
+    },
+    "Q8_0-4t-196": {
+      "encode_ms": {
+        "p50": 157.7517545,
+        "p95": 255.143598
+      },
+      "sidecar_load_ms": [
+        12.736417,
+        12.525312,
+        12.375131
+      ],
+      "first_image_ms": [
+        68.256677,
+        68.538945,
+        68.649482
+      ],
+      "peak_rss_bytes": [
+        159195136,
+        159043584,
+        158883840
+      ],
+      "image_tokens": 2638
+    },
+    "Q8_0-expanded-8t-196": {
+      "encode_ms": {
+        "p50": 67.000679,
+        "p95": 110.469855
+      },
+      "sidecar_load_ms": [
+        140.934241,
+        141.278595,
+        140.407226
+      ],
+      "first_image_ms": [
+        40.433449,
+        40.632131,
+        40.624687
+      ],
+      "peak_rss_bytes": [
+        256450560,
+        256499712,
+        256430080
+      ],
+      "image_tokens": 2638
+    },
+    "tower-q4-8t-196": {
+      "encode_ms": {
+        "p50": 97.206552,
+        "p95": 158.276831
+      },
+      "sidecar_load_ms": [
+        7.418102,
+        6.966528,
+        7.078606
+      ],
+      "first_image_ms": [
+        41.635286,
+        43.670902,
+        45.856479
+      ],
+      "peak_rss_bytes": [
+        115458048,
+        115171328,
+        115257344
+      ],
+      "image_tokens": 2638
+    },
+    "ffn-q4-8t-196": {
+      "encode_ms": {
+        "p50": 93.1157525,
+        "p95": 152.096073
+      },
+      "sidecar_load_ms": [
+        9.264884,
+        8.51399,
+        8.135694
+      ],
+      "first_image_ms": [
+        82.741554,
+        62.636568,
+        40.595131
+      ],
+      "peak_rss_bytes": [
+        129273856,
+        129351680,
+        129576960
+      ],
+      "image_tokens": 2638
+    },
+    "Q8_0-8t-196": {
+      "encode_ms": {
+        "p50": 84.619615,
+        "p95": 138.380436
+      },
+      "sidecar_load_ms": [
+        12.609199,
+        12.939416,
+        12.121657
+      ],
+      "first_image_ms": [
+        50.593338,
+        37.081842,
+        37.035415
+      ],
+      "peak_rss_bytes": [
+        157949952,
+        157773824,
+        157888512
+      ],
+      "image_tokens": 2638
+    },
+    "f16-8t-196": {
+      "encode_ms": {
+        "p50": 70.626844,
+        "p95": 110.639983
+      },
+      "sidecar_load_ms": [
+        18.010218,
+        18.010889,
+        17.767415
+      ],
+      "first_image_ms": [
+        40.382584,
+        35.574903,
+        40.230049
+      ],
+      "peak_rss_bytes": [
+        249495552,
+        249417728,
+        249344000
+      ],
+      "image_tokens": 2638
+    }
+  },
+  "performance_image_hashes": {
+    "visualdecisionbench_image:000995/q0": "5d66263fc97957aa52001511559a8bd229583ff8b9560809591089f72811f60f",
+    "visualdecisionbench_image:000001/q0": "70c1ad9bc82a4a1129618c7059df72881f40509adf2835bb1fb67a9b5497c2e3",
+    "visualdecisionbench_image:000233/q0": "f5685c3a5c6e0b2d15b09fbf1fe83be0b5913b8068cf9acd30bc4669f9efe845",
+    "visualdecisionbench_image:001230/q0": "d91087f446bfed680ff902d0f9e033069096eb638fd73601ed87d2eccb97572d",
+    "visualdecisionbench_image:000670/q0": "873cbe8c22cbccc697880ec73ee65e5d33435935233fc593493e0dabd2db771a",
+    "visualdecisionbench_image:000484/q0": "dc4aeb4822eeb3004fec3ff4dbf05e8c5578674b34ae1551d26ea7b37ec4ac7e",
+    "visualdecisionbench_image:001089/q0": "96456eb168c54cf879e7ec7b14a503ade59399e7a0143d754449cdc3cd5d035b",
+    "visualdecisionbench_image:000568/q0": "04fb4f923054547638e1428bd6e4e01afa7646d243fbbd530d945c8bf2d394a6",
+    "visualdecisionbench_image:001365/q0": "c4b9e559a730a680495450c49e74a19adb431c75b7b9596ff229c116bdcc2038",
+    "visualdecisionbench_image:000427/q0": "4acb4aa177fd88c85aee609181dc55d26acfd55b04133a0c8b267797656db739",
+    "visualdecisionbench_image:000737/q0": "79fd727b6a55b9163e6ffcf48f543299cfbabba005959a6e38ff89ab02554498",
+    "visualdecisionbench_image:001227/q0": "bb33393819f35a0b59e91c40c2c78751bf43ade307b10f04c7922a40f0838442",
+    "visualdecisionbench_image:000323/q0": "070b9378c9e42ebe1c86c552a585e6ea0a40d703ab31c792ab8aa2b744718344",
+    "visualdecisionbench_image:001154/q0": "d4e6d2dafdb722e96dbcc1a17e167e055926c93f74275d3ed0be964f55bdbd7e",
+    "visualdecisionbench_image:001238/q0": "28209ce55518ecaa735da0aa44d9263f0f706805fd0ef7c6a86681cf70252d18",
+    "visualdecisionbench_image:001109/q3": "f4ebe5fb9ef4283a57535f34a611ee43f89c8bc56f6f7bb160d270f5e61707f7",
+    "visualdecisionbench_image:001281/q0": "ba529ea1a71b96019713698e3f8f2e1428501b1943a5f42811d5b49b0bac3709",
+    "visualdecisionbench_image:001003/q1": "408450b921499c04caabca656fa62c2022cdf4857198796648d06dab72142019",
+    "visualdecisionbench_image:000025/q2": "9cb3e3fd95aae97db901881da97fbae99e95dc3d3a2f431e779a4f2cc97c873a",
+    "visualdecisionbench_image:000756/q0": "7954955a345e652a7204304f7693c290a57c91b994a2a2f1c165eade3ef0550b",
+    "visualdecisionbench_image:001296/q0": "e8a1ba269727b67e5fc264a7cdc1fd2696ed237e60daa1f02e1ac3bd097e2b7e",
+    "visualdecisionbench_image:000021/q0": "1a7bc0369cac524e0d971232f06153a490f8f54b097c3bd994a12bb17daa4b8b",
+    "visualdecisionbench_image:000266/q0": "3cc1bdb4e97c7a2a98d449349438a8f8b15b4c8cfbf2851f98d66bd8c139b25e",
+    "visualdecisionbench_image:000099/q0": "aecf186c6bcb36cd380801d3db253e359bd7072c6c616a13f999f3423791bcdf"
+  },
+  "performance_commands": [
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-f16.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-0-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "f16-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-1-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-2-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "ffn-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-3-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "tower-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-4-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-5-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-6-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-7-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-8-run-0.json"
+      ],
+      "run": 0,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-8-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-7-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-6-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-5-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-4-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-3-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "tower-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-2-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "ffn-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-1-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-f16.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-0-run-1.json"
+      ],
+      "run": 1,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "f16-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-f16.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-0-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "f16-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-1-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-2-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "ffn-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-3-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "tower-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-4-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-5-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-6-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-7-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-8-run-2.json"
+      ],
+      "run": 2,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-8-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "128",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-7-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-128"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-6-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "4",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-5-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-4t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--expand-q8",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-4-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-expanded-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-3-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "tower-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-2-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "ffn-q4-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-1-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "Q8_0-8t-196"
+    },
+    {
+      "args": [
+        "--projector-only",
+        "benchmarks/qev-vision-08b/mmproj-qev-0.8b-f16.gguf",
+        "benchmarks/qev-vision-08b/sidecar-speed-requests.jsonl",
+        "benchmarks/qev-vision-08b",
+        "8",
+        "196",
+        "--profile-json",
+        "benchmarks/qev-vision-08b/sidecar-published-speed/case-0-run-3.json"
+      ],
+      "run": 3,
+      "executable": "benchmarks/qev-vision-08b/expanded-final-build/qev-vision-probe",
+      "case": "f16-8t-196"
+    }
+  ],
+  "performance_environment": {
+    "OMP_NUM_THREADS": "8"
+  },
+  "quality_commands": [
+    "taskset -c 0-7 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-f16.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 196 ",
+    "taskset -c 0-7 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 196 ",
+    "taskset -c 0-7 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-ffn-q4.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 196 ",
+    "taskset -c 0-7 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 128 --expand-q8 ",
+    "taskset -c 8-15 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 196 --expand-q8 ",
+    "taskset -c 8-15 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-tower-q4.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 196 ",
+    "taskset -c 8-15 benchmarks/qev-vision-08b/expanded-native-build/qev-vision-probe dist/qev-h128-public-final benchmarks/qev-vision-08b/mmproj-qev-0.8b-Q8_0.gguf benchmarks/qev-vision-08b/sidecar-requests.jsonl benchmarks/qev-vision-08b 8 0 128 "
+  ],
+  "quality": {
+    "f16": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 54,
+        "brier": 0.41948248959253687,
+        "agrees_with_f16": 96,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 267,
+        "brier": 0.3823746194492195,
+        "agrees_with_f16": 480,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 33,
+        "brier": 0.383436645,
+        "agrees_with_f16": 48,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 18,
+        "brier": 0.336661895,
+        "agrees_with_f16": 24,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 3,
+        "brier": 0.5743947733701475,
+        "agrees_with_f16": 24,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.0007578308333333329,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 213,
+        "brier": 0.37309765191339017,
+        "agrees_with_f16": 384,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "paired_accuracy_delta_95pct": [
+          0,
+          0
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 5,
+        "brier": 0.1475672342041687,
+        "agrees_with_f16": 82,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 73,
+        "brier": 0.5031647218181818,
+        "agrees_with_f16": 110,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 135,
+        "brier": 0.39490034234375,
+        "agrees_with_f16": 192,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      }
+    },
+    "q8": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 56,
+        "brier": 0.4105244133087491,
+        "agrees_with_f16": 92,
+        "correct_only_variant": 2,
+        "correct_only_f16": 0
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 270,
+        "brier": 0.37925280588747184,
+        "agrees_with_f16": 468,
+        "correct_only_variant": 6,
+        "correct_only_f16": 3
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 34,
+        "brier": 0.365990916875,
+        "agrees_with_f16": 45,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 19,
+        "brier": 0.33834611583333335,
+        "agrees_with_f16": 23,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 3,
+        "brier": 0.571769703651663,
+        "agrees_with_f16": 24,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.000805922499999999,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 214,
+        "brier": 0.3714349040321525,
+        "agrees_with_f16": 376,
+        "correct_only_variant": 4,
+        "correct_only_f16": 3,
+        "paired_accuracy_delta_95pct": [
+          -0.01282051282051282,
+          0.019230769230769232
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 5,
+        "brier": 0.1466352924188605,
+        "agrees_with_f16": 81,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 75,
+        "brier": 0.5015162254545454,
+        "agrees_with_f16": 106,
+        "correct_only_variant": 3,
+        "correct_only_f16": 1
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 134,
+        "brier": 0.39291731442708333,
+        "agrees_with_f16": 189,
+        "correct_only_variant": 1,
+        "correct_only_f16": 2
+      }
+    },
+    "ffn_q4": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 53,
+        "brier": 0.40134201089983057,
+        "agrees_with_f16": 84,
+        "correct_only_variant": 2,
+        "correct_only_f16": 3
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 264,
+        "brier": 0.3897063124560906,
+        "agrees_with_f16": 427,
+        "correct_only_variant": 10,
+        "correct_only_f16": 13
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 32,
+        "brier": 0.35380939958333335,
+        "agrees_with_f16": 42,
+        "correct_only_variant": 1,
+        "correct_only_f16": 2
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 19,
+        "brier": 0.28621404916666665,
+        "agrees_with_f16": 23,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 2,
+        "brier": 0.611535195265989,
+        "agrees_with_f16": 19,
+        "correct_only_variant": 0,
+        "correct_only_f16": 1
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.0018654716666666666,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 211,
+        "brier": 0.3867973878451556,
+        "agrees_with_f16": 343,
+        "correct_only_variant": 8,
+        "correct_only_f16": 10,
+        "paired_accuracy_delta_95pct": [
+          -0.03205128205128205,
+          0.019230769230769232
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 4,
+        "brier": 0.16216689320170435,
+        "agrees_with_f16": 62,
+        "correct_only_variant": 0,
+        "correct_only_f16": 1
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 73,
+        "brier": 0.5055773743636364,
+        "agrees_with_f16": 102,
+        "correct_only_variant": 4,
+        "correct_only_f16": 4
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 134,
+        "brier": 0.41468229432291664,
+        "agrees_with_f16": 179,
+        "correct_only_variant": 4,
+        "correct_only_f16": 5
+      }
+    },
+    "tower_q4": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 56,
+        "brier": 0.3975540815908476,
+        "agrees_with_f16": 84,
+        "correct_only_variant": 3,
+        "correct_only_f16": 1
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 263,
+        "brier": 0.3944046269828626,
+        "agrees_with_f16": 421,
+        "correct_only_variant": 10,
+        "correct_only_f16": 14
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 34,
+        "brier": 0.35661212187499997,
+        "agrees_with_f16": 42,
+        "correct_only_variant": 2,
+        "correct_only_f16": 1
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 19,
+        "brier": 0.28868041916666665,
+        "agrees_with_f16": 23,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 3,
+        "brier": 0.5883116634467238,
+        "agrees_with_f16": 19,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.0018498216666666674,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 207,
+        "brier": 0.39361726333086633,
+        "agrees_with_f16": 337,
+        "correct_only_variant": 7,
+        "correct_only_f16": 13,
+        "paired_accuracy_delta_95pct": [
+          -0.04807692307692308,
+          0.00641025641025641
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 4,
+        "brier": 0.1595432171835692,
+        "agrees_with_f16": 59,
+        "correct_only_variant": 0,
+        "correct_only_f16": 1
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 70,
+        "brier": 0.5088033136363637,
+        "agrees_with_f16": 103,
+        "correct_only_variant": 2,
+        "correct_only_f16": 5
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 133,
+        "brier": 0.42759437921875,
+        "agrees_with_f16": 175,
+        "correct_only_variant": 5,
+        "correct_only_f16": 7
+      }
+    },
+    "q8_expanded": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 55,
+        "brier": 0.41944817031235254,
+        "agrees_with_f16": 94,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 270,
+        "brier": 0.38128758982745614,
+        "agrees_with_f16": 472,
+        "correct_only_variant": 3,
+        "correct_only_f16": 0
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 33,
+        "brier": 0.38367547,
+        "agrees_with_f16": 47,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 19,
+        "brier": 0.33393518250000004,
+        "agrees_with_f16": 23,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 3,
+        "brier": 0.57650655874941,
+        "agrees_with_f16": 24,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.0007645616666666675,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 215,
+        "brier": 0.37174744470623206,
+        "agrees_with_f16": 378,
+        "correct_only_variant": 2,
+        "correct_only_f16": 0,
+        "paired_accuracy_delta_95pct": [
+          0,
+          0.016025641025641024
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 5,
+        "brier": 0.1481110619169892,
+        "agrees_with_f16": 79,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 75,
+        "brier": 0.49799532345454545,
+        "agrees_with_f16": 108,
+        "correct_only_variant": 2,
+        "correct_only_f16": 0
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 135,
+        "brier": 0.39492930265625,
+        "agrees_with_f16": 191,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0
+      }
+    },
+    "q8_128": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 54,
+        "brier": 0.4322453406667081,
+        "agrees_with_f16": 87,
+        "correct_only_variant": 2,
+        "correct_only_f16": 2
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 271,
+        "brier": 0.384506215041511,
+        "agrees_with_f16": 441,
+        "correct_only_variant": 13,
+        "correct_only_f16": 9
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 33,
+        "brier": 0.3852076695833333,
+        "agrees_with_f16": 44,
+        "correct_only_variant": 1,
+        "correct_only_f16": 1
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 19,
+        "brier": 0.33518095833333333,
+        "agrees_with_f16": 23,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 2,
+        "brier": 0.6233850651668325,
+        "agrees_with_f16": 20,
+        "correct_only_variant": 0,
+        "correct_only_f16": 1
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.000805922499999999,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 217,
+        "brier": 0.3725714336352117,
+        "agrees_with_f16": 354,
+        "correct_only_variant": 11,
+        "correct_only_f16": 7,
+        "paired_accuracy_delta_95pct": [
+          -0.01282051282051282,
+          0.038461538461538464
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 6,
+        "brier": 0.14809061787708916,
+        "agrees_with_f16": 73,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 75,
+        "brier": 0.49345884927272726,
+        "agrees_with_f16": 102,
+        "correct_only_variant": 5,
+        "correct_only_f16": 3
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 136,
+        "brier": 0.39918503348958334,
+        "agrees_with_f16": 179,
+        "correct_only_variant": 5,
+        "correct_only_f16": 4
+      }
+    },
+    "q8_expanded_128": {
+      "pilot": {
+        "questions": 96,
+        "hard_labels": 84,
+        "correct": 53,
+        "brier": 0.43790195838149887,
+        "agrees_with_f16": 86,
+        "correct_only_variant": 2,
+        "correct_only_f16": 3
+      },
+      "public": {
+        "questions": 480,
+        "hard_labels": 396,
+        "correct": 271,
+        "brier": 0.3847880004147795,
+        "agrees_with_f16": 439,
+        "correct_only_variant": 13,
+        "correct_only_f16": 9
+      },
+      "pilot_choice": {
+        "questions": 48,
+        "hard_labels": 48,
+        "correct": 32,
+        "brier": 0.3959169979166667,
+        "agrees_with_f16": 43,
+        "correct_only_variant": 1,
+        "correct_only_f16": 2
+      },
+      "pilot_noul": {
+        "questions": 24,
+        "hard_labels": 24,
+        "correct": 19,
+        "brier": 0.33064143583333333,
+        "agrees_with_f16": 23,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "pilot_score": {
+        "questions": 24,
+        "hard_labels": 12,
+        "correct": 2,
+        "brier": 0.6291324018593288,
+        "agrees_with_f16": 20,
+        "correct_only_variant": 0,
+        "correct_only_f16": 1
+      },
+      "authored": {
+        "questions": 12,
+        "hard_labels": 12,
+        "correct": 12,
+        "brier": 0.0007645616666666675,
+        "agrees_with_f16": 12,
+        "correct_only_variant": 0,
+        "correct_only_f16": 0,
+        "both_images_right": 6
+      },
+      "additional": {
+        "questions": 384,
+        "hard_labels": 312,
+        "correct": 218,
+        "brier": 0.3715095109230997,
+        "agrees_with_f16": 353,
+        "correct_only_variant": 11,
+        "correct_only_f16": 6,
+        "paired_accuracy_delta_95pct": [
+          -0.009615384615384616,
+          0.041666666666666664
+        ]
+      },
+      "additional_score": {
+        "questions": 82,
+        "hard_labels": 10,
+        "correct": 6,
+        "brier": 0.14849142151793027,
+        "agrees_with_f16": 72,
+        "correct_only_variant": 1,
+        "correct_only_f16": 0
+      },
+      "additional_noul": {
+        "questions": 110,
+        "hard_labels": 110,
+        "correct": 75,
+        "brier": 0.49006717054545457,
+        "agrees_with_f16": 102,
+        "correct_only_variant": 5,
+        "correct_only_f16": 3
+      },
+      "additional_choice": {
+        "questions": 192,
+        "hard_labels": 192,
+        "correct": 137,
+        "brier": 0.39883316078125,
+        "agrees_with_f16": 179,
+        "correct_only_variant": 5,
+        "correct_only_f16": 3
+      }
+    }
+  },
+  "f16_pilot_max_probability_delta": 0.0,
+  "revisions": {
+    "visualdecisionbench": "0c9e97031ca1dbc3e4f87640c03fc6c56dc8d685",
+    "labqoat_gguf": "9550cc0d3f0e8f651cced8469ddfb89acc58c26d",
+    "labqoat_mlx": "fcd607a265bd6b34a2e4e9b92564d21d05212f9a",
+    "llama_cpu": "7170cad4d02f7907517613931840cbb2367399a3",
+    "native_before_change": "4346646"
+  },
+  "checkpoint_files": {
+    "mmproj-qev-0.8b-f16.gguf": {
+      "bytes": 204986560,
+      "sha256": "a6ce324f9e845eb34e5cdfc47090889fe9b9bc0601f371034ec23895d931d85a"
+    },
+    "mmproj-qev-0.8b-Q8_0.gguf": {
+      "bytes": 115923136,
+      "sha256": "f70a977ff361a64993ecc0fd8636446b0b8c14b888eb86bc163923e46453b8a3"
+    },
+    "mmproj-qev-0.8b-ffn-q4.gguf": {
+      "bytes": 87611616,
+      "sha256": "81e4a09e21dfca84f83861bb2932a6252b7b3dc5d73c3990e414e1289ec138ca"
+    },
+    "mmproj-qev-0.8b-tower-q4.gguf": {
+      "bytes": 73455840,
+      "sha256": "60dba1e7925a195da93b595a461e4f7b85c93c61973533aa828114960f5548e1"
+    },
+    "vision.safetensors": {
+      "bytes": 201200500,
+      "sha256": "b9289830094f8bd37be482e737cea7648b23d19f3b40acad582328f2c65c83f4"
+    },
+    "model.q35h": {
+      "bytes": 424964864,
+      "sha256": "e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69"
+    }
+  },
+  "binary_sha256": {
+    "ggml": "824a41fba69a4508538b6d81a22288f915c9add4135de0d908e4da34c5ee950b",
+    "ggml-base": "f34f893493b03c691a48efd8de18627f370e9f7813a3f8c8d107fbe3e9c38c99",
+    "ggml-cpu": "b138e710938a25eb2b44ea65dd1d6aa0088d13607d1c039e7f0add03dc5d7c14",
+    "llama": "ff95fafbd507507647792ccf0a0638990897a4082d4bd11de3cc82fcc2b6945d",
+    "mtmd": "e0100fd573b9c75f3173531cb96a75a688a9e61b16e2bb96974c33ac0cc34691",
+    "probe_performance": "978048869325a2f323e9e88450f5d24452be2cf8ff981f85966eeea872172346",
+    "probe_quality": "5db1f8c2c5199084cb15eb178adfbb1d0d81a0beab2106a2b535ca1da6689a77"
+  },
+  "source_sha256": {
+    "src/runtime/qev_vision_sidecar.h": "cba91a27290982f86d1fdae9fe3b1b6e4aab5d16b9fb1e92b55082165ff76923",
+    "src/runtime/qev_vision_sidecar.cpp": "54fa2f6ec105823812d869e588f5f11cfaf3a140299bbec430afac32ad88fdc0",
+    "tools/qev-vision-probe.cpp": "c16c7690f60561c356bc9069d3ac682ea12b63b3837404be72d23829fd41594e",
+    "scripts/quantize-qev-vision.py": "cb55e0b95b4e17602a12ffe3ad877ca21d79d282fa0216d38a51d282273abf05",
+    "cmake/patches/llama-qev-vision-expand-q8.patch": "da823bff963aa2a00c9edf10fa37311abd51d97ed0f2985c502dc7fbee731b9b"
+  },
+  "evidence_sha256": {
+    "assets.zip": "673fd0b0e49a6afe6e88c9f2bdf72bfbeada2da37403f36bb374b29b4002a251",
+    "eval.jsonl": "23eec19993613f9fb1cc6671dbbdf3afb99525c58097f3ac6bd752ae3f34d7e9",
+    "sidecar-speed-requests.jsonl": "353b139a62a06c2f9dd850e8f5ef4daca0a56b06781929c69183b1ff7a297de0",
+    "sidecar-requests.jsonl": "5f13af7551fa82771bda00841a050c2f482377eb85e581e4077ec610c98e5a0c",
+    "sidecar-gold.jsonl": "e5faed8fc297ea19d24de3cd503c4246eabe77270d14f0e1d3367ef485f505ce",
+    "prepare-sidecar.py": "0789224891a2fe57a6138e62b6967ada6220bdcb804e90268faabe59cde5185a",
+    "run-final-sidecar-quality.sh": "3ecc205d5bf3d63f19c4783c70a2afc416c466a3a012ff84a2baf64eea80cac5",
+    "collect-sidecar.py": "dbc8f6b10d2693a7ac6056321379caac1a11445c3345da25ab51cfc9ba4860e2",
+    "sidecar-published-matrix.json": "ff0df5f944508d973f7f0372c9ec16df9a9a6fe13c6c6b85a14a81bca290c48f",
+    "quality_raw_f16": "c627085bbbebe6cd0e15136b57de84b952e3ae0410a0030bc4baa49299c8d918",
+    "quality_raw_q8": "db6762494570cb24197922ef6c868c77f4518fcd35d7d3826e2364a40683e71a",
+    "quality_raw_ffn_q4": "d130f6a452a26d0c956485da23175cdcae55ca043be0cb6fb357ac52c7a5f10a",
+    "quality_raw_tower_q4": "d0a2c017eabdcb22a81bdf374d92619a80350c5683a1c5d6663366cfa2b99dc5",
+    "quality_raw_q8_expanded": "f146a022737462392f2c18a568cd2198d47272a06e32e07048dd1abcbf21ab23",
+    "quality_raw_q8_128": "9fe8868cb15a5f5faeb070ab47c8d84082538df0ada6da09086c139e03a410a4",
+    "quality_raw_q8_expanded_128": "515c038d26a6327bc90a44f04dfed380f4b0243973431ac27d6d2c7ed26edb93",
+    "performance_runner_metadata": "da4184ea181ba1fc11b9658e987adcede4c6e9b1baaa1e7cad2e221d39275b46"
+  }
+}

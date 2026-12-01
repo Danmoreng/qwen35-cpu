@@ -26,16 +26,15 @@ disposable benchmark output. The GGML-derived K-quant fixtures have their own
 ### Qev image prefill probe
 
 Build `qev-vision-probe` with the compatible CPU `libmtmd` build described in
-the [vision pilot](benchmarks/qev-vision-cpu.md#native-probe). The test requires
-the published native H128 Qev directory, Labqoat `qev-0.8b-Q8_0.gguf` and its
-`mmproj-qev-0.8b-f16.gguf`. It generates two non-square PNGs locally and checks
-the selected label and probabilities across the default and 16-token prefill
-chunks.
+the [sidecar report](benchmarks/qev-vision-sidecar.md#run-the-encoder). The test requires
+the native H128 Qev directory and one image sidecar. It generates two non-square
+PNGs locally, checks the selected labels and probabilities across the default
+and 16-token prefill chunks, and checks the projector-only path and rejection
+of an invalid image. Add `--expand-q8` with the patched build and a Q8_0 sidecar.
 
 ```sh
 python tests/qev_vision_probe_test.py --probe build-vision/qev-vision-probe \
-  --model-dir models/qev --gguf /path/to/qev-0.8b-Q8_0.gguf \
-  --projector /path/to/mmproj-qev-0.8b-f16.gguf
+  --model-dir models/qev --projector /path/to/mmproj-qev-0.8b-Q8_0.gguf
 ```
 
 ## Browser contracts without model downloads

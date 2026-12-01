@@ -29,9 +29,11 @@ def write_image(path, center_x):
 
 
 def run(args, folder, requests, chunk):
-    result = subprocess.run([str(args.probe), str(args.model_dir), str(args.gguf),
-                             str(args.projector), str(requests), str(folder), str(args.threads), str(chunk)],
-                            capture_output=True, text=True, timeout=120)
+    command = [str(args.probe), str(args.model_dir), str(args.projector),
+               str(requests), str(folder), str(args.threads), str(chunk)]
+    if args.expand_q8:
+        command.append('--expand-q8')
+    result = subprocess.run(command, capture_output=True, text=True, timeout=120)
     if result.returncode:
         raise RuntimeError(result.stderr)
     rows = [json.loads(line) for line in result.stdout.splitlines()]
@@ -45,13 +47,34 @@ def run(args, folder, requests, chunk):
     return rows
 
 
+def check_projector_only(args, folder, requests):
+    profile = folder / 'profile.json'
+    command = [str(args.probe), '--projector-only', str(args.projector), str(requests),
+               str(folder), str(args.threads), '196']
+    if args.expand_q8:
+        command.append('--expand-q8')
+    command.extend(['--profile-json', str(profile)])
+    subprocess.run(command, capture_output=True, check=True, timeout=120)
+    stats = json.loads(profile.read_text())
+    assert stats['images'] == 2 and stats['peak_rss_bytes'] > 0, stats
+    assert [row['image_grid'] for row in stats['samples']] == [[12, 7], [12, 7]], stats
+    (folder / 'left.png').write_bytes(b'Not an image')
+    malformed = subprocess.run(command, capture_output=True, text=True, timeout=120)
+    assert malformed.returncode != 0 and 'Expected a readable image' in malformed.stderr, malformed.stderr
+    header = struct.pack('>IIBBBBB', 16000, 1, 8, 2, 0, 0, 0)
+    (folder / 'left.png').write_bytes(b'\x89PNG\r\n\x1a\n' + png_chunk(b'IHDR', header)
+                                     + png_chunk(b'IDAT', zlib.compress(bytes(48001))) + png_chunk(b'IEND', b''))
+    panorama = subprocess.run(command, capture_output=True, text=True, timeout=120)
+    assert panorama.returncode != 0 and 'Image aspect ratio exceeds' in panorama.stderr, panorama.stderr
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--probe', required=True, type=Path)
     parser.add_argument('--model-dir', required=True, type=Path)
-    parser.add_argument('--gguf', required=True, type=Path)
     parser.add_argument('--projector', required=True, type=Path)
     parser.add_argument('--threads', type=int, default=4)
+    parser.add_argument('--expand-q8', action='store_true')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
@@ -71,6 +94,7 @@ def main():
             p = first['answers']['side']['probabilities']
             q = second['answers']['side']['probabilities']
             assert max(abs(p[label] - q[label]) for label in p) <= 0.001, (first, second)
+        check_projector_only(args, folder, requests)
     print('QEV image probe matched both image labels across the default and 16-token prefill chunks.')
 
 

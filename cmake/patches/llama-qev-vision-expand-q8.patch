@@ -1,0 +1,103 @@
+--- a/tools/mtmd/clip.h
++++ b/tools/mtmd/clip.h
+@@ -69,6 +69,8 @@
+ };
+ 
+ struct clip_init_result clip_init(const char * fname, struct clip_context_params ctx_params);
++// Optionally load the Qwen3 vision encoder's Q8_0 matrices as F16 on CPU.
++struct clip_init_result clip_init(const char * fname, struct clip_context_params ctx_params, bool expand_q8);
+ 
+ // max number of output tokens per image, -1 if not dynamic size
+ int clip_get_image_max_tokens(const struct clip_ctx * ctx);
+--- a/tools/mtmd/clip.cpp
++++ b/tools/mtmd/clip.cpp
+@@ -2306,9 +2306,14 @@
+         }
+     }
+ 
+-    void load_tensors(clip_ctx & ctx_clip) {
++    void load_tensors(clip_ctx & ctx_clip, bool expand_q8 = false) {
+         auto & model = ctx_clip.model;
+         auto & hparams = model.hparams;
++        if (expand_q8 && (model.proj_type != PROJECTOR_TYPE_QWEN3VL ||
++                          model.modality != CLIP_MODALITY_VISION ||
++                          ggml_backend_dev_type(ggml_backend_get_device(ctx_clip.backend)) != GGML_BACKEND_DEVICE_TYPE_CPU)) {
++            throw std::runtime_error("Q8 expansion requires a Qwen3 vision encoder on CPU");
++        }
+         std::map<std::string, size_t> tensor_offset;
+         std::vector<ggml_tensor *> tensors_to_load;
+ 
+@@ -2352,7 +2357,10 @@
+             }
+             if (cur) {
+                 tensors_to_load.push_back(cur);
+-                ggml_tensor * data_tensor = ggml_dup_tensor(ctx_clip.ctx_data.get(), cur);
++                const bool expand = expand_q8 && cur->type == GGML_TYPE_Q8_0 && ggml_n_dims(cur) == 2;
++                ggml_tensor * data_tensor = expand
++                    ? ggml_new_tensor(ctx_clip.ctx_data.get(), GGML_TYPE_F16, 2, cur->ne)
++                    : ggml_dup_tensor(ctx_clip.ctx_data.get(), cur);
+                 ggml_set_name(data_tensor, cur->name);
+                 loaded_tensor_names.insert(name);
+                 cur = data_tensor;
+@@ -3886,6 +3894,7 @@
+             // read the weight from file
+             if (!ctx_clip.no_alloc) {
+                 size_t data_loaded = 0;
++                std::vector<float> fp32_row;
+                 for (auto & t : tensors_to_load) {
+                     ggml_tensor * cur = ggml_get_tensor(ctx_clip.ctx_data.get(), t->name);
+                     GGML_ASSERT(cur && "tensor not found in ctx_data");
+@@ -3896,8 +3905,21 @@
+                     if (!fin) {
+                         throw std::runtime_error(string_format("%s: failed to seek for tensor %s\n", __func__, t->name));
+                     }
+-                    size_t num_bytes = ggml_nbytes(cur);
+-                    if (ggml_backend_buft_is_host(buft)) {
++                    const size_t num_bytes = ggml_nbytes(t);
++                    if (t->type != cur->type) {
++                        GGML_ASSERT(ggml_backend_buft_is_host(buft));
++                        read_buf.resize(num_bytes);
++                        if (!fin.read(reinterpret_cast<char *>(read_buf.data()), num_bytes)) {
++                            throw std::runtime_error(string_format("%s: failed to read %s", __func__, t->name));
++                        }
++                        auto * dst = static_cast<ggml_fp16_t *>(cur->data);
++                        fp32_row.resize(t->ne[0]);
++                        const auto to_float = ggml_get_type_traits(t->type)->to_float;
++                        for (int64_t row = 0; row < t->ne[1]; ++row) {
++                            to_float(read_buf.data() + row * t->nb[1], fp32_row.data(), t->ne[0]);
++                            ggml_fp32_to_fp16_row(fp32_row.data(), dst + row * t->ne[0], t->ne[0]);
++                        }
++                    } else if (ggml_backend_buft_is_host(buft)) {
+                         // for the CPU and Metal backend, we can read directly into the tensor
+                         fin.read(reinterpret_cast<char *>(cur->data), num_bytes);
+                     } else {
+@@ -3905,6 +3927,9 @@
+                         read_buf.resize(num_bytes);
+                         fin.read(reinterpret_cast<char *>(read_buf.data()), num_bytes);
+                         ggml_backend_tensor_set(cur, read_buf.data(), 0, num_bytes);
++                    }
++                    if (!fin) {
++                        throw std::runtime_error(string_format("%s: failed to read %s", __func__, t->name));
+                     }
+                     data_loaded += num_bytes;
+                     if (progress_callback && total_data_size > 0) {
+@@ -4238,6 +4263,10 @@
+ };
+ 
+ struct clip_init_result clip_init(const char * fname, struct clip_context_params ctx_params) {
++    return clip_init(fname, ctx_params, false);
++}
++
++struct clip_init_result clip_init(const char * fname, struct clip_context_params ctx_params, bool expand_q8) {
+     clip_ctx * ctx_vision = nullptr;
+     clip_ctx * ctx_audio = nullptr;
+     clip_ctx * ctx_gen_audio = nullptr;
+@@ -4252,7 +4281,7 @@
+         if (loader.has_vision) {
+             ctx_vision = new clip_ctx(ctx_params);
+             loader.load_hparams(ctx_vision->model, CLIP_MODALITY_VISION);
+-            loader.load_tensors(*ctx_vision);
++            loader.load_tensors(*ctx_vision, expand_q8);
+             loader.init_ctx(*ctx_vision);
+             if (ctx_params.warmup) {
+                 loader.warmup(*ctx_vision);

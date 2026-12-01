@@ -31,6 +31,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 - [Qev Q4 quality on Benchmark Heaven](benchmarks/qev-heaven-i7.md) compares six checkpoint and server combinations on 231 labeled tasks.
 - [Kev and Labqoat Qev at 0.8B](benchmarks/kev-qev-08b-plan.md) records the first CPU comparison, the native Kev probe and the image decision plan.
 - [Qev image decisions on CPU](benchmarks/qev-vision-cpu.md) covers the native image prefill probe and a public VisualDecisionBench pilot.
+- [Qev CPU image sidecar](benchmarks/qev-vision-sidecar.md) compares F16, Q8 and mixed Q4 vision weights and documents the reusable sidecar encoder.
 - [Qev precision comparison on the i7](benchmarks/qev-heaven-precision-i7.md) compares native H128 with llama.cpp Q4_K_M, Q8_0 and BF16 for decision quality and speed.
 - [0.8B on the Ryzen 9 9955HX3D](benchmarks/ryzen-9955hx3d.md) compares the native engine with llama.cpp and ik_llama.cpp.
 - [2B and 4B on the same laptop](benchmarks/ryzen-9955hx3d-large.md) compares the three engines with matched tensor sizes, single requests and batches of 16.

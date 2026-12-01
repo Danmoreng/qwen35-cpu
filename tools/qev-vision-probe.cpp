@@ -1,95 +1,102 @@
 #include "qwen35x/compiler/compiler.h"
 #include "qwen35x/runtime/cpu_engine.h"
 #include "systemone.h"
-#include <llama.h>
-#include <mtmd-helper.h>
-#include <mtmd.h>
+#include "qev_vision_sidecar.h"
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <memory>
+
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#include <psapi.h>
+#else
+#include <sys/resource.h>
+#endif
 
 namespace {
 using namespace qwen35x;
 using systemone::Json;
 using systemone::require;
+using Clock = std::chrono::steady_clock;
 
-struct LlamaBackend {
-  LlamaBackend() { llama_backend_init(); }
-  ~LlamaBackend() { llama_backend_free(); }
-};
+double elapsed_ms(Clock::time_point start) {
+  return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+}
 
-class ImageProjector {
-public:
-  ImageProjector(const char *tokenizer_gguf, const char *projector_gguf, int threads) {
-    auto params = llama_model_default_params();
-    params.no_alloc = true;
-    params.load_mode = LLAMA_LOAD_MODE_NONE;
-    params.n_gpu_layers = 0;
-    metadata_.reset(llama_model_load_from_file(tokenizer_gguf, params));
-    require(metadata_ && llama_model_n_embd_inp(metadata_.get()) == 1024,
-            "Expected a compatible Qwen3.5-0.8B GGUF vocabulary and profile");
-    auto settings = mtmd_context_params_default();
-    settings.use_gpu = false;
-    settings.n_threads = threads;
-    settings.warmup = false;
-    settings.image_max_tokens = 196;
-    context_.reset(mtmd_init_from_file(projector_gguf, metadata_.get(), settings));
-    require(context_ && mtmd_support_vision(context_.get()) && mtmd_decode_use_mrope(context_.get()),
-            "Expected a Qwen vision projector with multimodal RoPE");
+std::uint64_t peak_rss_bytes() {
+#ifdef _WIN32
+  PROCESS_MEMORY_COUNTERS counters{};
+  return GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters))
+             ? counters.PeakWorkingSetSize : 0;
+#else
+#ifdef __linux__
+  // VmHWM describes this executable's address space. getrusage also sees the
+  // launcher's high-water mark when the child was forked before exec.
+  std::ifstream status("/proc/self/status");
+  for (std::string line; std::getline(status, line);) {
+    if (line.starts_with("VmHWM:")) return std::stoull(line.substr(6)) * 1024;
   }
+#endif
+  rusage usage{};
+  if (getrusage(RUSAGE_SELF, &usage) != 0) return 0;
+#if defined(__APPLE__)
+  return usage.ru_maxrss;
+#else
+  return std::uint64_t(usage.ru_maxrss) * 1024;
+#endif
+#endif
+}
 
-  CpuImagePatchGrid project(const std::filesystem::path &path) {
-    const auto loaded = mtmd_helper_bitmap_init_from_file(context_.get(), path.string().c_str(),
-                                                          false, mtmd_helper_init_opt_default());
-    const std::unique_ptr<mtmd_bitmap, decltype(&mtmd_bitmap_free)> bitmap(loaded.bitmap, mtmd_bitmap_free);
-    const std::unique_ptr<mtmd_helper_video, decltype(&mtmd_helper_video_free)> video(loaded.video_ctx,
-                                                                                   mtmd_helper_video_free);
-    require(bitmap && !video && !mtmd_bitmap_is_audio(bitmap.get()), "Expected one readable image: " + path.string());
-    const std::string_view media_marker = mtmd_default_marker();
-    const mtmd_input_text input{media_marker.data(), media_marker.size(), false, true};
-    const mtmd_bitmap *image = bitmap.get();
-    const std::unique_ptr<mtmd_input_chunks, decltype(&mtmd_input_chunks_free)> chunks(
-        mtmd_input_chunks_init(), mtmd_input_chunks_free);
-    require(chunks && mtmd_tokenize(context_.get(), chunks.get(), &input, &image, 1) == 0,
-            "Could not prepare image: " + path.string());
+std::vector<unsigned char> read_image(const std::filesystem::path &path) {
+  std::ifstream input(path, std::ios::binary | std::ios::ate);
+  const auto size = input.tellg();
+  require(size > 0 && size <= static_cast<std::streamoff>(QevVisionSidecar::max_image_bytes),
+          "Expected a readable image of at most 16 MiB: " + path.string());
+  std::vector<unsigned char> bytes(static_cast<std::size_t>(size));
+  input.seekg(0);
+  require(bool(input.read(reinterpret_cast<char *>(bytes.data()), static_cast<std::streamsize>(bytes.size()))),
+          "Could not read " + path.string());
+  return bytes;
+}
 
-    const mtmd_input_chunk *chunk = nullptr;
-    for (std::size_t i = 0; i < mtmd_input_chunks_size(chunks.get()); ++i) {
-      const auto *candidate = mtmd_input_chunks_get(chunks.get(), i);
-      if (mtmd_input_chunk_get_type(candidate) == MTMD_INPUT_CHUNK_TYPE_IMAGE) {
-        require(!chunk, "Expected one projected grid per image");
-        chunk = candidate;
-      }
+int benchmark(int argc, char **argv) {
+  const bool expand = argc == 10 && std::string_view(argv[7]) == "--expand-q8";
+  require((argc == 9 || expand) && std::string_view(argv[argc - 2]) == "--profile-json",
+          "Usage: qev-vision-probe --projector-only MMPROJ REQUESTS.jsonl IMAGE_ROOT THREADS IMAGE_MAX_TOKENS"
+          " [--expand-q8] --profile-json PATH");
+  const auto start = Clock::now();
+  const auto weights = expand ? QevVisionWeights::expand_q8_to_f16 : QevVisionWeights::stored;
+  QevVisionSidecar projector(argv[2], std::stoi(argv[5]), std::stoi(argv[6]), weights);
+  const auto load_ms = elapsed_ms(start);
+  std::ifstream input(argv[3]);
+  require(bool(input), "Could not open requests file");
+  auto samples = Json::array();
+  double first_image_ms = 0;
+  for (std::string line; std::getline(input, line);) {
+    if (line.empty()) continue;
+    const auto row = Json::parse(line);
+    const auto bytes = read_image(std::filesystem::path(argv[4]) / row.at("image").get<std::string>());
+    if (samples.empty()) {
+      const auto first = Clock::now();
+      projector.encode(bytes);
+      first_image_ms = elapsed_ms(first);
     }
-    require(chunk && !mtmd_decode_use_non_causal(context_.get(), chunk),
-            "The probe requires one causal Qwen image grid");
-    const auto n = mtmd_input_chunk_get_n_tokens(chunk);
-    const auto *patches = mtmd_input_chunk_get_tokens_image(chunk);
-    require(patches && n > 0 && n <= 196, "Image exceeds the probe's 196-token limit");
-    const auto last = mtmd_image_tokens_get_decoder_pos(patches, 0, n - 1);
-    const auto width = static_cast<std::size_t>(last.x) + 1;
-    const auto height = static_cast<std::size_t>(last.y) + 1;
-    require(width <= n && height <= n && width * height == n &&
-            mtmd_input_chunk_get_n_pos(chunk) == static_cast<llama_pos>(std::max(width, height)),
-            "Unexpected Qwen image patch positions");
-    for (std::size_t i = 0; i < n; ++i) {
-      const auto position = mtmd_image_tokens_get_decoder_pos(patches, 0, i);
-      require(position.t == 0 && position.x == i % width && position.y == i / width,
-              "Expected a row-major Qwen image grid");
-    }
-    require(mtmd_encode_chunk(context_.get(), chunk) == 0, "Could not project image: " + path.string());
-    const auto *embeddings = mtmd_get_output_embd(context_.get());
-    require(embeddings, "The vision projector returned no embeddings");
-    return {0, width, height, {embeddings, n * 1024}};
+    const auto begin = Clock::now();
+    const auto image = projector.encode(bytes);
+    samples.push_back(Json{{"id", row.at("id")}, {"encode_ms", elapsed_ms(begin)},
+                           {"image_grid", {image.width, image.height}}, {"image_tokens", image.width * image.height}});
   }
-
-private:
-  LlamaBackend backend_;
-  std::unique_ptr<llama_model, decltype(&llama_model_free)> metadata_{nullptr, llama_model_free};
-  std::unique_ptr<mtmd_context, decltype(&mtmd_free)> context_{nullptr, mtmd_free};
-};
+  require(!input.bad() && !samples.empty(), "Could not read benchmark images");
+  std::ofstream profile(argv[argc - 1]);
+  profile << Json{{"sidecar_load_ms", load_ms}, {"first_image_ms", first_image_ms},
+                  {"images", samples.size()}, {"peak_rss_bytes", peak_rss_bytes()},
+                  {"samples", samples}}.dump() << '\n';
+  require(bool(profile), "Could not write projector profile");
+  return 0;
+}
 
 std::int32_t special(const QwenTokenizer &tokenizer, const std::string &text) {
   auto tokens = systemone::encode(tokenizer, text);
@@ -100,10 +107,14 @@ std::int32_t special(const QwenTokenizer &tokenizer, const std::string &text) {
 
 int main(int argc, char **argv) try {
   using namespace qwen35x;
-  require(argc == 7 || argc == 8,
-          "Usage: qev-vision-probe MODEL_DIR GGUF MMPROJ REQUESTS.jsonl IMAGE_ROOT THREADS [PREFILL_CHUNK]");
+  if (argc > 1 && std::string_view(argv[1]) == "--projector-only") return benchmark(argc, argv);
+  const bool expand = argc > 1 && std::string_view(argv[argc - 1]) == "--expand-q8";
+  if (expand) --argc;
+  require(argc >= 6 && argc <= 8,
+          "Usage: qev-vision-probe MODEL_DIR MMPROJ REQUESTS.jsonl IMAGE_ROOT THREADS"
+          " [PREFILL_CHUNK [IMAGE_MAX_TOKENS]] [--expand-q8]");
   const std::string directory = argv[1];
-  const auto threads = std::stoi(argv[6]);
+  const auto threads = std::stoi(argv[5]);
   require(threads > 0, "Threads must be positive");
   std::string error;
   QwenTokenizer tokenizer;
@@ -121,15 +132,17 @@ int main(int argc, char **argv) try {
   settings.threads = threads;
   settings.max_context = 4096;
   settings.max_resident_requests = 1;
-  if (argc == 8) settings.prefill_chunk_size = std::stoul(argv[7]);
+  if (argc >= 7) settings.prefill_chunk_size = std::stoul(argv[6]);
   auto engine = CpuEngine::create(model, settings, error);
   require(bool(engine), error);
-  ImageProjector projector(argv[2], argv[3], threads);
+  const auto cap = argc == 8 ? std::stoi(argv[7]) : QevVisionSidecar::max_supported_image_tokens;
+  const auto weights = expand ? QevVisionWeights::expand_q8_to_f16 : QevVisionWeights::stored;
+  QevVisionSidecar projector(argv[2], threads, cap, weights);
   const auto vision_start = special(tokenizer, "<|vision_start|>");
   const auto vision_end = special(tokenizer, "<|vision_end|>");
   const auto image_pad = special(tokenizer, "<|image_pad|>");
   constexpr std::string_view marker = "<image:bench>";
-  std::ifstream input(argv[4]);
+  std::ifstream input(argv[3]);
   require(bool(input), "Could not open requests file");
   for (std::string line; std::getline(input, line);) {
     if (line.empty()) continue;
@@ -143,8 +156,9 @@ int main(int argc, char **argv) try {
     state.replace(place, marker.size(), "<|vision_start|><|image_pad|><|vision_end|>");
     request.state = std::move(state);
     systemone::prepare(request, tokenizer, *protocol, settings.max_context);
-    const auto path = std::filesystem::path(argv[5]) / row.at("image").get<std::string>();
-    auto image = projector.project(path);
+    const auto path = std::filesystem::path(argv[4]) / row.at("image").get<std::string>();
+    const auto projected = projector.encode(read_image(path));
+    auto image = projected.grid();
     const auto count = image.width * image.height;
     std::size_t inputs = 0;
     for (std::size_t i = 0; i < request.rows.size(); ++i) {

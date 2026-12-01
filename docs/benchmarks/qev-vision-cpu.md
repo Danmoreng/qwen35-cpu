@@ -24,25 +24,8 @@ The two image paths picked the same label on 92 of 96 public questions and on al
 
 ## Native probe
 
-The optional `qev-vision-probe` target uses the publisher's CPU F16 `mmproj` through `libmtmd`. It loads the GGUF text model's metadata with zero llama.cpp text tensor allocation. The native engine owns the Q4 text weights. It replaces the image placeholders with the projected rows and uses Qwen3.5's interleaved time, height and width rotary phases. Its KV and DeltaNet cursors still advance by row count. The existing Qev option-logit projection and decision formatting return `choice`, `noul` and `score` answers.
+The original pilot used the publisher's CPU F16 `mmproj` through `libmtmd` and a metadata-only load of the publisher's GGUF text checkpoint. The native engine owned the Q4 text weights. It replaced the image placeholders with the projected rows and used Qwen3.5's interleaved time, height and width rotary phases. Its KV and DeltaNet cursors advanced by row count. The existing Qev option-logit projection and decision formatting returned `choice`, `noul` and `score` answers.
 
-The prototype accepts one local image per JSONL request and answers each question in a separate prefill with fresh state. Image Decisions through the native HTTP server and shared image-prefix caching are future work. The native and reference pilots used eight physical cores on the Ryzen 9 9955HX3D's 96 MiB L3 CCD. These runs measured quality. A latency comparison needs its own repeated CPU setup.
-
-Build the optional target with a matching CPU-only shared llama.cpp build and source tree. The pilot used llama.cpp `7170cad4d02f7907517613931840cbb2367399a3` and Labqoat GGUF revision `9550cc0d3f0e8f651cced8469ddfb89acc58c26d`.
-
-```sh
-cmake -S . -B build-vision -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DQWEN35_LLAMA_VISION_SOURCE_DIR=/path/to/llama.cpp \
-  -DQWEN35_LLAMA_VISION_LIBRARY_DIR=/path/to/llama-build/bin
-cmake --build build-vision --target qev-vision-probe
-```
-
-Use the [optional model-backed test](../validation.md#qev-image-prefill-probe) to generate and evaluate an image pair. A JSONL row for the probe has an `id`, an `image` path relative to `IMAGE_ROOT`, and a `request` with the usual `state` and `questions`. Place one `<image:bench>` marker in the state. Pass the native Qev model directory, the vision-tagged Q8_0 GGUF and its F16 projector as separate paths.
-
-```sh
-build-vision/qev-vision-probe models/qev \
-  /path/to/qev-0.8b-Q8_0.gguf /path/to/mmproj-qev-0.8b-f16.gguf \
-  requests.jsonl /path/to/image-root 8
-```
+The native and reference pilots used eight physical cores on the Ryzen 9 9955HX3D's 96 MiB L3 CCD. The pilot used llama.cpp `7170cad4d02f7907517613931840cbb2367399a3` and Labqoat GGUF revision `9550cc0d3f0e8f651cced8469ddfb89acc58c26d`. The current probe takes the native Qev directory and one image sidecar. Its build instructions and repeated latency measurements are in the [sidecar report](qev-vision-sidecar.md).
 
 The local run retains assets, preparation and scoring scripts, requests, responses and logs under ignored `benchmarks/qev-vision-08b/`. The retained results contain no image assets. [Native image prefill](../../src/runtime/cpu_engine_vision.inl) · [Probe CLI](../../tools/qev-vision-probe.cpp)
