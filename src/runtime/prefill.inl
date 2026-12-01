@@ -297,14 +297,24 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   // the existing dispatch. Short chunks preserve the serial preparation path.
   const bool fused_prepare = runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
     batch_size >= runtime->linear_prepare_min_tokens;
+  const auto & out_proj = layer.linear.out_proj;
+  const bool avx512 = cpu::q8_0_backend_uses_avx512(out_proj.q8_0_backend);
+  // Full 0.8B AVX2 chunks benefit from packing the gate in local scratch.
+  const bool pack_gate = dims.hidden == 1024 &&
+    runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
+    batch_size >= 128 && batch_size % cpu::q8_0_packed_vectors == 0 &&
+    value_dim == cpu::q4_h128_transform_size && out_proj.uses_q4_h128_transform &&
+    out_proj.q4_dot4 && !out_proj.q4_h128_signs.empty() && !out_proj.packed_q4_0_blocks.empty() &&
+    !out_proj.q8_gate_rows && out_proj.g16_tiles.empty() && out_proj.gguf_parts.empty() &&
+    cpu::q8_0_resolve_backend(out_proj.q8_0_backend) == cpu::Q8_0Backend::avx2;
   // Long AVX-512 chunks can gate the completed head range without another
   // dispatch. Short chunks keep the contiguous serial pass.
-  const bool fused_gate = fused_prepare && batch_size >= 128 && value_dim % 16 == 0 &&
-    cpu::q8_0_backend_uses_avx512(layer.linear.out_proj.q8_0_backend);
+  const bool fused_gate = fused_prepare && avx512 && batch_size >= 128 && value_dim % 16 == 0;
   if (!fused_prepare) run_linear_prefill_prepare(&prepare_job, 0, head_count);
 
   if(fine) {stage.head_prepare_ms=elapsed_ms(mark);stage.prepare_ms=stage.conv_ms+stage.head_prepare_ms;mark=std::chrono::steady_clock::now();stage.kernel=fused_prepare ? "deltanet+prepare" : "deltanet";stage.participants=runtime->executor ? std::min(head_count,runtime->executor->thread_count()) : 1;}
   if (fine && fused_gate) stage.kernel += "+gate";
+  if (fine && pack_gate) stage.kernel += "+pack-gate";
   if (runtime != nullptr && runtime->executor != nullptr) {
     GatedDeltaNetBatchCpuJob job{
       state.recurrent_state.data(),
@@ -348,11 +358,13 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   }
 
   if(fine) {stage.attention_wall_ms=elapsed_ms(mark);mark=std::chrono::steady_clock::now();}
-  if (!fused_gate) run_linear_prefill_gate(prepare_job, 0, head_count);
+  if (!fused_gate && !pack_gate) run_linear_prefill_gate(prepare_job, 0, head_count);
 
   if(fine) stage.post_ms=elapsed_ms(mark);
+  const DeltaGateInput delta{projected.data() + conv_channels, layer.linear.norm.data.data(),
+                             projection_width, dims.rms_eps};
   const bool ok = matmul_2d_quantized_batch(cpu_context,
-    layer.linear.out_proj, core_batch, batch_size, output, error_message);
+    out_proj, core_batch, batch_size, output, error_message, nullptr, pack_gate ? &delta : nullptr);
   if(fine) {stage.output_ms=elapsed_ms(mark);runtime->stages->push_back(stage);}
   return ok;
 }

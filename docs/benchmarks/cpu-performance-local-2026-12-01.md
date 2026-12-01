@@ -1,0 +1,29 @@
+# CPU performance plan follow-up
+
+Each series uses one warmup, three measured passes and physical cores 0–7
+on the Ryzen 9 9955HX3D. The AVX2 cases select the AVX2 weight backend on
+the same host. Throughput figures compare medians from the same series.
+The original series tested MLP preparation and DeltaNet gating in recurrent
+workers. [Original experiments](cpu-performance-plan-2026-12-01.md)
+
+## 1. Prefill normalization and DeltaNet output preparation
+
+The fused residual/RMSNorm prototype kept the same four accumulation
+chains and wrote the rounded residual during the sum-of-squares pass.
+The 0.8B AVX-512/VNNI P32 case lost 3.2%. P512 and P4096 gained at most
+0.8% with serial fusion. The AVX-512 batch-1 decode pairs ranged from a
+5.1% decrease to a 5.6% increase. Parallelizing the two prefill norm
+passes improved 0.8B AVX-512/VNNI P512 by 2.9% over serial fusion in its
+screen and reduced 2B P512 by 3.3%. Both norm variants stayed experimental.
+
+For DeltaNet, four-token preparation tiles normalize and gate one head
+per token in local scratch before H128 and Q8 packing. The broad variant
+passed whole-vocabulary parity on all three base checkpoints. On 0.8B AVX2,
+the isolated variant improved P512 by 3.2% and P4096 by 1.4%. A follow-up
+measured +2.0% and +1.9% for those workloads, with positive changes in
+all six within-round pairs. P64 changed direction between series. The
+selected path uses the 0.8B geometry and AVX2, starting at 128 tokens.
+It measured +2.4% at P512 and +1.7% at P4096 in the final series.
+The strict-AVX2 model regression compares full logits at chunks 32,
+64, 128, 512 and 1024 with paged KV and restored prefixes.
+[Per-run evidence](../results/cpu-performance-local-2026-12-01/elementwise.json)

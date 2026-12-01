@@ -5,6 +5,7 @@
 #include <cstring>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 
 using namespace qwen35x;
 namespace {
@@ -50,16 +51,26 @@ void equal(const std::vector<float> &a, const std::vector<float> &b) {
 }
 
 int main(int argc, char **argv) try {
-  if (argc != 3 && argc != 4)
-    throw std::runtime_error("Usage: cpu_prefill_chunk_model_test MODEL_DIR WEIGHTS [--pages]");
-  const bool pages = argc == 4;
-  if (pages && std::string(argv[3]) != "--pages") throw std::runtime_error("Unknown option");
+  if (argc < 3 || argc > 5)
+    throw std::runtime_error("Usage: cpu_prefill_chunk_model_test MODEL_DIR WEIGHTS [--pages] [--avx2]");
+  bool pages = false, avx2 = false;
+  for (int i = 3; i < argc; ++i) {
+    const std::string_view flag = argv[i];
+    if (flag == "--pages") pages = true;
+    else if (flag == "--avx2") avx2 = true;
+    else throw std::runtime_error("Unknown option");
+  }
   std::string error;
   auto profile = ProfileLoader::load_from_hf_directory(argv[1], error);
   if (!profile) throw std::runtime_error(error);
   CpuLoadOptions load;
   load.model_dir = argv[1];
   load.cpu_q4_h128_path = argv[2];
+  if (avx2) {
+    load.cpu_q8_backend = cpu::Q8_0Backend::avx2;
+    if (!cpu::q8_0_backend_available(load.cpu_q8_backend))
+      throw std::runtime_error("AVX2 unavailable");
+  }
   auto model = CpuModel::load(*profile, load, error);
   if (!model) throw std::runtime_error(error);
   CpuEngineConfig config;
@@ -73,7 +84,7 @@ int main(int argc, char **argv) try {
   std::vector<std::int32_t> tokens(579);
   for (std::size_t i = 0; i < tokens.size(); ++i) tokens[i] = 1 + (i * 17) % 1024;
   const auto expected = evaluate(*reference, tokens);
-  for (std::size_t chunk : {512U, 1024U}) {
+  for (std::size_t chunk : {32U, 64U, 512U, 1024U}) {
     config.prefill_chunk_size = chunk;
     auto candidate = CpuEngine::create(model, config, error);
     if (!candidate) throw std::runtime_error(error);

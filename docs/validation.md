@@ -49,6 +49,7 @@ For model-backed checks:
 ./build/cpu_batch_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h --avx2
 ./build/cpu_prefill_chunk_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h
 ./build/cpu_prefill_chunk_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h --pages
+./build/cpu_prefill_chunk_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h --avx2
 python tests/server_smoke.py --help
 python tests/systemone_readout_parity.py --help
 python tests/server_api_test.py --help
@@ -59,7 +60,7 @@ reference for single requests. It covers batches of 4–32 requests, including
 incomplete four-token groups. The optional `--avx2` run requires an AVX2 backend.
 
 The prefill-chunk model check requires the same optional model files. It compares
-full-vocabulary logits at chunk 128 against chunks 512/1024, including registered
+full-vocabulary logits at chunk 128 against chunks 32/64/512/1024, including registered
 prefixes ending before and after the initial attention boundary. Run it with and
 without shared FP16 KV pages. The qev AVX2 tuning study uses the pinned public
 qev model; see [the report](benchmarks/qev-avx2-cloud.md).

@@ -306,12 +306,15 @@ Every optimization must satisfy the contributor guidelines in `AGENTS.md`:
 ## Tracking Checklist
 
 The [December 1 experiments](benchmarks/cpu-performance-plan-2026-12-01.md)
-cover the first two workstreams. The checklist tracks complete workstreams.
+start the first two workstreams. The [follow-up](benchmarks/cpu-performance-local-2026-12-01.md)
+records later trials and dispatch decisions. The checklist tracks evaluation
+of each complete workstream.
 
-- [ ] **#1** Parallelize & fuse serial prefill/batch-decode elementwise stages (`fused_mlp_prepare` on x86, DeltaNet post-norm+SiLU, Full-Attention token prep, fused residual+RMSNorm)
+- [x] **#1** Parallelize & fuse serial prefill/batch-decode elementwise stages (`fused_mlp_prepare` on x86, DeltaNet post-norm+SiLU, Full-Attention token prep, fused residual+RMSNorm)
   - [x] Fuse x86 MLP output projection preparation in prefill and batch decode.
   - [x] Run the DeltaNet output gate in the existing worker dispatch on long AVX-512 chunks.
-  - [ ] Test residual addition with RMSNorm. The full-attention preparation prototype remains in the experiment results.
+  - [x] Fuse the DeltaNet output gate into Q8 packing for full 0.8B AVX2 chunks.
+  - [x] Evaluate residual addition with RMSNorm and parallel full-attention preparation.
 - [ ] **#2** Lock-free executor dispatch (`store` + conditional `notify_one`), `MADV_HUGEPAGE`, cached RoPE tables
   - [x] Screen release-store dispatch, conditional notifications and a per-engine RoPE cache. See the report for the workload tradeoffs.
 - [ ] **#3** Register-fused H128 + Q8 activation preparation (AVX2 & AVX-512 with `-mavx512bw`)
