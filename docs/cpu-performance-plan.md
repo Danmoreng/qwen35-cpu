@@ -325,4 +325,4 @@ of each complete workstream.
 - [x] **#7** Eliminate ZMM spills and dispatch gaps in `q4_dot4_prefill_avx512.cpp` + 32-row AVX-512 matvec/argmax
 - [x] **#8** Load-time `Q4_0BlockX16` repacking + K-blocked L1 Int8 AVX-512 prefill kernel
 - [x] **#9** AVX-512 DeltaNet redundant-store removal, SIMD transpose, and native 16-wide decode
-- [ ] **#10** CMake `-mavx512bw;-mavx512dq`, optional PGO preset, and `AVX512_BF16` MTP kernel
+- [x] **#10** Evaluate VNNI BW/DQ flags, GCC PGO and AVX-512 BF16 MTP, and document the optional GCC profile workflow.

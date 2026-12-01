@@ -188,6 +188,60 @@ The measurements cover the local Zen 5 host. Zen 4 and Xeon were
 outside the local test matrix.
 [Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/deltanet-avx512.json)
 
+## 10. Compiler and build experiments
+
+### AVX-512BW and AVX-512DQ
+
+The trial enabled both flags in the isolated GNU VNNI translation
+units and checked both features in runtime dispatch. The DOT4 suite
+passed. Across the two 0.8B comparisons, B16 medians rose 2.2% and
+3.0% with mixed within-round pairs. B1 medians fell 1.9% and 1.7%,
+and P4096 changed by +3.5% and −0.3%. The added flags stayed experimental.
+
+### GCC profile-guided optimization
+
+The experiment trained on 0.8B with P512 prefill, short B1 and B16
+decode, and B1 decode starting at P4096. GCC generated 40 profile
+files. B1 medians rose 1.0% and 2.4% in the two series. B16 changed
+by −2.6% and +4.8%, P512 by −0.8% and +0.7%, and P4096 by +4.7%
+and +1.0%. The within-round results varied in both series. The
+default Release build keeps its existing compiler settings. Both
+compiler experiments matched 0.8B full logits at P32, P512 and P4096.
+
+To reproduce the GCC workflow, configure a dedicated Release build
+directory with `QWEN35_BUILD_SERVER=OFF` and an absolute profile
+directory. Set `CMAKE_CXX_FLAGS` to
+`-fprofile-generate=<profile_dir> -fprofile-update=atomic` and set
+`CMAKE_EXE_LINKER_FLAGS` to `-fprofile-generate=<profile_dir>`.
+Build `qwen35_cpu_bench` and run the four training workloads above.
+Reconfigure the same build directory with
+`CMAKE_CXX_FLAGS="-fprofile-use=<profile_dir> -fprofile-correction"`
+and clear `CMAKE_EXE_LINKER_FLAGS`. Rebuild the benchmark and measure
+the uninstrumented binary. GCC warned about missing counts for
+tokenizer, SafeTensors and CLI translation units outside this training
+set.
+
+### AVX-512 BF16 for the 4B MTP sidecar
+
+The isolated BF16 dot kernel rounded each activation to BF16.
+Using the pinned 4B BF16 sidecar at draft depth 4, it raised batch-1
+decode throughput by 2.6% after 512 prompt tokens and by 1.4% after
+4,096. The 65-token greedy output and draft accept counts matched the
+existing MTP path on both prompts. The AVX2 fallback also matched
+its respective control. The direct kernel passed the existing MTP
+engine tests.
+
+The direct kernel's largest hidden-state error against the FP32
+NumPy probe was 0.09165, above the 0.005 tolerance. A second kernel
+accumulated the BF16-rounded activation and its BF16-rounded
+residual in separate dot products. The largest error fell to
+0.00055, and the final hidden row matched bitwise between sequential
+and batched preparation. The corrected kernel preserved the greedy
+output and draft accept counts. Its median throughput changed by
+−0.8% after 512 prompt tokens and −1.9% after 4,096. Both candidates
+stayed experimental.
+[Per-run evidence and numerical probe](../results/cpu-performance-local-2026-12-01/build-options.json)
+
 ## Cumulative local comparison
 
 The full sequence compares the original review revision `df4e777`
@@ -212,7 +266,7 @@ tokens after the first token. B16 values are aggregate across requests.
 | 4B | AVX-512/VNNI prefill, 512 prompt tokens | 651.9 | 693.5 | +6.4% |
 | 4B | AVX-512/VNNI B16 decode, 32 prompt tokens per request | 159.4 | 160.0 | +0.4% |
 
-The selected builds passed all 25 native CTest targets, the WASM DeltaNet,
+The selected builds passed all 25 native CTest tests, the WASM DeltaNet,
 DOT4 and quantization tests, and 0.8B chunk/prefix regression tests on
 AVX2 and AVX-512. The 4B model batch test matched full logits through B32.
 [Per-run comparison and validation](../results/cpu-performance-local-2026-12-01/final-comparison.json)
