@@ -451,7 +451,7 @@ OMP_NUM_THREADS=8 taskset -c 0-7 .cache/powershell/pwsh -NoLogo -NoProfile \
 - [x] **A1** Screened X16 projection, embedding and head variants. The measured gain was concentrated on 2B prefill and both X16 variants increased load time.
 - [x] **A2** Benchmarked AVX-512 tiles with folded broadcasts. The incumbent kernel was faster at 128 tokens on both tested shapes.
 - [x] **A3** Measured 128, 256 and 512 tokens and 2D partitioning. Selected 256 for long native 0.8B and 2B VNNI prompts.
-- [ ] **B** Chunkwise-WY DeltaNet prefill with L1-stripped `8×32` (AVX-512) / `4×16` (AVX2) FP32 SGEMM microkernel + WikiText-2 PPL/KL verification.
+- [x] **B** Measured blocked Chunkwise-WY and scored 8,192 WikiText-2 targets. The sequential path remains the default after the speed and parity checks.
 - [ ] **C1** Fuse `RMSNorm` and `residual_add + RMSNorm` into existing `run_q4_h128_prepare_packed_tiles` worker loop (bitwise-exact, 0 new barriers).
 - [ ] **C2** Extend fused DeltaNet post-norm + SiLU-gate → H128+Q8 packing to AVX-512 (0.8B/2B/4B).
 - [ ] **C3** Zero-copy + parallel Full-Attention token prep in `run_full_attention_batch_cpu_q8` (contiguous and paged KV).

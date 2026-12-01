@@ -37,3 +37,19 @@ for both models at 4,096 and 8,192 tokens. Restored prefixes below the policy
 threshold also produced bitwise matches with contiguous and paged KV caches.
 
 [Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/q4-prefill.json)
+
+## Chunkwise-WY DeltaNet
+
+The blocked 32-token prototype processed state strips with 8×32 AVX-512 and
+4×16 AVX2 FP32 microkernels. The synthetic scan was 12.0–19.7% faster.
+Across 0.8B, 2B and 4B, the total P512/P4096 prefill change ranged from
+−0.21% to +0.87%. The 0.8B P512 baseline spent about 16 ms of its
+141 ms forward time in the DeltaNet scan.
+
+Across 8,192 frozen WikiText-2 targets, perplexity rose from 15.80035 to
+15.81469 and mean KL to the BF16 teacher rose from 0.0602083 to 0.0603628.
+The perplexity change exceeded the 0.01 gate. The prototype also changed
+the recurrent state and prefix logits in the exact regression tests.
+The engine keeps the sequential DeltaNet path.
+
+[Per-run evidence](../results/cpu-performance-phase2-local-2026-12-01/delta-wy.json)
