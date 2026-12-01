@@ -91,3 +91,16 @@ The BF16 teacher used llama.cpp. Native batch and chunk tests checked
 full logits, restored prefixes and paged FP16 KV. The split-merge test
 checks uneven ranges, empty partials and both FP16 and FP32 KV.
 [Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/attention.json)
+
+## 5. AVX2 DOT4 decode and prefill
+
+The paired matvec reused each activation broadcast across 16 output rows.
+It slowed 0.8B batch-1 forced decode by 0.7%. Prefetching four blocks ahead
+slowed it by 2.9%. The no-penalty SIMD argmax produced the same 129-token
+greedy continuation across all measured runs and changed throughput by
+−0.1%. The DOT4 test passed all 10,080 cases for each build.
+
+Lowering the existing 128-token paired-matmul threshold to 64 slowed P64
+by 0.6%. The 16-token threshold slowed P32 by 2.2% and batch-16 decode
+by 2.3%. All five variants stayed experimental.
+[Per-run evidence](../results/cpu-performance-local-2026-12-01/dot4-avx2.json)

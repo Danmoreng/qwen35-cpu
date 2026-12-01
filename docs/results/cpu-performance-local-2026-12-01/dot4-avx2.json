@@ -1,0 +1,664 @@
+{
+  "runner": "scripts/benchmark-inference-seq.ps1",
+  "machine": "Ryzen 9 9955HX3D",
+  "cpus": "0-7",
+  "compiler": "GCC 16.2.1",
+  "series": {
+    "dot4-avx2-screen": {
+      "utc": "2026-12-01T09:41:54.8759633Z",
+      "git_revision": "79110c1a4eeb11e54017330e6fc0316cb4b61662",
+      "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "affinity": 255,
+      "matrix": [
+        {
+          "name": "0.8B-avx2-d1-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1-dot4-avx2-paired",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-paired/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1-dot4-avx2-prefetch",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-prefetch/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1g-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--repeat-penalty",
+            "1",
+            "--temperature",
+            "0"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1g-dot4-avx2-paired",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-paired/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--repeat-penalty",
+            "1",
+            "--temperature",
+            "0"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1g-dot4-avx2-prefetch",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-prefetch/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--repeat-penalty",
+            "1",
+            "--temperature",
+            "0"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1g-dot4-avx2-argmax",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-argmax/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--repeat-penalty",
+            "1",
+            "--temperature",
+            "0"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d16-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "16",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "65",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d16-dot4-avx2-64",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-64/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "16",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "65",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d16-dot4-avx2-16",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-16/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "16",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "65",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p32-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p32-dot4-avx2-64",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-64/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p32-dot4-avx2-16",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-16/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p64-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-64.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p64-dot4-avx2-64",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-64/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-64.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p64-dot4-avx2-16",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-16/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/native-prefill-reuse-2026-10-22/prompt-64.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-dot4-avx2-64",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-64/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-dot4-avx2-16",
+          "executable": "benchmarks/cpu-performance-2026-12-01/dot4-avx2-16/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        }
+      ],
+      "binaries": {
+        "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench": "548AF82B61FBBD93FC2842FE15FA3A0265FFA7007A69361EA6C09C9BB1B451EA",
+        "benchmarks/cpu-performance-2026-12-01/dot4-avx2-16/qwen35_cpu_bench": "DB0061915D4A01D562A2F41F194A1C27BE73A5BF7F8D5A3F3CD3960B05552D57",
+        "benchmarks/cpu-performance-2026-12-01/dot4-avx2-paired/qwen35_cpu_bench": "3D65F7AAF7A6CE2728A1F5C533E93C91544D998ECA700F6498E95690A051CD38",
+        "benchmarks/cpu-performance-2026-12-01/dot4-avx2-prefetch/qwen35_cpu_bench": "E26B2AFFBBB78FFF7C3F156F2E468D61A2FD50897D7F03CB9FB013299F33C6A6",
+        "benchmarks/cpu-performance-2026-12-01/dot4-avx2-64/qwen35_cpu_bench": "FFAF6F45FFEDDAD38F576FB8E8B3D6C2EB39A411DDFEEFB92818653023532E44",
+        "benchmarks/cpu-performance-2026-12-01/dot4-avx2-argmax/qwen35_cpu_bench": "1C148B9CF931DB395E303576AE6F138AC6999C9C570703DB1BC597F4226CC040"
+      },
+      "inputs": {
+        "docs/results/native-prefill-reuse-2026-10-22/prompt-64.csv": {
+          "bytes": 257,
+          "sha256": "9890654B20476F253F0FF84BB410B6E59C7EBFD7FC53485BF3F2D48C460A2F42"
+        },
+        "models/qwen3.5-0.8b-linux/config.json": {
+          "bytes": 2907,
+          "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204"
+        },
+        "docs/results/native-prefill-reuse-2026-10-22/prompt-32.csv": {
+          "bytes": 123,
+          "sha256": "411C57073D459EBFB454D842BEC537622D75E5D01EE80F915A80968621FBD034"
+        },
+        "models/qwen3.5-0.8b-linux/model.q35h": {
+          "bytes": 424964864,
+          "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A"
+        },
+        "models/qwen3.5-0.8b-linux/tokenizer.json": {
+          "bytes": 12807982,
+          "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42"
+        },
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+          "bytes": 2311,
+          "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81"
+        },
+        "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+          "bytes": 16709,
+          "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C"
+        }
+      },
+      "raw_metadata_sha256": "5b196d34ae2bf5781c97720f963d81ec9e18bd28f6a571bf4d153365b286f7fe",
+      "raw_results_sha256": "ed68ff0dbfcd37d9e52baae84010d4d0c0adc58ff59a57adf4d5fcf5eb20979b",
+      "tokens_per_second_by_round": {
+        "0.8B-avx2-d1-attention-selected": {
+          "0": 106.417743946,
+          "1": 130.623468786,
+          "2": 130.427073988,
+          "3": 130.545006893
+        },
+        "0.8B-avx2-d1-dot4-avx2-paired": {
+          "0": 116.58728894,
+          "1": 129.608181163,
+          "2": 129.568454124,
+          "3": 129.370694409
+        },
+        "0.8B-avx2-d1-dot4-avx2-prefetch": {
+          "0": 126.850329083,
+          "1": 126.812996871,
+          "2": 126.715657738,
+          "3": 126.859969836
+        },
+        "0.8B-avx2-d1g-attention-selected": {
+          "0": 131.265827364,
+          "1": 131.025872855,
+          "2": 131.010580027,
+          "3": 130.956255355
+        },
+        "0.8B-avx2-d1g-dot4-avx2-paired": {
+          "0": 130.087082153,
+          "1": 127.720579175,
+          "2": 129.810737112,
+          "3": 129.750349866
+        },
+        "0.8B-avx2-d1g-dot4-avx2-prefetch": {
+          "0": 129.722797098,
+          "1": 129.939302377,
+          "2": 129.790886055,
+          "3": 129.907221703
+        },
+        "0.8B-avx2-d1g-dot4-avx2-argmax": {
+          "0": 130.403876934,
+          "1": 130.852864489,
+          "2": 130.778093272,
+          "3": 130.832828914
+        },
+        "0.8B-avx2-d16-attention-selected": {
+          "0": 719.818009256,
+          "1": 715.730759512,
+          "2": 708.324250176,
+          "3": 709.657270266
+        },
+        "0.8B-avx2-d16-dot4-avx2-64": {
+          "0": 711.796472253,
+          "1": 695.068872304,
+          "2": 717.722950876,
+          "3": 717.622242236
+        },
+        "0.8B-avx2-d16-dot4-avx2-16": {
+          "0": 700.222747079,
+          "1": 693.513528014,
+          "2": 691.770875925,
+          "3": 700.029666765
+        },
+        "0.8B-avx2-p32-attention-selected": {
+          "0": 1424.55050757,
+          "1": 1412.13050998,
+          "2": 1409.66374718,
+          "3": 1421.49852153
+        },
+        "0.8B-avx2-p32-dot4-avx2-64": {
+          "0": 1403.19951414,
+          "1": 1408.26964984,
+          "2": 1416.3724153,
+          "3": 1414.81331649
+        },
+        "0.8B-avx2-p32-dot4-avx2-16": {
+          "0": 1371.66720233,
+          "1": 1386.08597519,
+          "2": 1377.51541849,
+          "3": 1380.74000588
+        },
+        "0.8B-avx2-p64-attention-selected": {
+          "0": 1565.86343337,
+          "1": 1569.87858265,
+          "2": 1564.71891353,
+          "3": 1572.73332574
+        },
+        "0.8B-avx2-p64-dot4-avx2-64": {
+          "0": 1547.9642903,
+          "1": 1560.75485811,
+          "2": 1560.54779129,
+          "3": 1559.91064734
+        },
+        "0.8B-avx2-p64-dot4-avx2-16": {
+          "0": 1566.93892067,
+          "1": 1565.9478762,
+          "2": 1563.57533978,
+          "3": 1559.67377668
+        },
+        "0.8B-avx2-p512-attention-selected": {
+          "0": 1895.81871148,
+          "1": 1871.08054763,
+          "2": 1860.20504582,
+          "3": 1848.03396528
+        },
+        "0.8B-avx2-p512-dot4-avx2-64": {
+          "0": 1857.62771819,
+          "1": 1877.77400308,
+          "2": 1882.34892734,
+          "3": 1881.37911306
+        },
+        "0.8B-avx2-p512-dot4-avx2-16": {
+          "0": 1870.62064234,
+          "1": 1865.10278381,
+          "2": 1865.9070899,
+          "3": 1864.3947143
+        }
+      }
+    }
+  }
+}
