@@ -57,6 +57,39 @@ namespace {
   return _mm512_mul_ps(polynomial, _mm512_castsi512_ps(integer_exponent));
 }
 #endif
+float maximum_in_lanes(VEC v) noexcept {
+#if LANES == 8
+  auto half = _mm_max_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1));
+  half = _mm_max_ps(half, _mm_movehl_ps(half, half));
+  return _mm_cvtss_f32(_mm_max_ss(half, _mm_shuffle_ps(half, half, 1)));
+#else
+  return _mm512_reduce_max_ps(v);
+#endif
+}
+
+float sum_lanes(VEC v) noexcept {
+#if LANES == 8
+  auto half = _mm_add_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1));
+  half = _mm_add_ps(half, _mm_movehl_ps(half, half));
+  return _mm_cvtss_f32(_mm_add_ss(half, _mm_shuffle_ps(half, half, 1)));
+#else
+  return _mm512_reduce_add_ps(v);
+#endif
+}
+
+VEC sigmoid_lanes(VEC gate) noexcept {
+  const auto zero = SIMD(setzero_ps)();
+  const auto one = SIMD(set1_ps)(1.0F);
+  const auto exp = tile_exp(SIMD(min_ps)(gate, SIMD(sub_ps)(zero, gate)));
+  const auto denominator = SIMD(add_ps)(one, exp);
+#if LANES == 8
+  const auto numerator = _mm256_blendv_ps(exp, one, _mm256_cmp_ps(gate, zero, _CMP_GE_OQ));
+#else
+  const auto numerator = _mm512_mask_blend_ps(_mm512_cmp_ps_mask(gate, zero, _CMP_GE_OQ), exp, one);
+#endif
+  return SIMD(div_ps)(numerator, denominator);
+}
+
 using Clock = std::chrono::steady_clock;
 double tile_elapsed(Clock::time_point start) noexcept {
   return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
@@ -187,6 +220,50 @@ void pv(const float *q, const float *panel, float *out, int B, int stride, int c
       SIMD(storeu_ps)(out + 3 * 256 + col + 1 * LANES, a31);
   }
 }
+template <bool HalfKeys, bool HalfValues>
+void pack_kv(const TiledAttention & a, float * K, float * V, int B, int count,
+             std::size_t base, int kv_head) noexcept {
+  constexpr int D = 256;
+  const auto * key_rows = a.pages ? a.pages->keys : nullptr;
+  const auto * value_rows = a.pages ? a.pages->values : nullptr;
+  for (int d = 0; d < D; d += 8)
+    for (int k = 0; k < B; k += 8) {
+      __m256 x[8];
+      for (int j = 0; j < 8; ++j) {
+        const auto offset = (base + k + j) * a.kv_stride + kv_head * D + d;
+        if (k + j < count) {
+          x[j] = HalfKeys ? _mm256_cvtph_ps(_mm_loadu_si128(
+                                  reinterpret_cast<const __m128i *>(attention_cache_row(a.keys_f16, key_rows, base+k+j, a.kv_stride) + kv_head*D+d)))
+                            : _mm256_loadu_ps(a.keys + offset);
+          const auto v = HalfValues
+                             ? _mm256_cvtph_ps(_mm_loadu_si128(
+                                   reinterpret_cast<const __m128i *>(attention_cache_row(a.values_f16, value_rows, base+k+j, a.kv_stride) + kv_head*D+d)))
+                             : _mm256_loadu_ps(a.values + offset);
+          _mm256_storeu_ps(V + (k + j) * D + d, v);
+        } else {
+          x[j] = _mm256_setzero_ps();
+          _mm256_storeu_ps(V + (k + j) * D + d, x[j]);
+        }
+      }
+      const auto t0 = _mm256_unpacklo_ps(x[0], x[1]), t1 = _mm256_unpackhi_ps(x[0], x[1]);
+      const auto t2 = _mm256_unpacklo_ps(x[2], x[3]), t3 = _mm256_unpackhi_ps(x[2], x[3]);
+      const auto t4 = _mm256_unpacklo_ps(x[4], x[5]), t5 = _mm256_unpackhi_ps(x[4], x[5]);
+      const auto t6 = _mm256_unpacklo_ps(x[6], x[7]), t7 = _mm256_unpackhi_ps(x[6], x[7]);
+      const auto u0 = _mm256_shuffle_ps(t0, t2, 0x44), u1 = _mm256_shuffle_ps(t0, t2, 0xee);
+      const auto u2 = _mm256_shuffle_ps(t1, t3, 0x44), u3 = _mm256_shuffle_ps(t1, t3, 0xee);
+      const auto u4 = _mm256_shuffle_ps(t4, t6, 0x44), u5 = _mm256_shuffle_ps(t4, t6, 0xee);
+      const auto u6 = _mm256_shuffle_ps(t5, t7, 0x44), u7 = _mm256_shuffle_ps(t5, t7, 0xee);
+      _mm256_storeu_ps(K + (d + 0) * B + k, _mm256_permute2f128_ps(u0, u4, 0x20));
+      _mm256_storeu_ps(K + (d + 1) * B + k, _mm256_permute2f128_ps(u1, u5, 0x20));
+      _mm256_storeu_ps(K + (d + 2) * B + k, _mm256_permute2f128_ps(u2, u6, 0x20));
+      _mm256_storeu_ps(K + (d + 3) * B + k, _mm256_permute2f128_ps(u3, u7, 0x20));
+      _mm256_storeu_ps(K + (d + 4) * B + k, _mm256_permute2f128_ps(u0, u4, 0x31));
+      _mm256_storeu_ps(K + (d + 5) * B + k, _mm256_permute2f128_ps(u1, u5, 0x31));
+      _mm256_storeu_ps(K + (d + 6) * B + k, _mm256_permute2f128_ps(u2, u6, 0x31));
+      _mm256_storeu_ps(K + (d + 7) * B + k, _mm256_permute2f128_ps(u3, u7, 0x31));
+    }
+}
+
 // Compile profiling out of the throughput path, including all clock reads.
 template <bool Profile>
 void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
@@ -215,42 +292,16 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
         static_cast<int>(std::min<std::size_t>(B, end - base));
     if constexpr (Profile)
       start = Clock::now();
-    for (int d = 0; d < D; d += 8)
-      for (int k = 0; k < B; k += 8) {
-        __m256 x[8];
-        for (int j = 0; j < 8; ++j) {
-          const auto offset = (base + k + j) * a.kv_stride + kv_head * D + d;
-          if (k + j < count) {
-            x[j] = (a.keys_f16 || (a.pages && a.pages->keys)) ? _mm256_cvtph_ps(_mm_loadu_si128(
-                                    reinterpret_cast<const __m128i *>(attention_cache_row(a.keys_f16, a.pages ? a.pages->keys : nullptr, base+k+j, a.kv_stride) + kv_head*D+d)))
-                              : _mm256_loadu_ps(a.keys + offset);
-            const auto v = (a.values_f16 || (a.pages && a.pages->values))
-                               ? _mm256_cvtph_ps(_mm_loadu_si128(
-                                     reinterpret_cast<const __m128i *>(attention_cache_row(a.values_f16, a.pages ? a.pages->values : nullptr, base+k+j, a.kv_stride) + kv_head*D+d)))
-                               : _mm256_loadu_ps(a.values + offset);
-            _mm256_storeu_ps(V + (k + j) * D + d, v);
-          } else {
-            x[j] = _mm256_setzero_ps();
-            _mm256_storeu_ps(V + (k + j) * D + d, x[j]);
-          }
-        }
-        const auto t0 = _mm256_unpacklo_ps(x[0], x[1]), t1 = _mm256_unpackhi_ps(x[0], x[1]);
-        const auto t2 = _mm256_unpacklo_ps(x[2], x[3]), t3 = _mm256_unpackhi_ps(x[2], x[3]);
-        const auto t4 = _mm256_unpacklo_ps(x[4], x[5]), t5 = _mm256_unpackhi_ps(x[4], x[5]);
-        const auto t6 = _mm256_unpacklo_ps(x[6], x[7]), t7 = _mm256_unpackhi_ps(x[6], x[7]);
-        const auto u0 = _mm256_shuffle_ps(t0, t2, 0x44), u1 = _mm256_shuffle_ps(t0, t2, 0xee);
-        const auto u2 = _mm256_shuffle_ps(t1, t3, 0x44), u3 = _mm256_shuffle_ps(t1, t3, 0xee);
-        const auto u4 = _mm256_shuffle_ps(t4, t6, 0x44), u5 = _mm256_shuffle_ps(t4, t6, 0xee);
-        const auto u6 = _mm256_shuffle_ps(t5, t7, 0x44), u7 = _mm256_shuffle_ps(t5, t7, 0xee);
-        _mm256_storeu_ps(K + (d + 0) * B + k, _mm256_permute2f128_ps(u0, u4, 0x20));
-        _mm256_storeu_ps(K + (d + 1) * B + k, _mm256_permute2f128_ps(u1, u5, 0x20));
-        _mm256_storeu_ps(K + (d + 2) * B + k, _mm256_permute2f128_ps(u2, u6, 0x20));
-        _mm256_storeu_ps(K + (d + 3) * B + k, _mm256_permute2f128_ps(u3, u7, 0x20));
-        _mm256_storeu_ps(K + (d + 4) * B + k, _mm256_permute2f128_ps(u0, u4, 0x31));
-        _mm256_storeu_ps(K + (d + 5) * B + k, _mm256_permute2f128_ps(u1, u5, 0x31));
-        _mm256_storeu_ps(K + (d + 6) * B + k, _mm256_permute2f128_ps(u2, u6, 0x31));
-        _mm256_storeu_ps(K + (d + 7) * B + k, _mm256_permute2f128_ps(u3, u7, 0x31));
-      }
+    const bool half_keys = a.keys_f16 || (a.pages && a.pages->keys);
+    const bool half_values = a.values_f16 || (a.pages && a.pages->values);
+    if (half_keys) {
+      if (half_values) pack_kv<true, true>(a, K, V, B, count, base, kv_head);
+      else pack_kv<true, false>(a, K, V, B, count, base, kv_head);
+    } else if (half_values) {
+      pack_kv<false, true>(a, K, V, B, count, base, kv_head);
+    } else {
+      pack_kv<false, false>(a, K, V, B, count, base, kv_head);
+    }
     if constexpr (Profile) {
       times->pack_ms += tile_elapsed(start);
       start = Clock::now();
@@ -286,9 +337,12 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
         std::fill_n(s, B, 0.f);
         continue;
       }
-      float maximum = maxima[r];
-      for (int k = 0; k < valid; ++k)
-        maximum = std::max(maximum, s[k]);
+      auto maximum_lanes = SIMD(set1_ps)(maxima[r]);
+      int k = 0;
+      for (; k + LANES <= valid; k += LANES)
+        maximum_lanes = SIMD(max_ps)(SIMD(loadu_ps)(s + k), maximum_lanes);
+      float maximum = maximum_in_lanes(maximum_lanes);
+      for (; k < valid; ++k) maximum = std::max(maximum, s[k]);
       if (maximum != maxima[r]) {
         const float rescale = std::exp(maxima[r] - maximum);
         sums[r] *= rescale;
@@ -297,18 +351,21 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
                           SIMD(mul_ps)(SIMD(loadu_ps)(A + r * D + d), SIMD(set1_ps)(rescale)));
         maxima[r] = maximum;
       }
-      float sum = 0.f;
-      int k = 0;
-      for (; k + LANES <= valid; k += LANES)
-        SIMD(storeu_ps)(s + k,
-                        tile_exp(SIMD(sub_ps)(SIMD(loadu_ps)(s + k), SIMD(set1_ps)(maximum))));
-      for (; k < valid; ++k)
+      auto sum_vector = SIMD(setzero_ps)();
+      k = 0;
+      for (; k + LANES <= valid; k += LANES) {
+        const auto exp = tile_exp(SIMD(sub_ps)(SIMD(loadu_ps)(s + k), SIMD(set1_ps)(maximum)));
+        SIMD(storeu_ps)(s + k, exp);
+        sum_vector = SIMD(add_ps)(sum_vector, exp);
+      }
+      float sum = sum_lanes(sum_vector);
+      for (; k < valid; ++k) {
         s[k] = std::exp(s[k] - maximum);
-      for (k = 0; k < valid; ++k)
         sum += s[k];
+      }
       sums[r] += sum;
       // Never feed masked scores through an exp approximation.
-      std::fill(s + valid, s + B, 0.f);
+      if (valid < B) std::fill(s + valid, s + B, 0.f);
     }
     if constexpr (Profile) {
       times->softmax_ms += tile_elapsed(start);
@@ -336,16 +393,18 @@ void tile_impl(const TiledAttention &a, std::size_t task, float *scratch,
   if constexpr (Profile)
     start = Clock::now();
   for (int r = 0; r < rows; ++r) {
+    const auto offset = (first + r / group) * a.query_stride + (head + r % group) * D;
     if (a.partial_sums) {
       const auto row = (first+r/group)*a.heads+head+r%group;
       a.partial_maxima[row]=maxima[r];a.partial_sums[row]=sums[r];
+      std::copy_n(A + r * D, D, a.output + offset);
+      continue;
     }
-    for (int d = 0; d < D; ++d) {
-      const auto offset = (first + r / group) * a.query_stride + (head + r % group) * D + d;
-      if (a.partial_sums) {a.output[offset]=A[r*D+d];continue;}
-      const float g = a.gates[offset], e = std::exp(-std::abs(g));
-      const float gate = g >= 0 ? 1.f / (1.f + e) : e / (1.f + e);
-      a.output[offset] = (A[r * D + d] / sums[r]) * gate;
+    const auto sum = SIMD(set1_ps)(sums[r]);
+    for (int d = 0; d < D; d += LANES) {
+      const auto gate = sigmoid_lanes(SIMD(loadu_ps)(a.gates + offset + d));
+      const auto value = SIMD(div_ps)(SIMD(loadu_ps)(A + r * D + d), sum);
+      SIMD(storeu_ps)(a.output + offset + d, SIMD(mul_ps)(value, gate));
     }
   }
   if constexpr (Profile)

@@ -1,0 +1,2812 @@
+{
+  "runner": "scripts/benchmark-inference-seq.ps1",
+  "machine": "Ryzen 9 9955HX3D",
+  "cpus": "0-7",
+  "compiler": "GCC 16.2.1",
+  "series": {
+    "attention-local-screen": {
+      "utc": "2026-12-01T09:20:05.6569862Z",
+      "git_revision": "fe13da947d1cb29075a1bac42fef6c9a803655ec",
+      "git_diff_sha256": "7B3245D87BF019600529A59260057238BBEB4D27BE2C92E4A91E042D0A97EC9B",
+      "affinity": 255,
+      "matrix": [
+        {
+          "name": "0.8B-avx512-vnni-p512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p512-attention-vec",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-vec/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p512-attention-wide",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-wide/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p4096-attention-vec",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-vec/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p4096-attention-wide",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-wide/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-attention-vec",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-vec/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-attention-wide",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-wide/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p4096-attention-vec",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-vec/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p4096-attention-wide",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-wide/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c512-attention-split",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-split/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c4096-attention-split",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-split/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1c512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1c4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1c512-attention-split",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-split/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-d1c4096-attention-split",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-split/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        }
+      ],
+      "binaries": {
+        "benchmarks/cpu-performance-2026-12-01/attention-split/qwen35_cpu_bench": "AD90A58D0F273625324736B88FBEDD410448BA8AD31C2608C079CC4853535D43",
+        "benchmarks/cpu-performance-2026-12-01/attention-vec/qwen35_cpu_bench": "23A602DD5AD0CB9252993A8C41AABD11E6528559EB79335D035B5F7F9A080C3F",
+        "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench": "5EEABF547B2A3C9F717372E90BC393066D066DC25DEA0813B68990271F466DF2",
+        "benchmarks/cpu-performance-2026-12-01/attention-wide/qwen35_cpu_bench": "F190D89D5C65ADD6DF595E1AB3435A9CCEF86E03F6FB97905905EB42461EAC41"
+      },
+      "inputs": {
+        "models/qwen3.5-0.8b-linux/model.q35h": {
+          "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A",
+          "bytes": 424964864
+        },
+        "models/qwen3.5-0.8b-linux/tokenizer.json": {
+          "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+          "bytes": 12807982
+        },
+        "models/qwen3.5-0.8b-linux/config.json": {
+          "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204",
+          "bytes": 2907
+        },
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+          "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81",
+          "bytes": 2311
+        },
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+          "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435",
+          "bytes": 18715
+        },
+        "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+          "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+          "bytes": 16709
+        }
+      },
+      "raw_metadata_sha256": "da2eb676c48c73d1a1ce375f736b37afd2f11e2447a942c6983068c3f392d3d5",
+      "raw_results_sha256": "3a7e947932a22433c690ede221e4e6db2042e7ae0f687e0d7a35b0848eea9170",
+      "tokens_per_second_by_round": {
+        "0.8B-avx512-vnni-p512-gate-final": {
+          "0": 1146.55712108,
+          "1": 3492.25637167,
+          "2": 3520.76342034,
+          "3": 3519.72608832
+        },
+        "0.8B-avx512-vnni-p512-attention-vec": {
+          "0": 1558.92366223,
+          "1": 3528.34731777,
+          "2": 3546.15703274,
+          "3": 3550.60665097
+        },
+        "0.8B-avx512-vnni-p512-attention-wide": {
+          "0": 3429.34460034,
+          "1": 3417.05156382,
+          "2": 3504.80155074,
+          "3": 3334.87610434
+        },
+        "0.8B-avx512-vnni-p4096-gate-final": {
+          "0": 3069.20053999,
+          "1": 2993.71528604,
+          "2": 2841.16643289,
+          "3": 2829.86561548
+        },
+        "0.8B-avx512-vnni-p4096-attention-vec": {
+          "0": 3157.12561019,
+          "1": 3072.17418383,
+          "2": 3074.61589781,
+          "3": 3041.26328481
+        },
+        "0.8B-avx512-vnni-p4096-attention-wide": {
+          "0": 3190.37928664,
+          "1": 3156.76753589,
+          "2": 2988.54685675,
+          "3": 2901.44623501
+        },
+        "0.8B-avx2-p512-gate-final": {
+          "0": 1826.03972232,
+          "1": 1792.62106612,
+          "2": 1774.15746163,
+          "3": 1787.08300107
+        },
+        "0.8B-avx2-p512-attention-vec": {
+          "0": 1848.25940459,
+          "1": 1779.50925264,
+          "2": 1812.59558012,
+          "3": 1813.75606017
+        },
+        "0.8B-avx2-p512-attention-wide": {
+          "0": 1826.7404931,
+          "1": 1746.039818,
+          "2": 1821.8411375,
+          "3": 1817.4445527
+        },
+        "0.8B-avx2-p4096-gate-final": {
+          "0": 1537.21420784,
+          "1": 1501.292276,
+          "2": 1520.50785414,
+          "3": 1500.0936339
+        },
+        "0.8B-avx2-p4096-attention-vec": {
+          "0": 1551.1698147,
+          "1": 1504.12446995,
+          "2": 1522.61797159,
+          "3": 1475.70291698
+        },
+        "0.8B-avx2-p4096-attention-wide": {
+          "0": 1519.12397185,
+          "1": 1488.75432258,
+          "2": 1498.47236084,
+          "3": 1526.10973454
+        },
+        "0.8B-avx512-vnni-d1c512-gate-final": {
+          "0": 104.806517021,
+          "1": 105.699692409,
+          "2": 98.3853556534,
+          "3": 91.593826253
+        },
+        "0.8B-avx512-vnni-d1c4096-gate-final": {
+          "0": 82.9795436741,
+          "1": 76.1383194023,
+          "2": 74.6613419566,
+          "3": 79.0123698705
+        },
+        "0.8B-avx512-vnni-d1c512-attention-split": {
+          "0": 95.4189836465,
+          "1": 95.9337071941,
+          "2": 92.4538333932,
+          "3": 99.6975472394
+        },
+        "0.8B-avx512-vnni-d1c4096-attention-split": {
+          "0": 86.2182311599,
+          "1": 81.9897036318,
+          "2": 85.068981643,
+          "3": 82.9909245035
+        },
+        "0.8B-avx2-d1c512-gate-final": {
+          "0": 103.297305264,
+          "1": 104.552917886,
+          "2": 105.565169253,
+          "3": 103.638596054
+        },
+        "0.8B-avx2-d1c4096-gate-final": {
+          "0": 86.989476213,
+          "1": 88.7037344424,
+          "2": 83.6290785315,
+          "3": 86.7479901785
+        },
+        "0.8B-avx2-d1c512-attention-split": {
+          "0": 104.463698499,
+          "1": 110.603772375,
+          "2": 105.350816532,
+          "3": 103.749851301
+        },
+        "0.8B-avx2-d1c4096-attention-split": {
+          "0": 92.5974215374,
+          "1": 88.8248379151,
+          "2": 89.9914934135,
+          "3": 85.0361947029
+        }
+      }
+    },
+    "attention-verify-screen": {
+      "utc": "2026-12-01T09:23:36.4633501Z",
+      "git_revision": "fe13da947d1cb29075a1bac42fef6c9a803655ec",
+      "git_diff_sha256": "E84B71FCE56FF5B1E258257682259B408FE7BACF9F3B0092FF6D6D029C91C9C4",
+      "affinity": 1,
+      "matrix": [
+        {
+          "name": "synthetic-verify5-c512-verify-baseline",
+          "executable": "benchmarks/cpu-performance-2026-12-01/verify-baseline/verify5",
+          "args": [
+            "--position",
+            "512"
+          ]
+        },
+        {
+          "name": "synthetic-verify5-c512-verify-tiled",
+          "executable": "benchmarks/cpu-performance-2026-12-01/verify-tiled/verify5",
+          "args": [
+            "--position",
+            "512"
+          ]
+        },
+        {
+          "name": "synthetic-verify5-c4096-verify-baseline",
+          "executable": "benchmarks/cpu-performance-2026-12-01/verify-baseline/verify5",
+          "args": [
+            "--position",
+            "4096"
+          ]
+        },
+        {
+          "name": "synthetic-verify5-c4096-verify-tiled",
+          "executable": "benchmarks/cpu-performance-2026-12-01/verify-tiled/verify5",
+          "args": [
+            "--position",
+            "4096"
+          ]
+        }
+      ],
+      "binaries": {
+        "benchmarks/cpu-performance-2026-12-01/verify-tiled/verify5": "61F18755C77335D63A29852047804117B626799B6C85AF916D8BA9D6C3BD952F",
+        "benchmarks/cpu-performance-2026-12-01/verify-baseline/verify5": "860C589ED4270D2A2F06022B05F60055D086C8436294A85EDE1EE7FEE8C08814"
+      },
+      "inputs": {},
+      "raw_metadata_sha256": "9f4ba9ca10014d5b128dcb1039c6542fbc2c4b7da8d16bfef42e17cc6e9eebd2",
+      "raw_results_sha256": "78111c3fcc429281b9b99dfb7e0f4277c753c37db181b9c9552ff6d7a9adec08",
+      "tokens_per_second_by_round": {
+        "synthetic-verify5-c512-verify-baseline": {
+          "0": 9610.39,
+          "1": 13048.9,
+          "2": 12753.9,
+          "3": 12994.9
+        },
+        "synthetic-verify5-c512-verify-tiled": {
+          "0": 4889.33,
+          "1": 5273.54,
+          "2": 5177.2,
+          "3": 5474.34
+        },
+        "synthetic-verify5-c4096-verify-baseline": {
+          "0": 1665.26,
+          "1": 1651.97,
+          "2": 1646.36,
+          "3": 1477.32
+        },
+        "synthetic-verify5-c4096-verify-tiled": {
+          "0": 703.589,
+          "1": 701.119,
+          "2": 712.137,
+          "3": 693.452
+        }
+      }
+    },
+    "attention-confirm": {
+      "utc": "2026-12-01T09:27:08.4171834Z",
+      "git_revision": "fe13da947d1cb29075a1bac42fef6c9a803655ec",
+      "git_diff_sha256": "449ED57DA5F7F97CEB2867265937A1B0193B0B4503AAD4911159822D0251C026",
+      "affinity": 255,
+      "matrix": [
+        {
+          "name": "0.8B-avx512-vnni-p512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p512-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-p4096-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p512-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx2-p4096-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx2",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "1",
+            "--cpu-batch-full-logits",
+            "--forced-output-tokens",
+            "303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c512-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c512-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c2048-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "benchmarks/cpu-performance-2026-12-01/prompt-2048.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c2048-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "benchmarks/cpu-performance-2026-12-01/prompt-2048.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c4096-gate-final",
+          "executable": "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        },
+        {
+          "name": "0.8B-avx512-vnni-d1c4096-attention-selected",
+          "executable": "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench",
+          "args": [
+            "--hf-model-dir",
+            "models/qwen3.5-0.8b-linux",
+            "--cpu-q4-h128",
+            "models/qwen3.5-0.8b-linux/model.q35h",
+            "--cpu-isa",
+            "avx512-vnni",
+            "--cpu-isa-strict",
+            "--prompt-tokens-file",
+            "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+            "--cpu-threads",
+            "8",
+            "--cpu-batch",
+            "1",
+            "--max-context",
+            "8192",
+            "--max-new-tokens",
+            "129",
+            "--forced-output-tokens",
+            "303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303,22461,4843,57900,303"
+          ]
+        }
+      ],
+      "binaries": {
+        "benchmarks/cpu-performance-2026-12-01/gate-final/qwen35_cpu_bench": "5EEABF547B2A3C9F717372E90BC393066D066DC25DEA0813B68990271F466DF2",
+        "benchmarks/cpu-performance-2026-12-01/attention-selected/qwen35_cpu_bench": "548AF82B61FBBD93FC2842FE15FA3A0265FFA7007A69361EA6C09C9BB1B451EA"
+      },
+      "inputs": {
+        "models/qwen3.5-0.8b-linux/model.q35h": {
+          "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A",
+          "bytes": 424964864
+        },
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+          "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435",
+          "bytes": 18715
+        },
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+          "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81",
+          "bytes": 2311
+        },
+        "models/qwen3.5-0.8b-linux/config.json": {
+          "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204",
+          "bytes": 2907
+        },
+        "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+          "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+          "bytes": 16709
+        },
+        "models/qwen3.5-0.8b-linux/tokenizer.json": {
+          "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+          "bytes": 12807982
+        },
+        "benchmarks/cpu-performance-2026-12-01/prompt-2048.csv": {
+          "sha256": "48B54FA209A28077398DD1E82797F7F28E2B6276E71568DECCEB4D7378A0D4DF",
+          "bytes": 9358
+        }
+      },
+      "raw_metadata_sha256": "de25244eec737cf0d330d0d4659dabe62eb3dabafd6cf33fa4268f8a1e00c2c2",
+      "raw_results_sha256": "468f6ce9c1b867243ee5b286306722a272dd766706a51bcd78cf2a43cc5ce6ec",
+      "tokens_per_second_by_round": {
+        "0.8B-avx512-vnni-p512-gate-final": {
+          "0": 1596.16524293,
+          "1": 3592.6768391,
+          "2": 3590.35066611,
+          "3": 3585.39744092
+        },
+        "0.8B-avx512-vnni-p512-attention-selected": {
+          "0": 1596.76341047,
+          "1": 3626.95226196,
+          "2": 3635.4279526,
+          "3": 3600.30132553
+        },
+        "0.8B-avx512-vnni-p4096-gate-final": {
+          "0": 3131.33745844,
+          "1": 3055.3884093,
+          "2": 3055.17586372,
+          "3": 3052.03465597
+        },
+        "0.8B-avx512-vnni-p4096-attention-selected": {
+          "0": 3224.76753988,
+          "1": 3156.89242188,
+          "2": 3159.98069116,
+          "3": 3156.5057502
+        },
+        "0.8B-avx2-p512-gate-final": {
+          "0": 1869.31237067,
+          "1": 1857.84112497,
+          "2": 1859.52282741,
+          "3": 1847.2574737
+        },
+        "0.8B-avx2-p512-attention-selected": {
+          "0": 1889.03142426,
+          "1": 1868.73648211,
+          "2": 1875.2424836,
+          "3": 1857.29690655
+        },
+        "0.8B-avx2-p4096-gate-final": {
+          "0": 1577.41644547,
+          "1": 1565.59886617,
+          "2": 1563.16350669,
+          "3": 1565.72544674
+        },
+        "0.8B-avx2-p4096-attention-selected": {
+          "0": 1610.33736002,
+          "1": 1590.70739189,
+          "2": 1574.61317242,
+          "3": 1593.1194955
+        },
+        "0.8B-avx512-vnni-d1c512-gate-final": {
+          "0": 122.11982422,
+          "1": 121.66730325,
+          "2": 121.355184725,
+          "3": 120.980962681
+        },
+        "0.8B-avx512-vnni-d1c512-attention-selected": {
+          "0": 119.829044508,
+          "1": 122.106638834,
+          "2": 121.550737048,
+          "3": 121.745692114
+        },
+        "0.8B-avx512-vnni-d1c2048-gate-final": {
+          "0": 110.439162529,
+          "1": 110.287974896,
+          "2": 109.627525613,
+          "3": 110.18626907
+        },
+        "0.8B-avx512-vnni-d1c2048-attention-selected": {
+          "0": 114.146924772,
+          "1": 113.938271531,
+          "2": 114.021618228,
+          "3": 114.049641609
+        },
+        "0.8B-avx512-vnni-d1c4096-gate-final": {
+          "0": 97.1018822033,
+          "1": 96.2150004284,
+          "2": 96.0692130165,
+          "3": 96.056380821
+        },
+        "0.8B-avx512-vnni-d1c4096-attention-selected": {
+          "0": 105.791993102,
+          "1": 106.138054225,
+          "2": 105.559656044,
+          "3": 105.605022892
+        }
+      }
+    }
+  },
+  "quality": {
+    "frozen": {
+      "inputs": {
+        "build-llama-refresh/bin/llama-fixed-cpu-bench": "350c52a1dadfb0593e0056a9dc1c48bd15fbed5d4e5035c0e303536e36618601",
+        "models/ik-comparison/Qwen3.5-0.8B-BF16.gguf": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+        "models/qwen3.5-0.8b-linux/model.q35h": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a"
+      },
+      "construction": "frozen WikiText windows",
+      "metrics": {
+        "gate-final": {
+          "perplexity": 15.796494708693714,
+          "kl_from_bf16": 0.06011856839742654
+        },
+        "attention-selected": {
+          "perplexity": 15.800351086252842,
+          "kl_from_bf16": 0.060208251932901906
+        }
+      },
+      "scored_tokens": 8192,
+      "windows": [
+        {
+          "window": 0,
+          "prompt_sha256": "c10cf2d88d85314d71b855cbdfcd4182602f9cd09d78ab68163ba5d2a5760271",
+          "targets_sha256": "f23e0133af046788818f5c7ac9ab050e076e0ee0d7e6218ce3695f2c56cf3ed0",
+          "teacher_logits_sha256": "cd17fc8bbdb5ee844c843f61d34b954dbe01ba61592bd624831e76f2a1ef4a37",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.041192634217333865,
+                "median": 0.0245835202012558,
+                "p95": 0.1344493695787885,
+                "p99": 0.24216606934806603,
+                "max": 1.0718172945521398
+              },
+              "target_nll": {
+                "teacher_perplexity": 7.464864540798339,
+                "candidate_perplexity": 7.813998276140584,
+                "teacher_mean": 2.0102072849187236,
+                "candidate_mean": 2.0559167760212067,
+                "delta_mean": 0.045709491102483374,
+                "delta_p95": 0.5604972399810603,
+                "perplexity_ratio": 1.046770270704056
+              },
+              "agreement": {
+                "top1": 0.908203125,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.876171875,
+                "top10_overlap": 0.876171875
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41885961131380034,
+                "centered_cosine_mean": 0.9849762305254786
+              },
+              "argmax_flips": 47,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-00/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-00/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.04099582814877244,
+                "median": 0.02404482396398836,
+                "p95": 0.13707137531561617,
+                "p99": 0.2400040618748385,
+                "max": 1.0216166919965575
+              },
+              "target_nll": {
+                "teacher_perplexity": 7.464864540798339,
+                "candidate_perplexity": 7.823239019678315,
+                "teacher_mean": 2.0102072849187236,
+                "candidate_mean": 2.057098665691177,
+                "delta_mean": 0.046891380772453806,
+                "delta_p95": 0.5633547509263745,
+                "perplexity_ratio": 1.0480081690593748
+              },
+              "agreement": {
+                "top1": 0.9140625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8753906250000001,
+                "top10_overlap": 0.8767578125000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41891274538420065,
+                "centered_cosine_mean": 0.9849743221770921
+              },
+              "argmax_flips": 44,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-00/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-00/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 1,
+          "prompt_sha256": "1de734edb324f69f2423643c77f3c448326e09b14e0df7006062a9c11a18453d",
+          "targets_sha256": "85a44e5c68411a12ca1fea0879a373f2ec4b4ebaec9c515e10e4186b3a21caf8",
+          "teacher_logits_sha256": "9bd77c2afff87104c0052c070182d537d9dbb385f7b0fb5d510e41bcb822eabd",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05243632966705647,
+                "median": 0.04189286004086639,
+                "p95": 0.13122788215394068,
+                "p99": 0.2421812094717453,
+                "max": 0.5847011882304535
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.275150054386854,
+                "candidate_perplexity": 14.229592362162899,
+                "teacher_mean": 2.5858938705960846,
+                "candidate_mean": 2.655323765322008,
+                "delta_mean": 0.0694298947259234,
+                "delta_p95": 0.6935475438695452,
+                "perplexity_ratio": 1.0718969129437932
+              },
+              "agreement": {
+                "top1": 0.89453125,
+                "teacher_top1_in_candidate_top5": 0.994140625,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8671875000000001,
+                "top10_overlap": 0.8695312500000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4124361304678269,
+                "centered_cosine_mean": 0.9860642986920333
+              },
+              "argmax_flips": 54,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-01/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-01/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05231275964614013,
+                "median": 0.04155453307122562,
+                "p95": 0.13442574664131177,
+                "p99": 0.24113515432809252,
+                "max": 0.5969140787570064
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.275150054386854,
+                "candidate_perplexity": 14.21103468537083,
+                "teacher_mean": 2.5858938705960846,
+                "candidate_mean": 2.6540187533477795,
+                "delta_mean": 0.06812488275169479,
+                "delta_p95": 0.696706794706442,
+                "perplexity_ratio": 1.0704989869907122
+              },
+              "agreement": {
+                "top1": 0.89453125,
+                "teacher_top1_in_candidate_top5": 0.994140625,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8679687500000002,
+                "top10_overlap": 0.8693359375000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41253519460018073,
+                "centered_cosine_mean": 0.9860612433734335
+              },
+              "argmax_flips": 54,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-01/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-01/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 2,
+          "prompt_sha256": "d7d2eb32081537cce2308806625c98e6d58f3369d6254d4794147181ed325c0f",
+          "targets_sha256": "b8555197fecb828a5cd7464cf3aebed1a6ae98d97c964361009966fd770a9141",
+          "teacher_logits_sha256": "cd0885c11dea4b8c6e35b3a625030e5ff8de2c17d6646fe8840e3ca8c7f3045d",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06464421090167147,
+                "median": 0.046417331307404885,
+                "p95": 0.1792135981887823,
+                "p99": 0.2794341193809241,
+                "max": 1.135690064535467
+              },
+              "target_nll": {
+                "teacher_perplexity": 18.42819039953601,
+                "candidate_perplexity": 20.42699106019789,
+                "teacher_mean": 2.9138815790984376,
+                "candidate_mean": 3.0168571175224876,
+                "delta_mean": 0.1029755384240499,
+                "delta_p95": 0.8790254886396398,
+                "perplexity_ratio": 1.1084642939608547
+              },
+              "agreement": {
+                "top1": 0.85546875,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8414062500000001,
+                "top10_overlap": 0.8615234375000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41854211690582366,
+                "centered_cosine_mean": 0.9852991507555575
+              },
+              "argmax_flips": 74,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-02/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-02/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06525788327572224,
+                "median": 0.04577467384142343,
+                "p95": 0.18794360984733535,
+                "p99": 0.30117614845107243,
+                "max": 1.1889791248052333
+              },
+              "target_nll": {
+                "teacher_perplexity": 18.42819039953601,
+                "candidate_perplexity": 20.459007056774613,
+                "teacher_mean": 2.9138815790984376,
+                "candidate_mean": 3.0184232283963834,
+                "delta_mean": 0.10454164929794604,
+                "delta_p95": 0.8908030604841248,
+                "perplexity_ratio": 1.110201632021869
+              },
+              "agreement": {
+                "top1": 0.85546875,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.841015625,
+                "top10_overlap": 0.8611328125000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4188060359502399,
+                "centered_cosine_mean": 0.985283047518517
+              },
+              "argmax_flips": 74,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-02/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-02/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 3,
+          "prompt_sha256": "5025123cf1485475e1451228811c91c18f379bc8276900bf3a1972efbab769a1",
+          "targets_sha256": "28e13a33c1da5e2363fea8e1a0e79295661167f1e1e2e348d1d901e082f5f63c",
+          "teacher_logits_sha256": "e0f9e52a5ceb712f08129573151c6fdc69aa9eb58fc260bdaa23b3f40f308e83",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06307595569943138,
+                "median": 0.04463503965884305,
+                "p95": 0.19621954064713823,
+                "p99": 0.31197410369111667,
+                "max": 0.987598992375135
+              },
+              "target_nll": {
+                "teacher_perplexity": 10.831428909518518,
+                "candidate_perplexity": 12.226981434995865,
+                "teacher_mean": 2.382451992246666,
+                "candidate_mean": 2.503645102799558,
+                "delta_mean": 0.12119311055289195,
+                "delta_p95": 0.87606551662778,
+                "perplexity_ratio": 1.1288428827936963
+              },
+              "agreement": {
+                "top1": 0.83984375,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8574218750000001,
+                "top10_overlap": 0.8578125000000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4443800270560099,
+                "centered_cosine_mean": 0.9849167625516039
+              },
+              "argmax_flips": 82,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-03/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-03/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06315568070188182,
+                "median": 0.043958160750855284,
+                "p95": 0.19193766270039223,
+                "p99": 0.31958793430833726,
+                "max": 1.0151541824121515
+              },
+              "target_nll": {
+                "teacher_perplexity": 10.831428909518518,
+                "candidate_perplexity": 12.221167380559073,
+                "teacher_mean": 2.382451992246666,
+                "candidate_mean": 2.5031694795047015,
+                "delta_mean": 0.12071748725803601,
+                "delta_p95": 0.866766787503502,
+                "perplexity_ratio": 1.1283061064841846
+              },
+              "agreement": {
+                "top1": 0.841796875,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.85703125,
+                "top10_overlap": 0.856640625
+              },
+              "logits": {
+                "centered_rmse_mean": 0.44424905785258406,
+                "centered_cosine_mean": 0.98492529186712
+              },
+              "argmax_flips": 81,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-03/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-03/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 4,
+          "prompt_sha256": "b3d27ce64eb755cfab413bef6528a624872ec4e6217fa2d78f1579ebe41e27a6",
+          "targets_sha256": "f1a17840764aca04f158bdb301073fb4a7eb357ffb079e1f60e75032993513fd",
+          "teacher_logits_sha256": "a88d466c11bd4c3cb280f7794df8d8f4100bd23aed1ed8388bf65394c84dff9b",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.07506682861697637,
+                "median": 0.04347111456040173,
+                "p95": 0.19248793079693607,
+                "p99": 0.5452130935229812,
+                "max": 4.108607591006434
+              },
+              "target_nll": {
+                "teacher_perplexity": 11.115850529028974,
+                "candidate_perplexity": 12.411039550216245,
+                "teacher_mean": 2.4083720653189076,
+                "candidate_mean": 2.5185863628489575,
+                "delta_mean": 0.11021429753004985,
+                "delta_p95": 0.8590631515931064,
+                "perplexity_ratio": 1.1165173117257101
+              },
+              "agreement": {
+                "top1": 0.87109375,
+                "teacher_top1_in_candidate_top5": 0.9921875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8453125000000001,
+                "top10_overlap": 0.8646484375000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.44884779035954614,
+                "centered_cosine_mean": 0.982922339659744
+              },
+              "argmax_flips": 66,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-04/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-04/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.07541624284825377,
+                "median": 0.044217225780618985,
+                "p95": 0.19489817298402015,
+                "p99": 0.5747028752655069,
+                "max": 4.162591317813864
+              },
+              "target_nll": {
+                "teacher_perplexity": 11.115850529028974,
+                "candidate_perplexity": 12.426117297433432,
+                "teacher_mean": 2.4083720653189076,
+                "candidate_mean": 2.5198004912745144,
+                "delta_mean": 0.1114284259556068,
+                "delta_p95": 0.8744428219308188,
+                "perplexity_ratio": 1.1178737303981108
+              },
+              "agreement": {
+                "top1": 0.865234375,
+                "teacher_top1_in_candidate_top5": 0.98828125,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.84296875,
+                "top10_overlap": 0.8656250000000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4489547450410877,
+                "centered_cosine_mean": 0.9829161822211318
+              },
+              "argmax_flips": 69,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-04/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-04/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 5,
+          "prompt_sha256": "ecd6829b6334ef157da5489cae1bc27d242d4d1120e15b905ce9d42c89958e8f",
+          "targets_sha256": "1724f43880678f25262ca8a9ef7af7a7c6301d0001cf18b0c649a400f8ae03b0",
+          "teacher_logits_sha256": "85e4d0bb69218c5abfb0d121fd68e5f488e4f95e5c194ff751f3f9c14c361275",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.0602219520444866,
+                "median": 0.04214379104725477,
+                "p95": 0.16370175475707158,
+                "p99": 0.40031673135392987,
+                "max": 0.6444610059963581
+              },
+              "target_nll": {
+                "teacher_perplexity": 16.680826644231473,
+                "candidate_perplexity": 17.80243094847345,
+                "teacher_mean": 2.814259954709277,
+                "candidate_mean": 2.879335018112145,
+                "delta_mean": 0.06507506340286819,
+                "delta_p95": 0.69737668404462,
+                "perplexity_ratio": 1.067239131978501
+              },
+              "agreement": {
+                "top1": 0.8515625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8660156250000002,
+                "top10_overlap": 0.8824218750000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4106923089382366,
+                "centered_cosine_mean": 0.9861710454825959
+              },
+              "argmax_flips": 76,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-05/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-05/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.0600953572196191,
+                "median": 0.04133208630673353,
+                "p95": 0.16455882193625807,
+                "p99": 0.3979045934233943,
+                "max": 0.6336104941444709
+              },
+              "target_nll": {
+                "teacher_perplexity": 16.680826644231473,
+                "candidate_perplexity": 17.82895412291975,
+                "teacher_mean": 2.814259954709277,
+                "candidate_mean": 2.88082377187751,
+                "delta_mean": 0.06656381716823265,
+                "delta_p95": 0.6960661932760686,
+                "perplexity_ratio": 1.068829171549799
+              },
+              "agreement": {
+                "top1": 0.84765625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8656250000000001,
+                "top10_overlap": 0.8841796875000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4110493911249027,
+                "centered_cosine_mean": 0.9861484301474118
+              },
+              "argmax_flips": 78,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-05/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-05/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 6,
+          "prompt_sha256": "fba9fcf6a66f20021d5e050c0ae56cfdabec3a3d4af3c8d0da7a4e7a2601a6cc",
+          "targets_sha256": "ef4adf57e23ada1cbd039d1dc63455c91dc8e7c49750ff54b7f423a8e0acb3fc",
+          "teacher_logits_sha256": "e1927e08fb7c32839662890c5a2f0f293036239860565bc6c80b531454ef8503",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06319210000385278,
+                "median": 0.04318966926149051,
+                "p95": 0.17407387334955612,
+                "p99": 0.4249551977673672,
+                "max": 1.1748355350241817
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.344618676072932,
+                "candidate_perplexity": 14.193531143871281,
+                "teacher_mean": 2.5132202333830858,
+                "candidate_mean": 2.6527863075628084,
+                "delta_mean": 0.1395660741797231,
+                "delta_p95": 0.934839057489299,
+                "perplexity_ratio": 1.1497747736333102
+              },
+              "agreement": {
+                "top1": 0.865234375,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8679687500000002,
+                "top10_overlap": 0.8726562500000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.42840442092604497,
+                "centered_cosine_mean": 0.9846697752948748
+              },
+              "argmax_flips": 69,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-06/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-06/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06332484605501307,
+                "median": 0.04279403910111354,
+                "p95": 0.17755075951998098,
+                "p99": 0.4304430634738684,
+                "max": 1.179449594693405
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.344618676072932,
+                "candidate_perplexity": 14.196750123743378,
+                "teacher_mean": 2.5132202333830858,
+                "candidate_mean": 2.653013073888619,
+                "delta_mean": 0.13979284050553334,
+                "delta_p95": 0.9276837298152406,
+                "perplexity_ratio": 1.1500355333988859
+              },
+              "agreement": {
+                "top1": 0.869140625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8703125,
+                "top10_overlap": 0.8744140625000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.42833776351241004,
+                "centered_cosine_mean": 0.9846770340587307
+              },
+              "argmax_flips": 67,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-06/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-06/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 7,
+          "prompt_sha256": "6e2bc67239a06bb0dc09cd70e6681f4e3d30cd899c81c2fec95a13a3537eb0a6",
+          "targets_sha256": "88d4922c6debea8ef8293da12ad6eabc63124d1d003f4b2fbdde6a5ea869ba56",
+          "teacher_logits_sha256": "9dc8915dfe51b9511fe36bdcf4bc8947a10f26ca84ba97b025e892e1d6e7aab9",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06520090234969098,
+                "median": 0.0418356509271606,
+                "p95": 0.16489083032412474,
+                "p99": 0.3442748419096479,
+                "max": 3.1278521218804167
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.798695576713513,
+                "candidate_perplexity": 13.803954873285843,
+                "teacher_mean": 2.5493432576633346,
+                "candidate_mean": 2.6249551361262293,
+                "delta_mean": 0.07561187846289423,
+                "delta_p95": 0.7657951710624281,
+                "perplexity_ratio": 1.0785438868005686
+              },
+              "agreement": {
+                "top1": 0.87890625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8558593750000001,
+                "top10_overlap": 0.8595703125000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.42697150940236717,
+                "centered_cosine_mean": 0.9856725594970372
+              },
+              "argmax_flips": 62,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-07/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-07/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06513680592808749,
+                "median": 0.042612770038523165,
+                "p95": 0.16528787391730201,
+                "p99": 0.34200420405736254,
+                "max": 3.1539171070276106
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.798695576713513,
+                "candidate_perplexity": 13.801205038372048,
+                "teacher_mean": 2.5493432576633346,
+                "candidate_mean": 2.624755909972011,
+                "delta_mean": 0.07541265230867585,
+                "delta_p95": 0.7780027089110506,
+                "perplexity_ratio": 1.0783290340526994
+              },
+              "agreement": {
+                "top1": 0.87109375,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8578125000000001,
+                "top10_overlap": 0.8595703125000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4268981012877713,
+                "centered_cosine_mean": 0.9856740328610709
+              },
+              "argmax_flips": 66,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-07/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-07/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 8,
+          "prompt_sha256": "6a71717bc61943470b48955d2534d925f524bf9d8f16e8cf8e68a412a30558aa",
+          "targets_sha256": "35b630249a2d0ff838b675a659c5303615d26bdd8a96ba506d5ab14961373d7f",
+          "teacher_logits_sha256": "2d97b82b33ba29a8fc164dd343709caf5a8f9f3f21c34d360498235075fb2e67",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06198910898193298,
+                "median": 0.0481245688769347,
+                "p95": 0.14783884867352953,
+                "p99": 0.2648847146473063,
+                "max": 0.967055818362058
+              },
+              "target_nll": {
+                "teacher_perplexity": 31.548902249758076,
+                "candidate_perplexity": 34.82305949663457,
+                "teacher_mean": 3.4515387943964164,
+                "candidate_mean": 3.550279796552262,
+                "delta_mean": 0.09874100215584548,
+                "delta_p95": 0.7815382252130826,
+                "perplexity_ratio": 1.1037803857946151
+              },
+              "agreement": {
+                "top1": 0.86328125,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8648437500000001,
+                "top10_overlap": 0.8675781250000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4048079474731049,
+                "centered_cosine_mean": 0.9870652159889965
+              },
+              "argmax_flips": 70,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-08/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-08/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06227970044562993,
+                "median": 0.04882645226406209,
+                "p95": 0.1540599324983034,
+                "p99": 0.26842900610071235,
+                "max": 1.1565803527167422
+              },
+              "target_nll": {
+                "teacher_perplexity": 31.548902249758076,
+                "candidate_perplexity": 34.71977908503242,
+                "teacher_mean": 3.4515387943964164,
+                "candidate_mean": 3.547309527013624,
+                "delta_mean": 0.09577073261720712,
+                "delta_p95": 0.7689665532969652,
+                "perplexity_ratio": 1.1005067247719733
+              },
+              "agreement": {
+                "top1": 0.87109375,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8605468750000002,
+                "top10_overlap": 0.8664062500000003
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4048659474371339,
+                "centered_cosine_mean": 0.9870566772071039
+              },
+              "argmax_flips": 66,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-08/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-08/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 9,
+          "prompt_sha256": "82cd592bfb6aa9e80cbb370492cbdc67918f4e22f8e474efa889cb426bf241bc",
+          "targets_sha256": "449912938e083c71a9236aba3b96512dcb79866b11b2feccd827385f95cb7e85",
+          "teacher_logits_sha256": "93dd04dcead511ff572ca2e5f1be706935a13973af4d8db4f260ca49c6119717",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.07366414655122293,
+                "median": 0.05532742988641642,
+                "p95": 0.19718786857579162,
+                "p99": 0.5235147260378523,
+                "max": 0.7825432890129779
+              },
+              "target_nll": {
+                "teacher_perplexity": 19.436602964315124,
+                "candidate_perplexity": 22.610185172335584,
+                "teacher_mean": 2.967158039128675,
+                "candidate_mean": 3.118400476098694,
+                "delta_mean": 0.1512424369700192,
+                "delta_p95": 0.8298258760989363,
+                "perplexity_ratio": 1.1632786456484725
+              },
+              "agreement": {
+                "top1": 0.841796875,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8457031250000001,
+                "top10_overlap": 0.8599609375000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.43062819352687487,
+                "centered_cosine_mean": 0.9845429853352838
+              },
+              "argmax_flips": 81,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-09/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-09/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.0739577091183181,
+                "median": 0.055571185794255726,
+                "p95": 0.19787405909316966,
+                "p99": 0.5231490559021831,
+                "max": 0.778033178537722
+              },
+              "target_nll": {
+                "teacher_perplexity": 19.436602964315124,
+                "candidate_perplexity": 22.673542109303042,
+                "teacher_mean": 2.967158039128675,
+                "candidate_mean": 3.121198698864858,
+                "delta_mean": 0.15404065973618297,
+                "delta_p95": 0.8579628596432313,
+                "perplexity_ratio": 1.1665383169543984
+              },
+              "agreement": {
+                "top1": 0.84375,
+                "teacher_top1_in_candidate_top5": 0.994140625,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8433593750000001,
+                "top10_overlap": 0.8595703125
+              },
+              "logits": {
+                "centered_rmse_mean": 0.43074039595871694,
+                "centered_cosine_mean": 0.9845325642531866
+              },
+              "argmax_flips": 80,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-09/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-09/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 10,
+          "prompt_sha256": "9a618452492aa36ac812c40205b5ac88b8e29fa371ff14bfbf825c26afb14025",
+          "targets_sha256": "faa31769e018db0bdb481a6077a8a4809549caa81cd9d0833d3ead39f2acf7ad",
+          "teacher_logits_sha256": "bde29b1b1341655726e525378a37aea49d6865b90a689f6eef4e9d65e91df08a",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.066477445990682,
+                "median": 0.04360406566384496,
+                "p95": 0.20095581848949487,
+                "p99": 0.37681159719558627,
+                "max": 1.1878984204431362
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.149645201095018,
+                "candidate_perplexity": 14.10756432941558,
+                "teacher_mean": 2.497299967804218,
+                "candidate_mean": 2.6467111307951585,
+                "delta_mean": 0.14941116299094023,
+                "delta_p95": 0.9316276099979195,
+                "perplexity_ratio": 1.161150313109069
+              },
+              "agreement": {
+                "top1": 0.857421875,
+                "teacher_top1_in_candidate_top5": 0.990234375,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.837890625,
+                "top10_overlap": 0.8519531250000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.45168299922939165,
+                "centered_cosine_mean": 0.9837200846408091
+              },
+              "argmax_flips": 73,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-10/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-10/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06648067714603197,
+                "median": 0.04399656558910794,
+                "p95": 0.19598435475139067,
+                "p99": 0.3489390084030646,
+                "max": 1.193160513986282
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.149645201095018,
+                "candidate_perplexity": 14.104887537484768,
+                "teacher_mean": 2.497299967804218,
+                "candidate_mean": 2.6465213711846522,
+                "delta_mean": 0.14922140338043388,
+                "delta_p95": 0.9167885596637199,
+                "perplexity_ratio": 1.1609299945823541
+              },
+              "agreement": {
+                "top1": 0.849609375,
+                "teacher_top1_in_candidate_top5": 0.994140625,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8339843750000001,
+                "top10_overlap": 0.8517578125
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4518449113822355,
+                "centered_cosine_mean": 0.98370810010542
+              },
+              "argmax_flips": 77,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-10/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-10/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 11,
+          "prompt_sha256": "384e07654fe5941f5ca7b1c8f34658861e673af924bae9b8e5e0c8d85f67fc07",
+          "targets_sha256": "30b8f062a89ad28b2f4b0c7bc4d67cc4f8f9fb3872ca38d4d51420d3acb115b8",
+          "teacher_logits_sha256": "fe2312e3f0dc8d54386cfba63bb4e187d1c74181b3bfebee561aa39c2edbdd84",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05616822135104964,
+                "median": 0.04084139309924316,
+                "p95": 0.15832171070555562,
+                "p99": 0.27196413902492333,
+                "max": 0.6021348549230948
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.943454337855261,
+                "candidate_perplexity": 14.969686236896049,
+                "teacher_mean": 2.635010175054958,
+                "candidate_mean": 2.7060272387527027,
+                "delta_mean": 0.07101706369774496,
+                "delta_p95": 0.6058594274888056,
+                "perplexity_ratio": 1.0735995452901983
+              },
+              "agreement": {
+                "top1": 0.880859375,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8589843750000001,
+                "top10_overlap": 0.8720703125000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41572137327966124,
+                "centered_cosine_mean": 0.9857599390902049
+              },
+              "argmax_flips": 61,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-11/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-11/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05641256399121447,
+                "median": 0.042695673314024636,
+                "p95": 0.15505923429369042,
+                "p99": 0.278779761685383,
+                "max": 0.6118697416588479
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.943454337855261,
+                "candidate_perplexity": 15.002935840909423,
+                "teacher_mean": 2.635010175054958,
+                "candidate_mean": 2.7082459046783107,
+                "delta_mean": 0.07323572962335284,
+                "delta_p95": 0.5978834819091388,
+                "perplexity_ratio": 1.0759841483596904
+              },
+              "agreement": {
+                "top1": 0.87890625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8609375000000001,
+                "top10_overlap": 0.8714843750000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41589463556572004,
+                "centered_cosine_mean": 0.9857507262488668
+              },
+              "argmax_flips": 62,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-11/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-11/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 12,
+          "prompt_sha256": "e360a484215f27ce7c8907872f7c095a408d039c15e15422887da0645845e42a",
+          "targets_sha256": "ce855dadb573dac2710c94cd689ce63e4d3a3cd453e3118979bf29f5a963e47e",
+          "teacher_logits_sha256": "031a1ef2aea5677128ff2e1de252dd6869fcfe72bc91200f177df2a1b63759d2",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05329698311566836,
+                "median": 0.03745318910621742,
+                "p95": 0.1457121512037614,
+                "p99": 0.32518437723875,
+                "max": 1.019783582740132
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.458974186137809,
+                "candidate_perplexity": 13.669432100608054,
+                "teacher_mean": 2.5224411814097567,
+                "candidate_mean": 2.6151621063914154,
+                "delta_mean": 0.09272092498165893,
+                "delta_p95": 0.7544892168032228,
+                "perplexity_ratio": 1.0971555038469407
+              },
+              "agreement": {
+                "top1": 0.8828125,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8562500000000002,
+                "top10_overlap": 0.8720703125000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41548832266716806,
+                "centered_cosine_mean": 0.9854122413804741
+              },
+              "argmax_flips": 60,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-12/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-12/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.0532052289715694,
+                "median": 0.037812251638125224,
+                "p95": 0.14935312766208397,
+                "p99": 0.33241957173611075,
+                "max": 0.8858831658743973
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.458974186137809,
+                "candidate_perplexity": 13.67270174963627,
+                "teacher_mean": 2.5224411814097567,
+                "candidate_mean": 2.6154012720001942,
+                "delta_mean": 0.09296009059043764,
+                "delta_p95": 0.7677960988233018,
+                "perplexity_ratio": 1.0974179370921957
+              },
+              "agreement": {
+                "top1": 0.888671875,
+                "teacher_top1_in_candidate_top5": 1.0,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.859375,
+                "top10_overlap": 0.8718750000000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4156347623350596,
+                "centered_cosine_mean": 0.9854055644582989
+              },
+              "argmax_flips": 57,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-12/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-12/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 13,
+          "prompt_sha256": "11d07ec2df3f3ad6baa20d3391e2b492ca59a95e37ec4b0e3e4a8d5d53405477",
+          "targets_sha256": "e55e10c88a72013c19e0270ab684dc6989c5264a2041f7fb65d87560b240d5a0",
+          "teacher_logits_sha256": "1689c87551b744c1e5584e54c48da6a06a8e3cec87e2ca8d1b8220692294c3d6",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.054029629396143614,
+                "median": 0.037589988173441835,
+                "p95": 0.15694459334889346,
+                "p99": 0.3707952254522155,
+                "max": 0.5700208816358372
+              },
+              "target_nll": {
+                "teacher_perplexity": 16.89296170195198,
+                "candidate_perplexity": 17.931518812634327,
+                "teacher_mean": 2.8268970678423,
+                "candidate_mean": 2.886559991928823,
+                "delta_mean": 0.05966292408652325,
+                "delta_p95": 0.6838824576675993,
+                "perplexity_ratio": 1.0614786873377178
+              },
+              "agreement": {
+                "top1": 0.892578125,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8675781250000001,
+                "top10_overlap": 0.8832031250000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.39673533200025385,
+                "centered_cosine_mean": 0.9865258431976596
+              },
+              "argmax_flips": 55,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-13/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-13/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05403301662787725,
+                "median": 0.03765565681804632,
+                "p95": 0.15908638400798777,
+                "p99": 0.36159845392217815,
+                "max": 0.5564890172356961
+              },
+              "target_nll": {
+                "teacher_perplexity": 16.89296170195198,
+                "candidate_perplexity": 17.9015744776997,
+                "teacher_mean": 2.8268970678423,
+                "candidate_mean": 2.8848886686265143,
+                "delta_mean": 0.057991600784214115,
+                "delta_p95": 0.7042615464018769,
+                "perplexity_ratio": 1.0597060949727466
+              },
+              "agreement": {
+                "top1": 0.890625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8660156250000002,
+                "top10_overlap": 0.8830078125000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.3967430563298664,
+                "centered_cosine_mean": 0.9865254900306153
+              },
+              "argmax_flips": 56,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-13/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-13/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 14,
+          "prompt_sha256": "5bbadf43200eacd365ee8e23b303426bc13925b6ec62dd22f7da237050f0db4b",
+          "targets_sha256": "c810a1bd5989a07a44f0712ccca418986b75952309e61d64a1cc411128d3254d",
+          "teacher_logits_sha256": "234d7a5f6be29ea05b78d16dcbc6a09fb2840269a6e8f29fc14a15a4745be97b",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.0535220834324655,
+                "median": 0.03360846067583629,
+                "p95": 0.13850760859990785,
+                "p99": 0.2992181487549323,
+                "max": 1.6577561231127125
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.401053106909293,
+                "candidate_perplexity": 14.266442209730839,
+                "teacher_mean": 2.5953332939366858,
+                "candidate_mean": 2.6579100808330853,
+                "delta_mean": 0.06257678689639953,
+                "delta_p95": 0.7201109465675689,
+                "perplexity_ratio": 1.0645762012819253
+              },
+              "agreement": {
+                "top1": 0.8984375,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8699218750000002,
+                "top10_overlap": 0.8767578125000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.40753072262803247,
+                "centered_cosine_mean": 0.9862279979896897
+              },
+              "argmax_flips": 52,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-14/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-14/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05337624770391145,
+                "median": 0.03419048204311742,
+                "p95": 0.13424599775534704,
+                "p99": 0.28939720081558296,
+                "max": 1.653568949475777
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.401053106909293,
+                "candidate_perplexity": 14.251688670911557,
+                "teacher_mean": 2.5953332939366858,
+                "candidate_mean": 2.656875402915571,
+                "delta_mean": 0.061542108978884985,
+                "delta_p95": 0.7016964243717183,
+                "perplexity_ratio": 1.0634752774439562
+              },
+              "agreement": {
+                "top1": 0.8984375,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8707031250000001,
+                "top10_overlap": 0.8779296875000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4076777407554195,
+                "centered_cosine_mean": 0.9862233244056547
+              },
+              "argmax_flips": 52,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-14/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-14/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 15,
+          "prompt_sha256": "279aa2db0734e349b92c037d3a605c6bbe1746070a4604bbe560c6621f2c97c4",
+          "targets_sha256": "396a43f24daf1b656899c39f3b4375bb3f7c4204e78d6b21d94211d6d353ca09",
+          "teacher_logits_sha256": "952e7160087ce81704342de20bccead5d172ab38e167cecaaa180410ade6c691",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.057718562039159704,
+                "median": 0.04800147960699052,
+                "p95": 0.13589001444318932,
+                "p99": 0.33218069471727435,
+                "max": 0.7375534842236747
+              },
+              "target_nll": {
+                "teacher_perplexity": 19.727504074556023,
+                "candidate_perplexity": 21.502142406119948,
+                "teacher_mean": 2.9820138079549667,
+                "candidate_mean": 3.0681525769654816,
+                "delta_mean": 0.08613876901051477,
+                "delta_p95": 0.8208200196727446,
+                "perplexity_ratio": 1.0899575701445579
+              },
+              "agreement": {
+                "top1": 0.857421875,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8531250000000001,
+                "top10_overlap": 0.8683593750000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.41487868743308587,
+                "centered_cosine_mean": 0.9856128730950942
+              },
+              "argmax_flips": 73,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-15/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-15/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05789148309838786,
+                "median": 0.048183298641361644,
+                "p95": 0.13473572970250355,
+                "p99": 0.3154081931189326,
+                "max": 0.741496036759521
+              },
+              "target_nll": {
+                "teacher_perplexity": 19.727504074556023,
+                "candidate_perplexity": 21.519733421130894,
+                "teacher_mean": 2.9820138079549667,
+                "candidate_mean": 3.0689703477229404,
+                "delta_mean": 0.08695653976797385,
+                "delta_p95": 0.8069038725112069,
+                "perplexity_ratio": 1.090849270125684
+              },
+              "agreement": {
+                "top1": 0.86328125,
+                "teacher_top1_in_candidate_top5": 1.0,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.852734375,
+                "top10_overlap": 0.8699218750000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4149815175006041,
+                "centered_cosine_mean": 0.9856063211962781
+              },
+              "argmax_flips": 70,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-15/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected/window-15/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        }
+      ],
+      "raw_log_sha256": "36305d05ccca8ef91be8efa0ff54f6255b6f6c60bc36b2bd3e7774a3fc5772a8"
+    },
+    "long": {
+      "inputs": {
+        "build-llama-refresh/bin/llama-fixed-cpu-bench": "350c52a1dadfb0593e0056a9dc1c48bd15fbed5d4e5035c0e303536e36618601",
+        "models/ik-comparison/Qwen3.5-0.8B-BF16.gguf": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+        "models/qwen3.5-0.8b-linux/model.q35h": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a"
+      },
+      "construction": "4096-token concatenated WikiText history",
+      "metrics": {
+        "gate-final": {
+          "perplexity": 13.224840423849617,
+          "kl_from_bf16": 0.060885145935552436
+        },
+        "attention-selected": {
+          "perplexity": 13.231173865617688,
+          "kl_from_bf16": 0.060933711441467496
+        }
+      },
+      "scored_tokens": 2048,
+      "windows": [
+        {
+          "window": 0,
+          "prompt_sha256": "9703e63a197966d6192fd9bc94d8f7e270705fb1d0532db4e8e87621fbec14cf",
+          "targets_sha256": "f23e0133af046788818f5c7ac9ab050e076e0ee0d7e6218ce3695f2c56cf3ed0",
+          "teacher_logits_sha256": "41392c5da9f26d8ccaf747c23a265588537dfcee39a640a7fd1a294a7a8b1b41",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.04776391887108848,
+                "median": 0.024001500435329358,
+                "p95": 0.14901036344169674,
+                "p99": 0.3071370626941216,
+                "max": 1.155739279452011
+              },
+              "target_nll": {
+                "teacher_perplexity": 7.037987821445335,
+                "candidate_perplexity": 7.068803068319085,
+                "teacher_mean": 1.9513223084979723,
+                "candidate_mean": 1.955691168308625,
+                "delta_mean": 0.004368859810652402,
+                "delta_p95": 0.5478230589761782,
+                "perplexity_ratio": 1.0043784171918926
+              },
+              "agreement": {
+                "top1": 0.908203125,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8710937500000001,
+                "top10_overlap": 0.8771484375000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.43392464469741265,
+                "centered_cosine_mean": 0.9837432080234576
+              },
+              "argmax_flips": 47,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-00/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-00/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.04815396294594282,
+                "median": 0.024511968090323244,
+                "p95": 0.1454684168614204,
+                "p99": 0.3707302345114436,
+                "max": 1.0932649342951792
+              },
+              "target_nll": {
+                "teacher_perplexity": 7.037987821445335,
+                "candidate_perplexity": 7.0783672043310855,
+                "teacher_mean": 1.9513223084979723,
+                "candidate_mean": 1.9570432602513579,
+                "delta_mean": 0.005720951753385432,
+                "delta_p95": 0.5638195154432736,
+                "perplexity_ratio": 1.0057373476496663
+              },
+              "agreement": {
+                "top1": 0.91015625,
+                "teacher_top1_in_candidate_top5": 0.99609375,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8699218750000001,
+                "top10_overlap": 0.8763671875000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.434570249846409,
+                "centered_cosine_mean": 0.9836997278105772
+              },
+              "argmax_flips": 46,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-00/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-00/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 1,
+          "prompt_sha256": "86eb3f65a19390083d7b636fb6a686cca2d8036be3ddecc04394fd0b77767211",
+          "targets_sha256": "85a44e5c68411a12ca1fea0879a373f2ec4b4ebaec9c515e10e4186b3a21caf8",
+          "teacher_logits_sha256": "eb83b880bde6f41ea6740b125b9e32334956d267aeaad802d2ec1d9c3d280e4d",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05983299551570211,
+                "median": 0.04518200743992289,
+                "p95": 0.15956986598362177,
+                "p99": 0.28142320002561555,
+                "max": 0.6350858822054475
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.835361026318484,
+                "candidate_perplexity": 15.221088962058024,
+                "teacher_mean": 2.627227708042507,
+                "candidate_mean": 2.7226818979725214,
+                "delta_mean": 0.09545418993001481,
+                "delta_p95": 0.780841113710728,
+                "perplexity_ratio": 1.1001584225452106
+              },
+              "agreement": {
+                "top1": 0.884765625,
+                "teacher_top1_in_candidate_top5": 0.994140625,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.864453125,
+                "top10_overlap": 0.8710937500000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.43803258115257915,
+                "centered_cosine_mean": 0.984464727867158
+              },
+              "argmax_flips": 59,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-01/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-01/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.05981896048250242,
+                "median": 0.04579356910503264,
+                "p95": 0.1537630094289337,
+                "p99": 0.2677537982975321,
+                "max": 0.6275691708289263
+              },
+              "target_nll": {
+                "teacher_perplexity": 13.835361026318484,
+                "candidate_perplexity": 15.221737338585228,
+                "teacher_mean": 2.627227708042507,
+                "candidate_mean": 2.722724494314983,
+                "delta_mean": 0.09549678627247665,
+                "delta_p95": 0.7917116688541812,
+                "perplexity_ratio": 1.100205286268244
+              },
+              "agreement": {
+                "top1": 0.884765625,
+                "teacher_top1_in_candidate_top5": 0.994140625,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.8617187500000001,
+                "top10_overlap": 0.8681640625000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.43832623773794166,
+                "centered_cosine_mean": 0.9844456868520324
+              },
+              "argmax_flips": 59,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-01/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-01/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 2,
+          "prompt_sha256": "147423e870be7f2b136e92e6670832653c82b1099eb4de2c51b9e2e7cc4b70e9",
+          "targets_sha256": "b8555197fecb828a5cd7464cf3aebed1a6ae98d97c964361009966fd770a9141",
+          "teacher_logits_sha256": "f33f08b12f3c671464cdd2ce8ac14bd747642cb0bf1f2fa3d2b0871bca5a848f",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06648386635894776,
+                "median": 0.04711364345625957,
+                "p95": 0.19117302343089362,
+                "p99": 0.28463292402820345,
+                "max": 1.6090628614387699
+              },
+              "target_nll": {
+                "teacher_perplexity": 18.705486820814198,
+                "candidate_perplexity": 20.431631792808417,
+                "teacher_mean": 2.9288168937011654,
+                "candidate_mean": 3.017084278024063,
+                "delta_mean": 0.08826738432289766,
+                "delta_p95": 0.8622253389262685,
+                "perplexity_ratio": 1.0922801415718024
+              },
+              "agreement": {
+                "top1": 0.841796875,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.844921875,
+                "top10_overlap": 0.8648437500000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.42969045349265245,
+                "centered_cosine_mean": 0.9846516033184298
+              },
+              "argmax_flips": 81,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-02/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-02/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06610893407992341,
+                "median": 0.04758022398837736,
+                "p95": 0.1855982709542588,
+                "p99": 0.2951338876490151,
+                "max": 1.5067440747388618
+              },
+              "target_nll": {
+                "teacher_perplexity": 18.705486820814198,
+                "candidate_perplexity": 20.412850084970074,
+                "teacher_mean": 2.9288168937011654,
+                "candidate_mean": 3.0161646086685634,
+                "delta_mean": 0.08734771496739852,
+                "delta_p95": 0.8407620190375722,
+                "perplexity_ratio": 1.091276066777158
+              },
+              "agreement": {
+                "top1": 0.8515625,
+                "teacher_top1_in_candidate_top5": 0.998046875,
+                "teacher_top1_in_candidate_top10": 0.998046875,
+                "top5_overlap": 0.8472656250000001,
+                "top10_overlap": 0.8664062500000002
+              },
+              "logits": {
+                "centered_rmse_mean": 0.42969322724994463,
+                "centered_cosine_mean": 0.9846449998349807
+              },
+              "argmax_flips": 76,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-02/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-02/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        },
+        {
+          "window": 3,
+          "prompt_sha256": "da60a9c162f87c09775de5f3bbc52c523735fd5870a4e873a3b01bb4988950f0",
+          "targets_sha256": "28e13a33c1da5e2363fea8e1a0e79295661167f1e1e2e348d1d901e082f5f63c",
+          "teacher_logits_sha256": "ef828a87c2e6284994d5b84ba67fa7868e00131d6fa083d13edc816176b34c8c",
+          "candidate": {
+            "gate-final": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06945980299647139,
+                "median": 0.048972961568764115,
+                "p95": 0.21348522051848748,
+                "p99": 0.3861533703175045,
+                "max": 0.7582218832566867
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.167524232155854,
+                "candidate_perplexity": 13.914483852198147,
+                "teacher_mean": 2.4987704542711247,
+                "candidate_mean": 2.632930301382827,
+                "delta_mean": 0.1341598471117022,
+                "delta_p95": 0.9440411929106632,
+                "perplexity_ratio": 1.1435756022926582
+              },
+              "agreement": {
+                "top1": 0.845703125,
+                "teacher_top1_in_candidate_top5": 0.990234375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.84296875,
+                "top10_overlap": 0.8564453125000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.45412263804890984,
+                "centered_cosine_mean": 0.983923252164324
+              },
+              "argmax_flips": 79,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-03/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-03/gate-final.logits",
+              "vocabulary_size": 248320
+            },
+            "attention-selected": {
+              "positions": 512,
+              "kld": {
+                "mean": 0.06965298825750134,
+                "median": 0.049121455841549,
+                "p95": 0.20907420200855634,
+                "p99": 0.39624456543560344,
+                "max": 0.7406733946632489
+              },
+              "target_nll": {
+                "teacher_perplexity": 12.167524232155854,
+                "candidate_perplexity": 13.934537126480574,
+                "teacher_mean": 2.4987704542711247,
+                "candidate_mean": 2.6343704437679882,
+                "delta_mean": 0.1355999894968635,
+                "delta_p95": 0.9418570110107479,
+                "perplexity_ratio": 1.145223700451315
+              },
+              "agreement": {
+                "top1": 0.84375,
+                "teacher_top1_in_candidate_top5": 0.990234375,
+                "teacher_top1_in_candidate_top10": 1.0,
+                "top5_overlap": 0.84296875,
+                "top10_overlap": 0.8541015625000001
+              },
+              "logits": {
+                "centered_rmse_mean": 0.4543212376549991,
+                "centered_cosine_mean": 0.9839083153852923
+              },
+              "argmax_flips": 80,
+              "teacher": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-03/teacher.logits",
+              "candidate": "/home/sebastian/Development/qwen35-cpu/benchmarks/cpu-performance-2026-12-01/quality-gate-final-attention-selected-long/window-03/attention-selected.logits",
+              "vocabulary_size": 248320
+            }
+          }
+        }
+      ],
+      "raw_log_sha256": "868602936502267a08ad0a0d32ed6c8d66b0981b64f525b4ba2b6735fc350c48"
+    }
+  },
+  "synthetic_verify5_max_absolute_error": 6.89179e-08
+}

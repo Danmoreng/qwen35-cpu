@@ -59,3 +59,35 @@ On 0.8B the AVX2 prototype changed the P512 median by +0.8% and P4096 by
 −1.7%. The wide AVX-512/VNNI variant changed P512 by −1.7%, P4096 by
 −6.6%, batch-1 decode by −0.6% and batch-16 decode by +3.1%. Both fused
 paths stayed experimental. [Per-run evidence](../results/cpu-performance-local-2026-12-01/h128.json)
+
+## 4. Tiled attention and long-context decode
+
+Tiled attention now hoists the KV storage dispatch to the pack boundary
+and vectorizes the output gate and softmax reductions. The AVX-512
+prototype with eight query rows and 16-wide FP16 widening lost 2.9% at
+P512. It reached a 5.2% gain at P4096 compared with 8.1% for the four-row
+vector prototype in the same screening series. The selected build retains
+four query rows per kernel. In the confirmation, 0.8B P4096 gained 3.3%
+with AVX-512/VNNI and 1.6% with AVX2.
+
+For 0.8B AVX-512 decode at a context of at least 2,048 tokens, each
+partial shares its KV rows across four query heads. The caller merges the
+context sections using their softmax maxima and sums. With 128 decode
+steps per request, starting at a 2,048-token prompt improved batch-1
+throughput by 3.5%. Starting at 4,096 tokens improved it by 9.9%, from
+96.1 to 105.6 tokens/s. The 512-token control changed by +0.3%.
+
+Using the AVX-512 tile for five-row verification slowed the single-core
+synthetic 4B-geometry checks by 57–59% versus the existing AVX2 verifier.
+The scratch outputs stayed within the prefill kernel's FP32 tolerance.
+The wider and verifier variants stayed experimental.
+
+| WikiText-2 input | Scored tokens | Prior PPL | Selected PPL | Prior KL from BF16 | Selected KL from BF16 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frozen 256-token prompts | 8,192 | 15.7965 | 15.8004 | 0.060119 | 0.060208 |
+| Frozen continuations with concatenated 4,096-token histories | 2,048 | 13.2248 | 13.2312 | 0.060885 | 0.060934 |
+
+The BF16 teacher used llama.cpp. Native batch and chunk tests checked
+full logits, restored prefixes and paged FP16 KV. The split-merge test
+checks uneven ranges, empty partials and both FP16 and FP32 KV.
+[Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/attention.json)

@@ -20,6 +20,36 @@ void execute(void *p, std::size_t begin, std::size_t end) noexcept {
   for (auto t = begin; t < end; ++t)
     causal_attention_tiled(j.a, t, j.scratch.data() + t * j.stride + 1, j.backend);
 }
+
+bool test_split_merge(TiledAttention args, Q8_0Backend backend) {
+  const auto heads = static_cast<std::size_t>(args.heads);
+  const auto dim = static_cast<std::size_t>(args.dimension);
+  const auto end = args.position + args.tokens;
+  const auto * expected = args.output;
+  std::vector<float> scratch(tiled_attention_scratch_floats(args));
+  std::vector<float> partial(heads * dim), combined(partial.size());
+  std::vector<float> maxima(heads), sums(heads), combined_max(heads), combined_sum(heads);
+  args.output = partial.data();
+  args.partial_maxima = maxima.data();
+  args.partial_sums = sums.data();
+  const std::size_t boundaries[] = {0, 31, 96, end, end};
+  for (int i = 0; i < 4; ++i) {
+    args.kv_begin = boundaries[i];
+    args.kv_end = boundaries[i + 1];
+    for (std::size_t task = 0; task < tiled_attention_tasks(args); ++task)
+      if (!causal_attention_tiled(args, task, scratch.data(), backend)) return false;
+    for (std::size_t head = 0; head < heads; ++head)
+      merge_attention_partial(combined_max[head], combined_sum[head], combined.data() + head * dim,
+        maxima[head], sums[head], partial.data() + head * dim, dim);
+  }
+  for (std::size_t i = 0; i < combined.size(); ++i) {
+    const float gate = 1.0F / (1.0F + std::exp(-args.gates[i]));
+    const float actual = combined[i] / combined_sum[i / dim] * gate;
+    if (!std::isfinite(actual) || std::abs(actual - expected[i]) > 2.0e-5F) return false;
+  }
+  return true;
+}
+
 int main() {
   std::mt19937 rng(1701);
   std::uniform_real_distribution<float> random(-1.f, 1.f);
@@ -98,6 +128,8 @@ int main() {
                     return 2;
                 if (out.front() != -999.f || out.back() != -999.f)
                   return 3;
+                if (share && tokens == 1 && pos == 129 && bq == 4 && bk == 32 &&
+                    !test_split_merge(a, backend)) return 8;
                 for (int t = 0; t < tokens; ++t)
                   for (int h = 0; h < H; ++h) {
                     std::vector<double> scores(pos + t + 1);

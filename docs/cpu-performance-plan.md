@@ -319,7 +319,7 @@ of each complete workstream.
   - [x] Screen release-store dispatch, conditional notifications and a per-engine RoPE cache. See the report for the workload tradeoffs.
   - [x] Evaluate a shared job publication and the Linux huge-page hint.
 - [x] **#3** Evaluate register-fused H128 + Q8 activation preparation on AVX2 and AVX-512.
-- [ ] **#4** Tiled attention SIMD gate/softmax/packing + 4-head GQA / FlashDecoding split-K decode
+- [x] **#4** Tiled attention SIMD gate, softmax and packing, plus four-head split-K decode and verifier trials.
 - [ ] **#5** AVX2 Q4-DOT4 16-row matvec, SIMD argmax, and `paired_tile` threshold sweep
 - [ ] **#6** Chunkwise-WY DeltaNet prefill (AVX2 & AVX-512) + 4B Q/K deduplication
 - [ ] **#7** Eliminate ZMM spills and dispatch gaps in `q4_dot4_prefill_avx512.cpp` + 32-row AVX-512 matvec/argmax

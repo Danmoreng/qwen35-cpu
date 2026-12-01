@@ -279,6 +279,74 @@ bool prepare_full_attention_row(const LayerWeights &layer, const RuntimeDims &di
   return true;
 }
 
+struct SplitDecodeAttentionJob {
+  cpu::TiledAttention args;
+  float *scratch;
+  float *values;
+  float *maxima;
+  float *sums;
+  std::size_t stride, context, parts;
+  cpu::Q8_0Backend backend;
+  std::atomic<bool> failed{false};
+};
+
+void run_split_decode_attention(void * opaque, std::size_t begin, std::size_t end) noexcept {
+  auto & job = *static_cast<SplitDecodeAttentionJob *>(opaque);
+  for (std::size_t task = begin; task < end; ++task) {
+    auto args = job.args;
+    const auto part = task / args.kv_heads;
+    args.kv_begin = part * job.context / job.parts;
+    args.kv_end = (part + 1) * job.context / job.parts;
+    args.output = job.values + part * args.query_stride;
+    args.partial_maxima = job.maxima + part * args.heads;
+    args.partial_sums = job.sums + part * args.heads;
+    if (!cpu::causal_attention_tiled(args, task % args.kv_heads, job.scratch + task * job.stride, job.backend))
+      job.failed.store(true, std::memory_order_relaxed);
+  }
+}
+
+bool run_split_decode(CpuExecutionContext & runtime, const FullAttentionBatchCpuJob & base,
+                      CpuDecodeWorkspace::Full & work, std::string & error) {
+  cpu::TiledAttention args{base.queries, base.gates, base.k_cache, base.v_cache,
+    base.k_cache_f16, base.v_cache_f16, work.attn_cat.data(), 1,
+    static_cast<std::size_t>(base.position_start), base.query_width, base.kv_width,
+    base.head_count, base.kv_head_count, base.head_dim, base.attention_scale, 4, 32, true};
+  args.pages = base.pages;
+  const auto stride = cpu::tiled_attention_scratch_floats(args);
+  const auto threads = runtime.executor->thread_count();
+  const auto parts = std::min((threads + args.kv_heads - 1) / args.kv_heads,
+                              base.context_stride / 128);
+  const auto tasks = parts * args.kv_heads;
+  work.split_tiles.resize(tasks * stride);
+  work.split_values.resize(parts * args.query_stride);
+  work.split_maxima.resize(parts * args.heads);
+  work.split_sums.resize(parts * args.heads);
+  SplitDecodeAttentionJob job{args, work.split_tiles.data(), work.split_values.data(),
+    work.split_maxima.data(), work.split_sums.data(), stride, base.context_stride, parts, base.backend};
+  CpuDecodeProbe probe(&runtime, "full-attention-split", tasks, base.context_stride);
+  if (runtime.executor->parallel_for_rows(tasks, run_split_decode_attention, &job,
+        probe.executor_timing()) != cpu::CpuExecutorStatus::ok || job.failed.load(std::memory_order_relaxed)) {
+    error = "Split full-attention CPU executor failed.";
+    return false;
+  }
+  for (int head = 0; head < args.heads; ++head) {
+    const auto offset = head * args.dimension;
+    float * out = work.attn_cat.data() + offset;
+    float maximum = -std::numeric_limits<float>::infinity(), sum = 0.0F;
+    for (std::size_t part = 0; part < parts; ++part)
+      cpu::merge_attention_partial(maximum, sum, out, work.split_maxima[part * args.heads + head],
+        work.split_sums[part * args.heads + head], work.split_values.data() + part * args.query_stride + offset,
+        args.dimension);
+    for (int col = 0; col < args.dimension; ++col) {
+      const float gate = base.gates[offset + col];
+      const float exp = std::exp(-std::abs(gate));
+      const float gain = (gate >= 0.0F ? 1.0F : exp) / (1.0F + exp);
+      out[col] = out[col] / sum * gain;
+    }
+  }
+  return true;
+}
+
 bool run_full_attention_step(CpuExecutionContext *cpu_context,
   const LayerWeights & layer,
   const RuntimeDims & dims,
@@ -371,7 +439,12 @@ bool run_full_attention_step(CpuExecutionContext *cpu_context,
   };
   job.pages=state.pages.width()?&page_rows:nullptr;
   CpuExecutionContext * const runtime = cpu_context;
-  if (runtime != nullptr && runtime->executor != nullptr) {
+  const bool split_gqa = !return_core && runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
+    dims.hidden == 1024 && dims.head_dim == 256 && dims.n_heads == 8 && dims.n_kv_heads == 2 && seq_len >= 2048 &&
+    cpu::q8_0_backend_uses_avx512(job.backend);
+  if (split_gqa) {
+    if (!run_split_decode(*runtime, job, workspace, error_message)) return false;
+  } else if (runtime != nullptr && runtime->executor != nullptr) {
     CpuDecodeProbe probe(runtime, "full-attention", attention_pairs, seq_len);
     const cpu::CpuExecutorStatus status = runtime->executor->parallel_for_rows(
       attention_pairs, run_full_attention_decode_cpu_pairs, &job, probe.executor_timing());

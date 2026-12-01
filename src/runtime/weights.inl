@@ -13,6 +13,7 @@ struct CpuDecodeWorkspace {
   struct Full {
     std::vector<float> q_full, k_flat, v_flat, packed, q, gate, q_normed, k_normed;
     std::vector<float> attn_cat, scores;
+    std::vector<float> split_tiles, split_values, split_maxima, split_sums;
   } full;
 };
 
