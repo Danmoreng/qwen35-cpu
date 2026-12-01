@@ -315,8 +315,9 @@ of each complete workstream.
   - [x] Run the DeltaNet output gate in the existing worker dispatch on long AVX-512 chunks.
   - [x] Fuse the DeltaNet output gate into Q8 packing for full 0.8B AVX2 chunks.
   - [x] Evaluate residual addition with RMSNorm and parallel full-attention preparation.
-- [ ] **#2** Lock-free executor dispatch (`store` + conditional `notify_one`), `MADV_HUGEPAGE`, cached RoPE tables
+- [x] **#2** Lock-free executor dispatch (`store` + conditional `notify_one`), `MADV_HUGEPAGE`, cached RoPE tables
   - [x] Screen release-store dispatch, conditional notifications and a per-engine RoPE cache. See the report for the workload tradeoffs.
+  - [x] Evaluate a shared job publication and the Linux huge-page hint.
 - [ ] **#3** Register-fused H128 + Q8 activation preparation (AVX2 & AVX-512 with `-mavx512bw`)
 - [ ] **#4** Tiled attention SIMD gate/softmax/packing + 4-head GQA / FlashDecoding split-K decode
 - [ ] **#5** AVX2 Q4-DOT4 16-row matvec, SIMD argmax, and `paired_tile` threshold sweep

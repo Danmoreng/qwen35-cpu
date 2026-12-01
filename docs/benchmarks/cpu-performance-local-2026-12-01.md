@@ -27,3 +27,19 @@ It measured +2.4% at P512 and +1.7% at P4096 in the final series.
 The strict-AVX2 model regression compares full logits at chunks 32,
 64, 128, 512 and 1024 with paged KV and restored prefixes.
 [Per-run evidence](../results/cpu-performance-local-2026-12-01/elementwise.json)
+
+## 2. Shared executor publication and huge pages
+
+The shared executor published one generation and participant count, then
+woke the pool through one atomic. Inactive workers skipped the mutable
+descriptor. The partition stress test passed with zero, short and long
+polling. The 0.8B AVX-512/VNNI P4096 median rose 4.2%, while batch-1 decode
+fell 6.6% and all three decode pairs slowed. The shared dispatcher stayed
+experimental.
+
+The Linux prototype applied `MADV_HUGEPAGE` to the page-aligned interior of
+packed Q4 allocations of at least 2 MiB. The host already used the `always`
+transparent-huge-page policy. A separate P4096 run peaked at 288 MiB of
+anonymous huge pages for stock and 278 MiB for the hinted build. Batch-1
+decode medians fell 3.3% on AVX2 and 4.7% on AVX-512/VNNI. The hint stayed
+experimental. [Per-run evidence](../results/cpu-performance-local-2026-12-01/executor-memory.json)
