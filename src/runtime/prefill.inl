@@ -64,6 +64,7 @@ struct GatedDeltaNetBatchCpuJob {
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
   LinearPrefillPrepareJob *prepare = nullptr;
   const LinearPrefillPrepareJob *gate = nullptr;
+  std::size_t values_per_key = 1;
 };
 
 struct CausalConvBatchCpuJob {
@@ -95,7 +96,9 @@ void run_gated_delta_net_batch_cpu_rows(
   const std::size_t row_begin,
   const std::size_t row_end) noexcept {
   auto & job = *static_cast<GatedDeltaNetBatchCpuJob *>(opaque_context);
-  if (job.prepare) run_linear_prefill_prepare(job.prepare, row_begin, row_end);
+  const auto begin = row_begin * job.values_per_key;
+  const auto end = row_end * job.values_per_key;
+  if (job.prepare) run_linear_prefill_prepare(job.prepare, begin, end);
   cpu::gated_delta_net_update_batch_rows(
     job.state,
     job.q,
@@ -108,10 +111,10 @@ void run_gated_delta_net_batch_cpu_rows(
     job.head_count,
     job.key_dim,
     job.value_dim,
-    row_begin,
-    row_end,
-    job.backend);
-  if (job.gate) run_linear_prefill_gate(*job.gate, row_begin, row_end);
+    begin,
+    end,
+    job.backend, job.values_per_key);
+  if (job.gate) run_linear_prefill_gate(*job.gate, begin, end);
 }
 
 struct LinearPrefillPrepareJob {
@@ -165,27 +168,20 @@ void run_linear_prefill_prepare(void *opaque, std::size_t begin, std::size_t end
 
     float * conv_out = conv_batch.data() + token * conv_channels;
     const float * v = conv_out + 2 * q_width;
-    if (values_per_key == 1) {
-      std::span<float> q(conv_out + begin * key_dim, (end - begin) * key_dim);
-      std::span<float> k(conv_out + q_width + begin * key_dim, (end - begin) * key_dim);
-      l2_norm_per_head(
-        q, static_cast<int>(end - begin), dims.linear_head_k_dim, 1.0e-6F, q_scale);
-      l2_norm_per_head(k, static_cast<int>(end - begin), dims.linear_head_k_dim);
+    const auto key_begin = begin / values_per_key;
+    const auto key_end = end / values_per_key;
+    const auto shared_heads = static_cast<int>(key_end - key_begin);
+    std::span<float> queries(conv_out + key_begin * key_dim, (key_end - key_begin) * key_dim);
+    std::span<float> keys(conv_out + q_width + key_begin * key_dim, queries.size());
+    l2_norm_per_head(queries, shared_heads, dims.linear_head_k_dim, 1.0e-6F, q_scale);
+    l2_norm_per_head(keys, shared_heads, dims.linear_head_k_dim);
+    for (std::size_t head = key_begin; head < key_end; ++head) {
+      const auto target = (head * batch_size + token) * key_dim;
+      std::memcpy(q_batch.data() + target, conv_out + head * key_dim, key_dim * sizeof(float));
+      std::memcpy(k_batch.data() + target, conv_out + q_width + head * key_dim, key_dim * sizeof(float));
     }
     for (std::size_t head = begin; head < end; ++head) {
-      const std::size_t head_token = head * batch_size + token;
-      const std::size_t source_head = values_per_key == 1 ? head : head / values_per_key;
-      const std::size_t source = source_head * key_dim;
-      float * const q = q_batch.data() + head_token * key_dim;
-      float * const k = k_batch.data() + head_token * key_dim;
-      std::memcpy(q, conv_out + source, key_dim * sizeof(float));
-      std::memcpy(k, conv_out + q_width + source, key_dim * sizeof(float));
-      if (values_per_key != 1) {
-        // Different workers can share a source head. Normalize only the
-        // private copy that belongs to the worker's value head.
-        l2_norm_per_head({q, key_dim}, 1, dims.linear_head_k_dim, 1.0e-6F, q_scale);
-        l2_norm_per_head({k, key_dim}, 1, dims.linear_head_k_dim);
-      }
+      const auto head_token = head * batch_size + token;
       std::memcpy(
         v_batch.data() + head_token * value_dim,
         v + head * value_dim,
@@ -247,10 +243,12 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
 
   auto & conv_batch = scratch.conv_batch;
   conv_batch.resize(batch_size * conv_channels);
+  const auto key_heads = static_cast<std::size_t>(dims.linear_num_k_heads);
+  const auto values_per_key = head_count / key_heads;
   auto & q_batch = scratch.q_batch;
-  q_batch.resize(batch_size * head_count * key_dim);
+  q_batch.resize(batch_size * key_heads * key_dim);
   auto & k_batch = scratch.k_batch;
-  k_batch.resize(batch_size * head_count * key_dim);
+  k_batch.resize(batch_size * key_heads * key_dim);
   auto & v_batch = scratch.v_batch;
   v_batch.resize(batch_size * value_width);
   auto & alpha_batch = scratch.alpha_batch;
@@ -312,7 +310,7 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
   const bool fused_gate = fused_prepare && avx512 && batch_size >= 128 && value_dim % 16 == 0;
   if (!fused_prepare) run_linear_prefill_prepare(&prepare_job, 0, head_count);
 
-  if(fine) {stage.head_prepare_ms=elapsed_ms(mark);stage.prepare_ms=stage.conv_ms+stage.head_prepare_ms;mark=std::chrono::steady_clock::now();stage.kernel=fused_prepare ? "deltanet+prepare" : "deltanet";stage.participants=runtime->executor ? std::min(head_count,runtime->executor->thread_count()) : 1;}
+  if(fine) {stage.head_prepare_ms=elapsed_ms(mark);stage.prepare_ms=stage.conv_ms+stage.head_prepare_ms;mark=std::chrono::steady_clock::now();stage.kernel=fused_prepare ? "deltanet+prepare" : "deltanet";stage.participants=runtime->executor ? std::min(key_heads,runtime->executor->thread_count()) : 1;}
   if (fine && fused_gate) stage.kernel += "+gate";
   if (fine && pack_gate) stage.kernel += "+pack-gate";
   if (runtime != nullptr && runtime->executor != nullptr) {
@@ -331,9 +329,10 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
       layer.linear.out_proj.q8_0_backend,
       fused_prepare ? &prepare_job : nullptr,
       fused_gate ? &prepare_job : nullptr,
+      values_per_key,
     };
     const cpu::CpuExecutorStatus status = runtime->executor->parallel_for_rows(
-      head_count, run_gated_delta_net_batch_cpu_rows, &job);
+      key_heads, run_gated_delta_net_batch_cpu_rows, &job);
     if (status != cpu::CpuExecutorStatus::ok) {
       error_message = std::string("Batched DeltaNet CPU executor failed: ") +
         cpu::cpu_executor_status_name(status) + ".";
@@ -354,7 +353,7 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
       value_dim,
       0,
       head_count,
-      layer.linear.out_proj.q8_0_backend);
+      layer.linear.out_proj.q8_0_backend, values_per_key);
   }
 
   if(fine) {stage.attention_wall_ms=elapsed_ms(mark);mark=std::chrono::steady_clock::now();}

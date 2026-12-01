@@ -96,10 +96,11 @@ void gated_delta_net_update_rows_avx512(float *state, const float *q, const floa
 void gated_delta_net_prefill_128_avx512(float *state, const float *q, const float *k,
     const float *v, const float *alpha, const float *beta, float *output,
     std::size_t batch, std::size_t heads, std::size_t value_dim,
-    std::size_t head_begin, std::size_t head_end) noexcept {
+    std::size_t head_begin, std::size_t head_end, std::size_t values_per_key) noexcept {
   constexpr std::size_t columns = 128, rows = 16;
   alignas(64) float tile[columns][rows];
   for (std::size_t head = head_begin; head < head_end; ++head) {
+    const std::size_t key_head = head / values_per_key;
     for (std::size_t row = 0; row < value_dim; row += rows) {
       float *state_rows = state + (head * value_dim + row) * columns;
       // Keep these 16 recurrent rows in an 8 KiB column-major tile for the
@@ -110,8 +111,9 @@ void gated_delta_net_prefill_128_avx512(float *state, const float *q, const floa
 
       for (std::size_t token = 0; token < batch; ++token) {
         const std::size_t ht = head * batch + token;
-        const float *keys = k + ht * columns;
-        const float *queries = q + ht * columns;
+        const auto key_token = key_head * batch + token;
+        const float *keys = k + key_token * columns;
+        const float *queries = q + key_token * columns;
         const __m512 decay = _mm512_set1_ps(alpha[ht]);
         __m512 key_sums[8]{};
         for (std::size_t col = 0; col < columns; col += 8) {

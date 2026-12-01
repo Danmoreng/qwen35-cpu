@@ -110,13 +110,14 @@ void gated_delta_net_update_batch_rows_scalar(
   const std::size_t key_dim,
   const std::size_t value_dim,
   const std::size_t head_begin,
-  const std::size_t head_end) noexcept {
+  const std::size_t head_end, std::size_t values_per_key) noexcept {
   const std::size_t state_rows = head_count * value_dim;
   for (std::size_t head = head_begin; head < head_end; ++head) {
+    const auto key_head = head / values_per_key;
     for (std::size_t token = 0; token < batch_size; ++token) {
       const std::size_t head_token = head * batch_size + token;
-      const float * q_head = q + head_token * key_dim;
-      const float * k_head = k + head_token * key_dim;
+      const float * q_head = q + (key_head * batch_size + token) * key_dim;
+      const float * k_head = k + (key_head * batch_size + token) * key_dim;
       for (std::size_t value_row = 0; value_row < value_dim; ++value_row) {
         const std::size_t flat_row = head * value_dim + value_row;
         float * state_row = state + flat_row * key_dim;
@@ -167,7 +168,7 @@ void gated_delta_net_update_batch_rows_avx2(
   std::size_t key_dim,
   std::size_t value_dim,
   std::size_t row_begin,
-  std::size_t row_end) noexcept;
+  std::size_t row_end, std::size_t values_per_key) noexcept;
 #endif
 
 #if QWEN35X_Q8_0_HAS_AVX512_TU
@@ -175,7 +176,7 @@ void gated_delta_net_update_rows_avx512(float *, const float *, const float *, c
     const float *, const float *, float *, std::size_t, std::size_t, std::size_t) noexcept;
 void gated_delta_net_prefill_128_avx512(float *, const float *, const float *, const float *,
     const float *, const float *, float *, std::size_t, std::size_t, std::size_t,
-    std::size_t, std::size_t) noexcept;
+    std::size_t, std::size_t, std::size_t) noexcept;
 #endif
 
 } // namespace detail
@@ -239,8 +240,8 @@ void gated_delta_net_update_batch_rows(
   const std::size_t value_dim,
   const std::size_t row_begin,
   const std::size_t row_end,
-  const Q8_0Backend backend) noexcept {
-  if (batch_size == 0 || row_begin >= row_end || row_begin >= head_count) {
+  const Q8_0Backend backend, std::size_t values_per_key) noexcept {
+  if (values_per_key == 0 || head_count % values_per_key != 0 || batch_size == 0 || row_begin >= row_end || row_begin >= head_count) {
     return;
   }
   const std::size_t bounded_end = row_end < head_count ? row_end : head_count;
@@ -248,14 +249,14 @@ void gated_delta_net_update_batch_rows(
   if (batch_size >= 32 && key_dim == 128 && value_dim % 16 == 0 &&
       q8_0_backend_uses_avx512(backend)) {
     detail::gated_delta_net_prefill_128_avx512(state, q, k, v, alpha, beta, output,
-        batch_size, head_count, value_dim, row_begin, bounded_end);
+        batch_size, head_count, value_dim, row_begin, bounded_end, values_per_key);
     return;
   }
 #endif
 #if QWEN35X_HAS_WASM_SIMD_TU
   if (q8_0_resolve_backend(backend) == Q8_0Backend::wasm_simd) {
     detail::gated_delta_net_update_batch_rows_wasm(state, q, k, v, alpha, beta, output,
-      batch_size, head_count, key_dim, value_dim, row_begin, bounded_end); return;
+      batch_size, head_count, key_dim, value_dim, row_begin, bounded_end, values_per_key); return;
   }
 #endif
 #if QWEN35X_Q8_0_HAS_AVX2_TU
@@ -273,7 +274,7 @@ void gated_delta_net_update_batch_rows(
       key_dim,
       value_dim,
       row_begin,
-      bounded_end);
+      bounded_end, values_per_key);
     return;
   }
 #else
@@ -292,7 +293,7 @@ void gated_delta_net_update_batch_rows(
     key_dim,
     value_dim,
     row_begin,
-    bounded_end);
+    bounded_end, values_per_key);
 }
 
 } // namespace qwen35x::cpu

@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstring>
 #include <iostream>
+#include <utility>
 #include <string_view>
 #include <vector>
 
@@ -161,9 +162,43 @@ bool test_batch_backend(const Q8_0Backend backend, const std::size_t batch = 5,
 
 } // namespace
 
+bool test_shared_query_keys(Q8_0Backend backend) {
+  constexpr std::size_t heads = 4, tokens = 33, width = 128;
+  const auto q = values(heads / 2 * tokens * width, 0.1F);
+  const auto k = values(q.size(), 0.6F);
+  const auto v = values(heads * tokens * width, 0.2F);
+  std::vector<float> alpha(heads * tokens, 0.85F), beta(alpha.size(), 0.3F);
+  std::vector<float> expanded_q(v.size()), expanded_k(v.size());
+  for (std::size_t head = 0; head < heads; ++head) {
+    const auto source = head / 2 * tokens * width;
+    const auto destination = head * tokens * width;
+    std::copy_n(q.data() + source, tokens * width, expanded_q.data() + destination);
+    std::copy_n(k.data() + source, tokens * width, expanded_k.data() + destination);
+  }
+  auto reference_state = values(heads * width * width, 0.7F);
+  auto actual_state = reference_state;
+  std::vector<float> reference_output(v.size()), actual_output(v.size());
+  qwen35x::cpu::gated_delta_net_update_batch_rows(reference_state.data(), expanded_q.data(),
+    expanded_k.data(), v.data(), alpha.data(), beta.data(), reference_output.data(),
+    tokens, heads, width, width, 0, heads, backend);
+  for (const auto range : {std::pair{0U, 1U}, std::pair{1U, 4U}}) {
+    qwen35x::cpu::gated_delta_net_update_batch_rows(actual_state.data(), q.data(), k.data(),
+      v.data(), alpha.data(), beta.data(), actual_output.data(), tokens, heads, width, width,
+      range.first, range.second, backend, 2);
+  }
+  return expect(std::memcmp(actual_state.data(), reference_state.data(), actual_state.size() * sizeof(float)) == 0 &&
+    std::memcmp(actual_output.data(), reference_output.data(), actual_output.size() * sizeof(float)) == 0,
+    "shared Q/K heads differ from repeated heads");
+}
+
 int main() {
   bool ok = test_backend(Q8_0Backend::scalar) && test_backend(Q8_0Backend::auto_select) &&
     test_batch_backend(Q8_0Backend::scalar) && test_batch_backend(Q8_0Backend::auto_select);
+  for (auto backend : {Q8_0Backend::scalar, Q8_0Backend::auto_select,
+                       Q8_0Backend::avx2, Q8_0Backend::avx512}) {
+    if (qwen35x::cpu::q8_0_backend_available(backend))
+      ok = test_shared_query_keys(backend) && ok;
+  }
   if (qwen35x::cpu::q8_0_backend_available(Q8_0Backend::avx2)) {
     ok = test_backend(Q8_0Backend::avx2) && test_batch_backend(Q8_0Backend::avx2) && ok;
   }

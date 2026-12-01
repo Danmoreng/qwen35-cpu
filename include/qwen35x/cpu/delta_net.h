@@ -34,6 +34,7 @@ void gated_delta_net_update_rows(
 // then token-major within each head; output remains token-major. Each flattened
 // state head is owned by exactly one caller range, so head ranges can run
 // concurrently while preserving token order and reusing q/k across value rows.
+// Consecutive groups of values_per_key value heads share one Q/K head.
 void gated_delta_net_update_batch_rows(
   float * state,
   const float * q,
@@ -48,6 +49,7 @@ void gated_delta_net_update_batch_rows(
   std::size_t value_dim,
   std::size_t head_begin,
   std::size_t head_end,
-  Q8_0Backend backend = Q8_0Backend::auto_select) noexcept;
+  Q8_0Backend backend = Q8_0Backend::auto_select,
+  std::size_t values_per_key = 1) noexcept;
 
 } // namespace qwen35x::cpu

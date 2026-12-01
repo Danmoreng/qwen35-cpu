@@ -194,13 +194,15 @@ void gated_delta_net_update_batch_rows_avx2(
   const std::size_t key_dim,
   const std::size_t value_dim,
   const std::size_t head_begin,
-  const std::size_t head_end) noexcept {
+  const std::size_t head_end, std::size_t values_per_key) noexcept {
   const std::size_t state_rows = head_count * value_dim;
   for (std::size_t head = head_begin; head < head_end; ++head) {
+    const std::size_t key_head = head / values_per_key;
     for (std::size_t token = 0; token < batch_size; ++token) {
       const std::size_t head_token = head * batch_size + token;
-      const float * q_head = q + head_token * key_dim;
-      const float * k_head = k + head_token * key_dim;
+      const auto key_token = key_head * batch_size + token;
+      const float * q_head = q + key_token * key_dim;
+      const float * k_head = k + key_token * key_dim;
       for (std::size_t value_row = 0; value_row < value_dim; value_row += 4) {
         const std::size_t flat_row = head * value_dim + value_row;
         const std::size_t tile_rows = value_dim - value_row < 4

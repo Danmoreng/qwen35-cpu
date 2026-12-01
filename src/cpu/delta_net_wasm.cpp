@@ -47,13 +47,14 @@ void gated_delta_net_update_rows_wasm(float *state, const float *q, const float 
 }
 void gated_delta_net_update_batch_rows_wasm(float *state, const float *q, const float *k, const float *v,
   const float *alpha, const float *beta, float *output, std::size_t tokens, std::size_t heads,
-  std::size_t keys, std::size_t values, std::size_t begin, std::size_t end) noexcept {
+  std::size_t keys, std::size_t values, std::size_t begin, std::size_t end, std::size_t values_per_key) noexcept {
   for (std::size_t h = begin; h < end; ++h) for (std::size_t t = 0; t < tokens; ++t) {
     const auto ht = h * tokens + t;
+    const auto kt = (h / values_per_key) * tokens + t;
     for (std::size_t r = 0; r < values; ++r) {
       const auto row = h * values + r;
-      output[t * heads * values + row] = update(state + row * keys, q + ht * keys,
-        k + ht * keys, v[ht * values + r], alpha[ht], beta[ht], keys);
+      output[t * heads * values + row] = update(state + row * keys, q + kt * keys,
+        k + kt * keys, v[ht * values + r], alpha[ht], beta[ht], keys);
     }
   }
 }

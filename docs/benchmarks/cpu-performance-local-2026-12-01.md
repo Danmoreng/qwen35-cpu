@@ -104,3 +104,25 @@ Lowering the existing 128-token paired-matmul threshold to 64 slowed P64
 by 0.6%. The 16-token threshold slowed P32 by 2.2% and batch-16 decode
 by 2.3%. All five variants stayed experimental.
 [Per-run evidence](../results/cpu-performance-local-2026-12-01/dot4-avx2.json)
+
+## 6. Chunkwise-WY and shared DeltaNet query/key heads
+
+The 32- and 64-token Chunkwise-WY prototypes differed from the scalar
+reference by at most 2.98e-8 in the synthetic state and output test on
+both ISAs. In the 0.8B model, the 32-token prototype slowed prefill by
+3.3–3.8% and the 64-token prototype by 6.3–7.5% across P512/P4096 and
+AVX2/AVX-512. Both failed the existing exact comparison of restored
+prefixes and different prefill chunk sizes. Across four frozen WikiText-2
+windows (2,048 scored tokens), baseline and 32-token WY perplexity were
+12.9123 and 12.9079, with mean KL from the llama.cpp BF16 teacher of
+0.055431 and 0.055459. Both WY variants stayed experimental.
+
+4B now normalizes each query and key head once and shares it between the
+two corresponding value heads in prefill and decode. This saves 2 MiB
+of Q/K scratch at a 128-token prefill chunk and 32 KiB of decode scratch.
+The model pilots moved by −0.2% to +0.3% over P512, P4096, B1 and B16.
+Whole-vocabulary logits matched the preceding build bitwise across the
+three model sizes at P32, P512 and P4096. The grouped-head regression
+checks state and output across uneven head splits, and the 4B model
+batch test matched single-request logits through B32.
+[Per-run evidence and scoring](../results/cpu-performance-local-2026-12-01/deltanet-geometry.json)

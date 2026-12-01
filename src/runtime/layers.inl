@@ -10,6 +10,7 @@ struct GatedDeltaNetCpuJob {
   std::size_t key_dim = 0;
   std::size_t value_dim = 0;
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
+  std::size_t values_per_key = 1;
 };
 
 void run_gated_delta_net_cpu_rows(
@@ -17,6 +18,20 @@ void run_gated_delta_net_cpu_rows(
   const std::size_t row_begin,
   const std::size_t row_end) noexcept {
   auto & job = *static_cast<GatedDeltaNetCpuJob *>(opaque_context);
+  if (job.values_per_key != 1) {
+    for (std::size_t begin = row_begin; begin < row_end;) {
+      const auto head = begin / job.value_dim;
+      const auto head_row = head * job.value_dim;
+      const auto end = std::min(row_end, head_row + job.value_dim);
+      const auto key = head / job.values_per_key * job.key_dim;
+      cpu::gated_delta_net_update_rows(job.state + head_row * job.key_dim, job.q + key,
+        job.k + key, job.v + head_row, job.alpha + head, job.beta + head,
+        job.output + head_row, 1, job.key_dim, job.value_dim, begin - head_row,
+        end - head_row, job.backend);
+      begin = end;
+    }
+    return;
+  }
   cpu::gated_delta_net_update_rows(
     job.state,
     job.q,
@@ -125,44 +140,27 @@ bool run_linear_attention_step(CpuExecutionContext *cpu_context,
     q, dims.linear_num_k_heads, dims.linear_head_k_dim, 1.0e-6F, q_scale);
   l2_norm_per_head(k, dims.linear_num_k_heads, dims.linear_head_k_dim);
 
-  const float * scan_q = q.data();
-  const float * scan_k = k.data();
-  if (dims.linear_num_k_heads != dims.linear_num_v_heads) {
-    const auto key_dim = static_cast<std::size_t>(dims.linear_head_k_dim);
-    const auto head_count = static_cast<std::size_t>(dims.linear_num_v_heads);
-    const auto values_per_key = head_count / static_cast<std::size_t>(dims.linear_num_k_heads);
-    workspace.grouped_q.resize(head_count * key_dim);
-    workspace.grouped_k.resize(head_count * key_dim);
-    // The reference repeats each Q/K head for adjacent value heads.
-    for (std::size_t head = 0; head < head_count; ++head) {
-      const std::size_t source = head / values_per_key * key_dim;
-      std::copy_n(q.data() + source, key_dim, workspace.grouped_q.data() + head * key_dim);
-      std::copy_n(k.data() + source, key_dim, workspace.grouped_k.data() + head * key_dim);
-    }
-    scan_q = workspace.grouped_q.data();
-    scan_k = workspace.grouped_k.data();
-  }
-
   auto & core_out = workspace.core_out;
   core_out.resize(static_cast<std::size_t>(dims.linear_v_dim));
   const cpu::Q8_0Backend cpu_backend = layer.linear.out_proj.is_cpu_quantized()
     ? layer.linear.out_proj.q8_0_backend
     : cpu::Q8_0Backend::auto_select;
   CpuExecutionContext * const cpu_runtime = cpu_context;
+  GatedDeltaNetCpuJob job{
+    state.recurrent_state.data(),
+    q.data(),
+    k.data(),
+    v.data(),
+    alpha.data(),
+    beta.data(),
+    core_out.data(),
+    static_cast<std::size_t>(dims.linear_num_v_heads),
+    static_cast<std::size_t>(dims.linear_head_k_dim),
+    static_cast<std::size_t>(dims.linear_head_v_dim),
+    cpu_backend,
+    static_cast<std::size_t>(dims.linear_num_v_heads / dims.linear_num_k_heads),
+  };
   if (cpu_runtime != nullptr && cpu_runtime->executor != nullptr) {
-    GatedDeltaNetCpuJob job{
-      state.recurrent_state.data(),
-      scan_q,
-      scan_k,
-      v.data(),
-      alpha.data(),
-      beta.data(),
-      core_out.data(),
-      static_cast<std::size_t>(dims.linear_num_v_heads),
-      static_cast<std::size_t>(dims.linear_head_k_dim),
-      static_cast<std::size_t>(dims.linear_head_v_dim),
-      cpu_backend,
-    };
     CpuDecodeProbe probe(cpu_runtime, "delta-net", dims.linear_num_v_heads * dims.linear_head_v_dim, dims.linear_head_k_dim);
     const cpu::CpuExecutorStatus status = cpu_runtime->executor->parallel_for_rows(
       static_cast<std::size_t>(dims.linear_num_v_heads * dims.linear_head_v_dim),
@@ -179,20 +177,8 @@ bool run_linear_attention_step(CpuExecutionContext *cpu_context,
     const auto state_backend = return_core && layer.linear.out_proj.uses_q4_h128_transform
       ? cpu::delta_net_parallel_decode_backend(cpu_backend)
       : cpu_backend;
-    cpu::gated_delta_net_update_rows(
-      state.recurrent_state.data(),
-      scan_q,
-      scan_k,
-      v.data(),
-      alpha.data(),
-      beta.data(),
-      core_out.data(),
-      static_cast<std::size_t>(dims.linear_num_v_heads),
-      static_cast<std::size_t>(dims.linear_head_k_dim),
-      static_cast<std::size_t>(dims.linear_head_v_dim),
-      0,
-      static_cast<std::size_t>(dims.linear_num_v_heads * dims.linear_head_v_dim),
-      state_backend);
+    job.backend = state_backend;
+    run_gated_delta_net_cpu_rows(&job, 0, job.head_count * job.value_dim);
   }
 
   auto & gated_norm = workspace.gated_norm;
