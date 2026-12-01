@@ -23,7 +23,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 ## Benchmarks and model cards
 
 - [qev CPU serving profiles and AVX2 kernel trials](benchmarks/decision-tuning-9955hx3d.md) covers short decisions, concurrent routing and two DOT4 prototypes.
-- [Current laptop CPU comparison](benchmarks/readme-all-engines-2026-12-01.md) covers the same-day native, llama.cpp and ik_llama.cpp runs at 0.8B, 2B and 4B.
+- [Current laptop CPU comparison](benchmarks/readme-all-engines-2026-12-01-phase2.md) covers the same-day native, llama.cpp and ik_llama.cpp runs at 0.8B, 2B and 4B.
 - [Native replay and qev decision latency](benchmarks/readme-refresh-2026-12-01.md) records the paired native controls and the current quality verification.
 - [Core i7-8750H vs Ryzen 9 9955HX3D](benchmarks/i7-8750h-vs-ryzen-9955hx3d.md) compares the README workloads on six Intel cores and eight Ryzen V-Cache cores with identical checkpoints.
 - [Qev decision servers on the i7](benchmarks/qev-i7-server-comparison.md) compares native H128/Q4-G32-DOT4, llama.cpp and ik_llama.cpp over System One HTTP.
@@ -38,6 +38,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 - [Hadamard cost and DeltaNet prefill on the same laptop](benchmarks/prefill-9955hx3d.md) profiles the three model sizes and compares the optimized kernel with ik_llama.cpp. The [Q4 matrix kernel follow-up](benchmarks/q4-prefill-9955hx3d.md) isolates the next change.
 - [CPU performance plan experiments](benchmarks/cpu-performance-plan-2026-12-01.md) measures batched activation preparation, executor dispatch and a shared RoPE cache.
 - [CPU performance plan follow-up](benchmarks/cpu-performance-local-2026-12-01.md) records the remaining workstream experiments.
+- [Phase 2 CPU performance experiments](benchmarks/cpu-performance-phase2-local-2026-12-01.md) covers prefill, long-context decode, LTO and cold image latency.
 - [October CPU comparison](benchmarks/cpu.md), [IK prefill analysis](benchmarks/cpu.md#why-ik-iq4_ks_r4-prefill-changed)
   and [IK batch-16 methodology](benchmarks/ik-batch16.md).
 - [Fine-tune serving](benchmarks/finetune-serving.md) compares Prism and QEV against BF16 and tests shared decision prefill.

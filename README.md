@@ -62,27 +62,29 @@ cores 0–7. Rates are median **tokens/s** from three runs after one warmup.
 Prefill measures one prompt. Decode uses 512 input and 128 output tokens per
 request. B=16 is total throughput across 16 private requests.
 
-![Decode and prefill throughput for native H128/Q4-G32-DOT4, ik_llama.cpp IQ4_K_R4 and llama.cpp Q4_0 at 0.8B, 2B and 4B.](docs/results/readme-all-engines-2026-12-01/cpu-performance.png)
+![Decode and prefill throughput for native H128/Q4-G32-DOT4, ik_llama.cpp IQ4_K_R4 and llama.cpp Q4_0 at 0.8B, 2B and 4B.](docs/results/readme-all-engines-2026-12-01-phase2/cpu-performance.png)
 
 | Model | Engine / checkpoint | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 0.8B | ik_llama.cpp IQ4_KS_R4 | 401.4 | 132.3 | 432.1 | 4,032.7 | 3,419.7 |
-| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 127.5 | 655.5 | 3,693.8 | 3,207.9 |
-| 0.8B | ik_llama.cpp IQ4_K_R4 | 424.9 | 126.2 | 419.2 | 4,043.4 | 3,400.7 |
-| 0.8B | llama.cpp Q4_0 | 424.9 | 119.7 | 551.4 | 1,684.9 | 1,483.8 |
-| 0.8B | llama.cpp Unsloth Q4_K_M | 521.6 | 95.8 | 456.9 | 1,690.4 | 1,499.1 |
-| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 49.0 | 439.7 | 1,731.8 | 1,622.6 |
-| 2B | ik_llama.cpp IQ4_K_R4 | 1,060.4 | 48.4 | 267.2 | 1,974.8 | 1,818.4 |
-| 2B | llama.cpp Q4_0 | 1,060.4 | 48.3 | 371.8 | 794.0 | 741.7 |
-| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 21.2 | 188.7 | 709.6 | 645.5 |
-| 4B | ik_llama.cpp IQ4_K_R4 | 2,369.0 | 21.1 | 115.3 | 791.7 | 698.1 |
-| 4B | llama.cpp Q4_0 | 2,369.0 | 20.7 | 144.2 | 307.7 | 285.7 |
+| 0.8B | ik_llama.cpp IQ4_KS_R4 | 401.4 | 134.8 | 431.5 | 4,074.6 | 3,471.8 |
+| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 127.5 | 652.2 | 3,840.3 | 3,470.4 |
+| 0.8B | ik_llama.cpp IQ4_K_R4 | 424.9 | 126.7 | 422.2 | 4,045.1 | 3,461.4 |
+| 0.8B | llama.cpp Q4_0 | 424.9 | 119.3 | 552.0 | 1,699.3 | 1,495.4 |
+| 0.8B | llama.cpp Unsloth Q4_K_M | 521.6 | 95.7 | 456.7 | 1,711.9 | 1,512.5 |
+| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 49.0 | 440.2 | 1,791.5 | 1,728.2 |
+| 2B | ik_llama.cpp IQ4_K_R4 | 1,060.4 | 48.5 | 267.6 | 1,992.5 | 1,844.8 |
+| 2B | llama.cpp Q4_0 | 1,060.4 | 48.3 | 370.2 | 803.8 | 749.8 |
+| 4B | ik_llama.cpp IQ4_K_R4 | 2,369.0 | 21.2 | 115.8 | 794.6 | 707.7 |
+| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 21.2 | 189.0 | 740.3 | 670.3 |
+| 4B | llama.cpp Q4_0 | 2,369.0 | 20.8 | 144.0 | 310.0 | 286.6 |
 
-Native recorded the highest batch-16 decode median at all three model sizes,
-and the highest equal-size B=1 decode median at 0.8B, 2B and 4B.
+Native recorded the highest batch-16 decode median at all three model sizes.
+Among the equal-size formats, native recorded the highest single-request
+decode median at 0.8B and 2B. At 4B, native and ik_llama.cpp both rounded to
+21.2 tokens/s and their measured ranges overlapped.
 The three charted formats have the same tensor size within each model size.
 The ik_llama.cpp B=16 build includes the graph-capacity correction described in the
-[measurement report](docs/benchmarks/readme-all-engines-2026-12-01.md).
+[measurement report](docs/benchmarks/readme-all-engines-2026-12-01-phase2.md).
 
 For native qev-0.8b decisions, median HTTP latency was **42.77 ms** (74 input tokens) and **168.93 ms** (579 input tokens). [Decision benchmark](docs/benchmarks/readme-refresh-2026-12-01.md#qev-08b-decision-latency) · [Short-ticket and concurrency tuning](docs/benchmarks/decision-tuning-9955hx3d.md)
 
