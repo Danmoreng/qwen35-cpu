@@ -97,6 +97,8 @@ Retain raw requests, distributions, timings, profiles, commands and source snaps
 
 ## 5. Image decisions
 
+The first Labqoat Qev image experiment is recorded in [Qev image decisions on CPU](qev-vision-cpu.md).
+
 | Variant | Image decision support |
 | --- | --- |
 | **Labqoat Qev-0.8B upstream** | Supported in the Transformers image runner, Labqoat's MLX runner, and the GGUF vision build with a separate projector. The unchanged Qwen3.5-0.8B-Base vision tower and merger supply visual embeddings to the fine-tuned text layers. Labqoat describes this as zero-shot image inference because Qev training used text. |

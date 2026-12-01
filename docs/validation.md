@@ -23,6 +23,21 @@ packer features, including options used by decision calibration; they are not
 disposable benchmark output. The GGML-derived K-quant fixtures have their own
 [provenance](../tests/fixtures/k-quants/README.md).
 
+### Qev image prefill probe
+
+Build `qev-vision-probe` with the compatible CPU `libmtmd` build described in
+the [vision pilot](benchmarks/qev-vision-cpu.md#native-probe). The test requires
+the published native H128 Qev directory, Labqoat `qev-0.8b-Q8_0.gguf` and its
+`mmproj-qev-0.8b-f16.gguf`. It generates two non-square PNGs locally and checks
+the selected label and probabilities across the default and 16-token prefill
+chunks.
+
+```sh
+python tests/qev_vision_probe_test.py --probe build-vision/qev-vision-probe \
+  --model-dir models/qev --gguf /path/to/qev-0.8b-Q8_0.gguf \
+  --projector /path/to/mmproj-qev-0.8b-f16.gguf
+```
+
 ## Browser contracts without model downloads
 
 ```sh

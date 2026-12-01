@@ -372,6 +372,15 @@ std::optional<ModelProfile> ProfileLoader::load_from_hf_directory(const std::str
   if (rope_parameters) {
     profile.text.rope_theta = capture_float(*rope_parameters, "rope_theta").value_or(10000000.0f);
     profile.text.partial_rotary_factor = capture_float(*rope_parameters, "partial_rotary_factor").value_or(0.25f);
+    if (capture_bool(*rope_parameters, "mrope_interleaved").value_or(false)) {
+      const auto sections = extract_array_for_key(*rope_parameters, "mrope_section");
+      std::smatch match;
+      static const std::regex pattern(R"(\[\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*\])");
+      if (sections && std::regex_match(*sections, match, pattern)) {
+        for (std::size_t i = 0; i < profile.text.interleaved_rope_sections.size(); ++i)
+          profile.text.interleaved_rope_sections[i] = std::stoi(match[i + 1].str());
+      }
+    }
   } else {
     profile.text.rope_theta = 10000000.0f;
     profile.text.partial_rotary_factor = 0.25f;

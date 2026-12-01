@@ -1060,3 +1060,4 @@ bool CpuEngine::result(CpuRequestId id, CpuRequestResult &out) const {
 
 #include "cpu_engine_prefix.inl"
 #include "cpu_engine_scheduler.inl"
+#include "cpu_engine_vision.inl"

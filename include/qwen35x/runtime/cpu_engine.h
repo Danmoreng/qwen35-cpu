@@ -103,6 +103,15 @@ inline CpuDraftMode parse_cpu_draft_mode(std::string_view value) {
   throw std::invalid_argument("draft mode must be off, ngram, input or mtp");
 }
 
+// Projected rows in the Qwen3.5 text embedding space, in row-major patch order.
+// The token offset points to the first placeholder after the vision start token.
+struct CpuImagePatchGrid {
+  std::size_t token_offset = 0;
+  std::size_t width = 0;
+  std::size_t height = 0;
+  std::span<const float> embeddings;
+};
+
 struct CpuRequestSpec {
   std::vector<std::int32_t> prompt_tokens;
   std::vector<std::int32_t> forced_output_tokens;
@@ -178,6 +187,12 @@ public:
   ~CpuEngine();
   CpuEngine(const CpuEngine &) = delete;
   CpuEngine &operator=(const CpuEngine &) = delete;
+  // Synchronous Qwen3.5-0.8B image prefill probe with fresh KV and recurrent
+  // state. The prompt includes one placeholder per projected row. Returns the
+  // selected vocabulary logits at the final prompt position.
+  bool prefill_image_logits(std::span<const std::int32_t> tokens, const CpuImagePatchGrid &image,
+                            std::span<const std::int32_t> selected_tokens,
+                            std::vector<float> &logits, std::string &error);
   CpuRequestId submit(CpuRequestSpec spec, std::string &error);
   // Explicit synchronous build, deduplicated by exact tokens, namespace and
   // snapshot kind. Pass mtp to include the sidecar's committed attention KV.

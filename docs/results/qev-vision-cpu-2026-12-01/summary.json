@@ -1,0 +1,259 @@
+{
+  "visualdecisionbench_revision": "0c9e97031ca1dbc3e4f87640c03fc6c56dc8d685",
+  "labqoat_gguf_revision": "9550cc0d3f0e8f651cced8469ddfb89acc58c26d",
+  "llama_cpu_revision": "7170cad4d02f7907517613931840cbb2367399a3",
+  "qev_native_base_revision": "98da6e6",
+  "native_probe_experimental": true,
+  "sample_quotas": {
+    "choice_hard": 48,
+    "noul_hard": 24,
+    "score_hard": 12,
+    "score_soft": 12
+  },
+  "brier": "sum squared error per distribution, mean by cohort",
+  "by_subset": {
+    "reference_image": {
+      "public": {
+        "n": 96,
+        "hard": 84,
+        "correct": 53,
+        "brier": 0.4230380740921863
+      },
+      "authored": {
+        "n": 12,
+        "hard": 12,
+        "correct": 12,
+        "brier": 0.00045488117409810954
+      },
+      "typed": {
+        "public/choice": {
+          "n": 48,
+          "hard": 48,
+          "correct": 31,
+          "brier": 0.3912450293703946
+        },
+        "public/noul": {
+          "n": 24,
+          "hard": 24,
+          "correct": 18,
+          "brier": 0.32331091293897074
+        },
+        "public/score": {
+          "n": 24,
+          "hard": 12,
+          "correct": 4,
+          "brier": 0.5863513246889851
+        },
+        "authored/choice": {
+          "n": 8,
+          "hard": 8,
+          "correct": 8,
+          "brier": 0.0006208731767374347
+        },
+        "authored/noul": {
+          "n": 2,
+          "hard": 2,
+          "correct": 2,
+          "brier": 0.00015410272015594707
+        },
+        "authored/score": {
+          "n": 2,
+          "hard": 2,
+          "correct": 2,
+          "brier": 9.169161748297187e-05
+        }
+      }
+    },
+    "reference_text": {
+      "public": {
+        "n": 96,
+        "hard": 84,
+        "correct": 35,
+        "brier": 0.6163088106955623
+      },
+      "authored": {
+        "n": 12,
+        "hard": 12,
+        "correct": 6,
+        "brier": 0.5878362043968792
+      },
+      "typed": {
+        "public/choice": {
+          "n": 48,
+          "hard": 48,
+          "correct": 15,
+          "brier": 0.7852592904171881
+        },
+        "public/noul": {
+          "n": 24,
+          "hard": 24,
+          "correct": 15,
+          "brier": 0.47218375067430524
+        },
+        "public/score": {
+          "n": 24,
+          "hard": 12,
+          "correct": 5,
+          "brier": 0.4225329112735675
+        },
+        "authored/choice": {
+          "n": 8,
+          "hard": 8,
+          "correct": 4,
+          "brier": 0.5380401580477094
+        },
+        "authored/noul": {
+          "n": 2,
+          "hard": 2,
+          "correct": 1,
+          "brier": 0.6057995964250553
+        },
+        "authored/score": {
+          "n": 2,
+          "hard": 2,
+          "correct": 1,
+          "brier": 0.7690569977653824
+        }
+      }
+    },
+    "native_image": {
+      "public": {
+        "n": 96,
+        "hard": 84,
+        "correct": 54,
+        "brier": 0.41948248959253687
+      },
+      "authored": {
+        "n": 12,
+        "hard": 12,
+        "correct": 12,
+        "brier": 0.0007578308333333329
+      },
+      "typed": {
+        "public/choice": {
+          "n": 48,
+          "hard": 48,
+          "correct": 33,
+          "brier": 0.383436645
+        },
+        "public/noul": {
+          "n": 24,
+          "hard": 24,
+          "correct": 18,
+          "brier": 0.336661895
+        },
+        "public/score": {
+          "n": 24,
+          "hard": 12,
+          "correct": 3,
+          "brier": 0.5743947733701475
+        },
+        "authored/choice": {
+          "n": 8,
+          "hard": 8,
+          "correct": 8,
+          "brier": 0.0009866974999999997
+        },
+        "authored/noul": {
+          "n": 2,
+          "hard": 2,
+          "correct": 2,
+          "brier": 0.00038185999999999895
+        },
+        "authored/score": {
+          "n": 2,
+          "hard": 2,
+          "correct": 2,
+          "brier": 0.00021833500000000017
+        }
+      }
+    }
+  },
+  "authored_pairs": 6,
+  "authored_pairs_correct": {
+    "reference_image": 6,
+    "reference_text": 0,
+    "native_image": 6
+  },
+  "native_same_argmax_as_reference": {
+    "public": 92,
+    "authored": 12
+  },
+  "native_minus_reference_input_tokens": {
+    "0": 106,
+    "12": 2
+  },
+  "native_chunk_probability_drift": 0,
+  "native_image_token_range": [
+    25,
+    196
+  ],
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "threads": 8,
+  "image_pixels_max": 200704,
+  "model_sha256": {
+    "q8_0": "5868295fabf7b987253b0a9bb548fcbefed9a0a2e382394f32afbe8132678756",
+    "projector_f16": "a6ce324f9e845eb34e5cdfc47090889fe9b9bc0601f371034ec23895d931d85a",
+    "native_q4": "e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69"
+  },
+  "binary_sha256": {
+    "llama-server": "6b54eb0f897b5d01fdaffbd8a053f0fd7a4c38393f7a7b8d4d284d876ebf5e6e",
+    "libmtmd": "02703fd3ebbd7220c7013f129aff45399009fd3d36a9cae5ea46b5cc79a2cd23",
+    "libllama": "2a3768b493903eb9b37bb43b7302cc645c0dcfd43619b1c9ff7a31ae4cb626f9",
+    "qev-vision-probe": "0b59f506e32778f60a7e0cb955f44037df337237173c87962848bede4454d90f"
+  },
+  "reference_command": [
+    "taskset",
+    "-c",
+    "0-7",
+    "benchmarks/qev-ryzen-servers-20261122/llama-build/bin/llama-server",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "43827",
+    "--n-gpu-layers",
+    "0",
+    "--no-mmproj-offload",
+    "--threads",
+    "8",
+    "--threads-batch",
+    "8",
+    "--ctx-size",
+    "4096",
+    "--parallel",
+    "1",
+    "--batch-size",
+    "1024",
+    "--ubatch-size",
+    "512",
+    "--cache-ram",
+    "0",
+    "--no-cache-prompt",
+    "--no-warmup",
+    "--image-max-tokens",
+    "196",
+    "-m",
+    "benchmarks/qev-vision-08b/qev-0.8b-Q8_0.gguf",
+    "--mmproj",
+    "benchmarks/qev-vision-08b/mmproj-qev-0.8b-f16.gguf"
+  ],
+  "evidence_sha256": {
+    "assets.zip": "673fd0b0e49a6afe6e88c9f2bdf72bfbeada2da37403f36bb374b29b4002a251",
+    "eval.jsonl": "23eec19993613f9fb1cc6671dbbdf3afb99525c58097f3ac6bd752ae3f34d7e9",
+    "gold.jsonl": "98c00ad421aad32d758d5a3ea97540c780a9ce3894bc9d6a1fec71e3cd7381d0",
+    "requests.jsonl": "40e4b45a44578ecda759fbc39def7a01b1a870993d9c1751c493f03bd5f245a9",
+    "reference-responses.jsonl": "6cffec1caf5413b844e79ff288bcaf61f012fbda4707add5ea609997658f0fb7",
+    "native-full.jsonl": "ca74d60de39542518343d8928456864ae85580de6cc487673f66f42f922014d5",
+    "pilot.py": "924db0166e1a948abe39153fc251e3463284addda95c8437c049b4fdd7249454",
+    "score.py": "8d9a14df079e9212f26bc93314e27b1e43908bc4b4c7db9bd3d07b808e0dc6a2"
+  }
+}

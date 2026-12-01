@@ -662,7 +662,9 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
   std::string & error_message,
   std::vector<float> * normalized_output = nullptr,
   std::span<PrefillSegment> segments = {},
-  std::vector<float> * normalized_rows = nullptr) {
+  std::vector<float> * normalized_rows = nullptr,
+  std::span<const float> projected_image = {},
+  std::size_t image_offset = 0) {
   if (cpu_context == nullptr || token_ids == nullptr || batch_size == 0) {
     error_message = "Batched CPU Q8_0 forward received an invalid runtime or empty batch.";
     return false;
@@ -689,6 +691,9 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
       return false;
     }
     dequantize_embedding_row(weights.embed_tokens,token_id,x.data()+token*hidden,hidden);
+  }
+  if (!projected_image.empty()) {
+    std::copy(projected_image.begin(), projected_image.end(), x.data() + image_offset * hidden);
   }
   if (profiling != nullptr) {
     profiling->embedding_ms += elapsed_ms(embedding_start);

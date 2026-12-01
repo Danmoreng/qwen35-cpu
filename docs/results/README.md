@@ -9,6 +9,7 @@ build versions. Existing evidence files are preserved byte for byte.
 | `readme-all-engines-2026-12-01` | [Current README CPU comparison](../benchmarks/readme-all-engines-2026-12-01.md), same-day throughput, engine and library hashes, samples and chart |
 | `readme-refresh-2026-12-01` | [Native replay and qev decisions](../benchmarks/readme-refresh-2026-12-01.md), paired native controls and WikiText-2 verification |
 | `kev-qev-08b-2026-12-01` | [Kev and Labqoat Qev at 0.8B](../benchmarks/kev-qev-08b-plan.md), paired text predictions, checkpoint provenance and native Kev verification |
+| `qev-vision-cpu-2026-12-01` | [Qev image decisions on CPU](../benchmarks/qev-vision-cpu.md), per-question image and text-control predictions, projector identity and native probe parity |
 | `wasm-decode-attention-2026-11-29` | [WASM SIMD full attention during decode](../benchmarks/wasm-decode-attention.md), per-run throughput, before/after token parity and paired-head kernel timing |
 | `llmos-08b-2026-11-29` | [Qwen3.5-0.8B native and browser throughput](../benchmarks/llmos-cpu-wasm.md), two complete series, artifact hashes, repack validation and English chart |
 | `wasm-prefix-argmax-2026-11-29` | [Browser prefix reuse and greedy decode](../benchmarks/wasm-prefix-argmax.md), paired Snake requests, token IDs, timings and replay harness |

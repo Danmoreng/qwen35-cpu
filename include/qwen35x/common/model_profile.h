@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -31,6 +32,7 @@ struct TextModelConfig {
   float rms_norm_eps = 1.0e-6f;
   float rope_theta = 10000000.0f;
   float partial_rotary_factor = 0.25f;
+  std::array<int, 3> interleaved_rope_sections{};
   int full_attention_interval = 0;
   bool tie_word_embeddings = true;
 };
