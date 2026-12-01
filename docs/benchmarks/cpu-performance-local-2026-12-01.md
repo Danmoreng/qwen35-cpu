@@ -146,3 +146,23 @@ prefetching slowed it by 8.7%. The SIMD argmax changed batch-1 greedy
 decode by −3.6%. All 16 greedy runs emitted the same 129 tokens. Each
 build passed all 10,080 DOT4 kernel cases. The variants stayed
 experimental. [Per-run evidence](../results/cpu-performance-local-2026-12-01/dot4-avx512.json)
+
+## 8. X16 repacking and L1 K blocking
+
+Two real 0.8B projection tensors (MLP down and fused linear-attention
+input) were repacked in place with one temporary pair of row panels.
+Their packed byte counts stayed the same. In the single-core trial,
+X16 with the stock tile schedule improved matvec by 14.1–14.5%.
+It changed the 128-token matmul by −0.0% and +0.5%, respectively.
+The K16 and K32 expanded-weight variants slowed both P128 projections
+by 9.3–15.3%.
+
+The integrated prototype repacked 0.8B's eligible projection weights
+at load time and scheduled each worker on full X16 panels. It reused
+the existing tile schedule in the X16 kernels. The model gained 8.5%
+at P32 and 1.6% at P512, changed by −0.3% at P4096 and +0.5% at B16,
+and lost 10.0% in forced B1 decode and 9.6% in greedy B1 decode.
+The repacked kernels passed 1,260 exact cases and the model passed
+full-logit batch and chunk/prefix tests. The X16 and K-blocking
+prototypes stayed experimental.
+[Per-run evidence](../results/cpu-performance-local-2026-12-01/dot4-x16.json)
