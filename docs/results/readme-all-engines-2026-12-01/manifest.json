@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "native_revision": "f59514bf137e5efec89926684fd1d93d34ad1b30",
+  "native_revision": "a018227e62d7284060c0c0e91c752b4e284d14df",
   "upstream": {
     "llama": {
       "url": "https://github.com/ggml-org/llama.cpp.git",
@@ -29,21 +29,11 @@
     "cpu0_L3_size": "98304K",
     "cpu0_L3_shared": "0-7,16-23"
   },
-  "thermal_observations": {
-    "sensor": "k10temp Tctl",
-    "reader_affinity_cpu": 10,
-    "sample_interval_s": 0.5,
-    "minimum_C": 73.125,
-    "median_C": 101.0,
-    "maximum_C": 103.375,
-    "raw_path": "benchmarks/readme-all-engines-2026-12-01/telemetry.jsonl",
-    "raw_sha256": "062c85e76fb0aef8e2e1a8b7c916e425e9d6e0d8856a9db31122b5b37e61ccba"
-  },
   "binaries": {
+    "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench": "9796155d92888a0acdf7eb7aaaf6b63a00ad33acc563f9f01f2e1e8e1bfa45a4",
     "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
-    "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
-    "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench": "4fcff76f8a039f3d5ce98a4c771e575808e28aa4ae48fa8846e0239df999ae49",
-    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c"
+    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb"
   },
   "shared_libraries": {
     "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/ik/src/libllama.so": "8b4f1ca6c11d3a5f6f9c2b592db44ffa4e89d8795f7818e4654cd59a90ca8040",
@@ -56,13 +46,25 @@
     "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/libggml-base.so.1.1.1": "c73c4969c7b35c0c5c874752ce01f6a687e5c8e52bbc916f43afd6d58ed08c37"
   },
   "inputs": {
-    "models/llama-comparison/Qwen3.5-0.8B-Q4_K_M.gguf": {
-      "bytes": 532517120,
-      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+    "models/qwen3.5-0.8b-linux/config.json": {
+      "bytes": 2907,
+      "sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"
     },
-    "models/ik-comparison/Qwen3.5-2B-IQ4_K_R4-pure.gguf": {
-      "bytes": 1071373824,
-      "sha256": "aadb22150a70a44268ded65ef0ca14401d85a5e60e4c109f5985de1fea53969d"
+    "models/qwen3.5-4b/config.json": {
+      "bytes": 3161,
+      "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+    },
+    "models/qwen3.5-0.8b-linux/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    "models/qwen3.5-2b/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    "models/ik-comparison/Qwen3.5-4B-IQ4_K_R4-pure.gguf": {
+      "bytes": 2380008224,
+      "sha256": "331c1b98432e8177c88792b36f7d299949b999abcdf346c7f0d7102010d4894a"
     },
     "models/llama-comparison/Qwen3.5-2B-Q4_0-pure.gguf": {
       "bytes": 1071373824,
@@ -72,25 +74,57 @@
       "bytes": 16709,
       "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
     },
-    "models/qwen3.5-0.8b-linux/config.json": {
-      "bytes": 2907,
-      "sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"
-    },
     "models/qwen3.5-2b/model.q35h": {
       "bytes": 1060442880,
       "sha256": "1084c3a2751d3813a2aa686337f717e56291e6a1a79ff8be1b6d1665d22892a3"
     },
-    "models/qwen3.5-4b/config.json": {
-      "bytes": 3161,
-      "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+    "models/ik-comparison/Qwen3.5-2B-IQ4_K_R4-pure.gguf": {
+      "bytes": 1071373824,
+      "sha256": "aadb22150a70a44268ded65ef0ca14401d85a5e60e4c109f5985de1fea53969d"
+    },
+    "models/llama-comparison/Qwen3.5-4B-Q4_0-pure.gguf": {
+      "bytes": 2380008224,
+      "sha256": "dc1eeb6988eb446136f6ebc2555149fde3ea772575b63b8f313d0789f85c6f82"
+    },
+    "models/qwen3.5-4b/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    "models/qwen3.5-0.8b-linux/model.q35h": {
+      "bytes": 424964864,
+      "sha256": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a"
     },
     "models/ik-comparison/Qwen3.5-0.8B-IQ4_K_R4-pure.gguf": {
       "bytes": 435896352,
       "sha256": "420af5bcfb8f2d9faae05068e51f686bfb6912d89aa40e65a603de455f541c80"
     },
+    "models/qwen3.5-4b/tokenizer_config.json": {
+      "bytes": 16710,
+      "sha256": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
+    },
+    "models/llama-comparison/Qwen3.5-0.8B-Q4_0-pure.gguf": {
+      "bytes": 435896352,
+      "sha256": "2e41f95fca5f3e3a8dc91c1407c572f3cff5d060cbfdf835cd2d4d9913f95e7d"
+    },
     "models/qwen3.5-4b/model-mse16.q35h": {
       "bytes": 2369080576,
       "sha256": "7db1dd7be2e74444465f833d6b639d895ff09e0b8226fb06eb925a5729a85eae"
+    },
+    "models/ik-comparison/Qwen3.5-0.8B-IQ4_KS_R4-pure.gguf": {
+      "bytes": 414992672,
+      "sha256": "033500e8a91d0761c05aeffd47e5ddb3f91b0a3c87048f397c36b27912a37cdc"
+    },
+    "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
+      "bytes": 16709,
+      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+    },
+    "models/llama-comparison/Qwen3.5-0.8B-Q4_K_M.gguf": {
+      "bytes": 532517120,
+      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+    },
+    "models/qwen3.5-2b/config.json": {
+      "bytes": 2908,
+      "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4"
     },
     "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
       "bytes": 2311,
@@ -99,50 +133,6 @@
     "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
       "bytes": 18715,
       "sha256": "bb1582bd818d65ba153c31116895c24fd69d9edd822bb7c5fb8873055e6cd435"
-    },
-    "models/ik-comparison/Qwen3.5-4B-IQ4_K_R4-pure.gguf": {
-      "bytes": 2380008224,
-      "sha256": "331c1b98432e8177c88792b36f7d299949b999abcdf346c7f0d7102010d4894a"
-    },
-    "models/llama-comparison/Qwen3.5-4B-Q4_0-pure.gguf": {
-      "bytes": 2380008224,
-      "sha256": "dc1eeb6988eb446136f6ebc2555149fde3ea772575b63b8f313d0789f85c6f82"
-    },
-    "models/qwen3.5-0.8b-linux/model.q35h": {
-      "bytes": 424964864,
-      "sha256": "013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a"
-    },
-    "models/llama-comparison/Qwen3.5-0.8B-Q4_0-pure.gguf": {
-      "bytes": 435896352,
-      "sha256": "2e41f95fca5f3e3a8dc91c1407c572f3cff5d060cbfdf835cd2d4d9913f95e7d"
-    },
-    "models/qwen3.5-0.8b-linux/tokenizer_config.json": {
-      "bytes": 16709,
-      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
-    },
-    "models/qwen3.5-4b/tokenizer_config.json": {
-      "bytes": 16710,
-      "sha256": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
-    },
-    "models/ik-comparison/Qwen3.5-0.8B-IQ4_KS_R4-pure.gguf": {
-      "bytes": 414992672,
-      "sha256": "033500e8a91d0761c05aeffd47e5ddb3f91b0a3c87048f397c36b27912a37cdc"
-    },
-    "models/qwen3.5-4b/tokenizer.json": {
-      "bytes": 12807982,
-      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
-    },
-    "models/qwen3.5-2b/config.json": {
-      "bytes": 2908,
-      "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4"
-    },
-    "models/qwen3.5-2b/tokenizer.json": {
-      "bytes": 12807982,
-      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
-    },
-    "models/qwen3.5-0.8b-linux/tokenizer.json": {
-      "bytes": 12807982,
-      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
     }
   },
   "input_baseline_manifest": "../laptop-refresh-2026-11-20/manifest.json",
@@ -267,9 +257,9 @@
   "runner_sha256": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2",
   "runner_arguments": [
     "-Matrix",
-    "benchmarks/readme-all-engines-2026-12-01/matrix.json",
+    "benchmarks/perf-review-2026-12-01/readme-refresh-a018227/matrix.json",
     "-OutputDir",
-    "benchmarks/readme-all-engines-2026-12-01/speed",
+    "benchmarks/perf-review-2026-12-01/readme-refresh-a018227/speed",
     "-Affinity",
     "255",
     "-WarmupRuns",
@@ -286,9 +276,9 @@
   "warmup_runs": 1,
   "affinity": 255,
   "omp_num_threads": 8,
-  "started_utc": "2026-12-01T11:14:07.1542381Z",
-  "finished_utc": "2026-12-01T11:32:14.085751+00:00",
-  "raw_directory": "benchmarks/readme-all-engines-2026-12-01/speed",
-  "metadata_sha256": "620e2551b7eb8aabc621519367b384366f33bbd40da528880763a862e55ed152",
-  "results_csv_sha256": "3b19ddbeed4faf2641d6460e3988b341950627ad9444c89c3b304a0664e63c76"
+  "started_utc": "2026-12-01T14:33:00.8440048Z",
+  "finished_utc": "2026-12-01T14:51:05.538274+00:00",
+  "raw_directory": "benchmarks/perf-review-2026-12-01/readme-refresh-a018227/speed",
+  "metadata_sha256": "6b35fa260d8dd5e6c510723067e87d24e66dd1d4e18ff836ffff45299f82948a",
+  "results_csv_sha256": "521d14bed2f38d9afe680b0d6821e38c25dcb0c4e0e6669cbf23328223a8ca36"
 }

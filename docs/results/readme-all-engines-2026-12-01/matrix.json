@@ -1,7 +1,7 @@
 [
   {
     "name": "0.8B-native-H128-linux-b1-t8-p512-n128",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-0.8b-linux",
@@ -106,7 +106,7 @@
   },
   {
     "name": "0.8B-native-H128-linux-b1-t8-p4096-n2",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-0.8b-linux",
@@ -211,7 +211,7 @@
   },
   {
     "name": "0.8B-native-H128-linux-b16-t8-p512-n128",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-0.8b-linux",
@@ -316,7 +316,7 @@
   },
   {
     "name": "2B-native-H128-linux-b1-t8-p512-n128",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-2b",
@@ -339,7 +339,7 @@
   },
   {
     "name": "4B-native-H128-linux-b1-t8-p512-n128",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-4b",
@@ -444,7 +444,7 @@
   },
   {
     "name": "2B-native-H128-linux-b1-t8-p4096-n2",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-2b",
@@ -467,7 +467,7 @@
   },
   {
     "name": "4B-native-H128-linux-b1-t8-p4096-n2",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-4b",
@@ -572,7 +572,7 @@
   },
   {
     "name": "2B-native-H128-linux-b16-t8-p512-n128",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-2b",
@@ -595,7 +595,7 @@
   },
   {
     "name": "4B-native-H128-linux-b16-t8-p512-n128",
-    "executable": "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_bench",
+    "executable": "benchmarks/perf-review-2026-12-01/build-p3-std/qwen35_cpu_bench",
     "args": [
       "--hf-model-dir",
       "models/qwen3.5-4b",

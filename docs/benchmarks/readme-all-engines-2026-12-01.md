@@ -8,7 +8,7 @@ its earlier SHA-256.
 
 | Engine | Source |
 | --- | --- |
-| Native | `f59514bf` |
+| Native | `a018227e` |
 | llama.cpp | [`75bfc7de`](https://github.com/ggml-org/llama.cpp/commit/75bfc7de2e3ef91254aae7dac51a382465b66e76) |
 | ik_llama.cpp | [`aa4fb11b`](https://github.com/ikawrakow/ik_llama.cpp/commit/aa4fb11b2090523c74e4caaed714b7eead6385d1) |
 
@@ -25,21 +25,20 @@ tokens and 128 forced outputs. It counts 127 actual decode forwards per
 request with full-vocabulary readout. B16 aggregates 16 private requests.
 The host ran Linux 7.3.6-arch1-1 on AC power with the
 `max-power` platform profile and
-`balance_performance` energy-performance preference. The package
-Tctl sensor reached 103.4 °C during the measured series.
+`balance_performance` energy-performance preference.
 
 ## Batch-16 throughput
 
 | Model | Equal-size format | Aggregate tok/s |
 | --- | --- | ---: |
-| 0.8B | Native H128/Q4-G32-DOT4 | 652.3 |
-| 0.8B | llama.cpp Q4_0 | 549.6 |
-| 0.8B | ik_llama.cpp IQ4_K_R4 | 417.9 |
-| 2B | Native H128/Q4-G32-DOT4 | 437.8 |
-| 2B | llama.cpp Q4_0 | 370.3 |
-| 2B | ik_llama.cpp IQ4_K_R4 | 267.5 |
-| 4B | Native H128/Q4-G32-DOT4 | 187.1 |
-| 4B | llama.cpp Q4_0 | 141.6 |
+| 0.8B | Native H128/Q4-G32-DOT4 | 655.5 |
+| 0.8B | llama.cpp Q4_0 | 551.4 |
+| 0.8B | ik_llama.cpp IQ4_K_R4 | 419.2 |
+| 2B | Native H128/Q4-G32-DOT4 | 439.7 |
+| 2B | llama.cpp Q4_0 | 371.8 |
+| 2B | ik_llama.cpp IQ4_K_R4 | 267.2 |
+| 4B | Native H128/Q4-G32-DOT4 | 188.7 |
+| 4B | llama.cpp Q4_0 | 144.2 |
 | 4B | ik_llama.cpp IQ4_K_R4 | 115.3 |
 
 The newest stock ik_llama.cpp revision still aborts on the 0.8B,
@@ -51,12 +50,10 @@ patched B8 produced bit-for-bit equal final logits for both 0.8B IQ4
 formats in the preflight. The B1 and prefill rows use the stock
 ik_llama.cpp executable.
 
-The [native replay](readme-refresh-2026-12-01.md#base-model-throughput)
-documents how the November native binary performed earlier on
-December 1. The 0.8B native binary used for the README measured
-525.6 tok/s at B16 in that earlier series and 652.3 tok/s
-here. Its SHA-256 and workload inputs match across both captures. The
-cause of the rate change between captures remains unverified.
+The native revision `a018227e` adds 256-bit EVEX VNNI B1 decode/argmax
+dispatch on AVX-512 hosts, Split-K long-context attention decode for 2B and
+AVX2, fused AVX-512 SiLU/H128/Q8 packing, widened `tile_32x8` prefill dispatch,
+and L1-tiled AVX2 DeltaNet prefill on top of the earlier December 1 baseline.
 [All medians and ranges](../results/readme-all-engines-2026-12-01/performance.csv) ·
 [All samples](../results/readme-all-engines-2026-12-01/samples.csv) ·
 [Build and measurement manifest](../results/readme-all-engines-2026-12-01/manifest.json)

@@ -75,19 +75,20 @@ request. B=16 is total throughput across 16 private requests.
 
 | Model | Engine / checkpoint | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 0.8B | ik_llama.cpp IQ4_KS_R4 | 401.4 | 134.6 | 433.1 | 4,050.1 | 3,424.8 |
-| 0.8B | ik_llama.cpp IQ4_K_R4 | 424.9 | 126.4 | 417.9 | 4,032.4 | 3,416.8 |
-| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 121.9 | 652.3 | 3,652.8 | 3,181.8 |
-| 0.8B | llama.cpp Q4_0 | 424.9 | 119.5 | 549.6 | 1,682.4 | 1,486.2 |
-| 0.8B | llama.cpp Unsloth Q4_K_M | 521.6 | 95.8 | 458.2 | 1,693.9 | 1,495.7 |
-| 2B | ik_llama.cpp IQ4_K_R4 | 1,060.4 | 48.4 | 267.5 | 1,975.3 | 1,811.8 |
-| 2B | llama.cpp Q4_0 | 1,060.4 | 48.2 | 370.3 | 793.1 | 741.7 |
-| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 47.4 | 437.8 | 1,715.6 | 1,611.9 |
-| 4B | ik_llama.cpp IQ4_K_R4 | 2,369.0 | 21.1 | 115.3 | 788.2 | 699.0 |
-| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 20.8 | 187.1 | 712.2 | 643.5 |
-| 4B | llama.cpp Q4_0 | 2,369.0 | 20.8 | 141.6 | 308.8 | 286.8 |
+| 0.8B | ik_llama.cpp IQ4_KS_R4 | 401.4 | 132.3 | 432.1 | 4,032.7 | 3,419.7 |
+| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 127.5 | 655.5 | 3,693.8 | 3,207.9 |
+| 0.8B | ik_llama.cpp IQ4_K_R4 | 424.9 | 126.2 | 419.2 | 4,043.4 | 3,400.7 |
+| 0.8B | llama.cpp Q4_0 | 424.9 | 119.7 | 551.4 | 1,684.9 | 1,483.8 |
+| 0.8B | llama.cpp Unsloth Q4_K_M | 521.6 | 95.8 | 456.9 | 1,690.4 | 1,499.1 |
+| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 49.0 | 439.7 | 1,731.8 | 1,622.6 |
+| 2B | ik_llama.cpp IQ4_K_R4 | 1,060.4 | 48.4 | 267.2 | 1,974.8 | 1,818.4 |
+| 2B | llama.cpp Q4_0 | 1,060.4 | 48.3 | 371.8 | 794.0 | 741.7 |
+| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 21.2 | 188.7 | 709.6 | 645.5 |
+| 4B | ik_llama.cpp IQ4_K_R4 | 2,369.0 | 21.1 | 115.3 | 791.7 | 698.1 |
+| 4B | llama.cpp Q4_0 | 2,369.0 | 20.7 | 144.2 | 307.7 | 285.7 |
 
-Native recorded the highest batch-16 decode median at all three model sizes.
+Native recorded the highest batch-16 decode median at all three model sizes,
+and the highest equal-size B=1 decode median at 0.8B, 2B and 4B.
 The three charted formats have the same tensor size within each model size.
 The ik_llama.cpp B=16 build includes the graph-capacity correction described in the
 [measurement report](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/readme-all-engines-2026-12-01.md).
