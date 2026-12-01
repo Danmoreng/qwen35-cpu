@@ -1,0 +1,655 @@
+{
+  "dataset_revision": "1bcc55eb6c8cffde2306b3db03ede39b61c6152a",
+  "dataset_sha256": "771ea8ac252af155606eeb09cad920b32b326c5c2b1e9c9af868be00fe8e2fad",
+  "cases": 231,
+  "scenario_groups": 195,
+  "bootstrap_iterations": 10000,
+  "bootstrap_seed": 20261201,
+  "smoke_sha256": "e66770c3ad2cfcd940db4a7229dda27002c647fab91b8afe1cb68126f7f07c7f",
+  "dependencies_sha256": "728f7c01506fa601065b171989fc70784df7758d02d7f186278ac421112235bf",
+  "python_dependencies": [
+    "accelerate==1.15.0",
+    "annotated-doc==0.0.7",
+    "annotated-types==0.8.0",
+    "anyio==4.16.0",
+    "certifi==2026.11.20",
+    "click==8.5.1",
+    "decider-ai==1.9.0",
+    "einops==0.8.2",
+    "fastapi==0.141.1",
+    "filelock==4.2.4",
+    "fla-core==0.6.0",
+    "flash-linear-attention==0.6.0",
+    "fsspec==2026.9.0",
+    "h11==0.16.0",
+    "hf-xet==1.8.0",
+    "httpcore==1.0.9",
+    "httpx==0.29.0",
+    "huggingface-hub==1.33.0",
+    "idna==3.20",
+    "jinja2==3.1.6",
+    "markdown-it-py==4.3.0",
+    "markupsafe==3.0.3",
+    "mdurl==0.1.2",
+    "mpmath==1.3.0",
+    "networkx==3.7",
+    "numpy==2.5.5",
+    "packaging==26.4",
+    "peft==0.21.0",
+    "psutil==7.2.2",
+    "pydantic==2.14.4",
+    "pydantic-core==2.50.5",
+    "pygments==2.21.0",
+    "pyyaml==6.0.4",
+    "regex==2026.11.30",
+    "rich==15.0.0",
+    "safetensors==0.8.0",
+    "setuptools==78.1.0",
+    "shellingham==1.5.4",
+    "starlette==1.10.0",
+    "sympy==1.14.0",
+    "tokenizers==0.23.3",
+    "torch==2.8.0+cpu",
+    "tqdm==4.70.1",
+    "transformers==5.17.0",
+    "typer==0.29.3",
+    "typing-extensions==4.16.0",
+    "typing-inspection==0.4.5",
+    "uvicorn==0.53.0"
+  ],
+  "models": {
+    "kev-fp32": {
+      "correct": 147,
+      "accuracy": 0.6363636363636364,
+      "brier": 0.45164818515151517,
+      "ece": 0.044049350649350685,
+      "valid": 231,
+      "min_input_tokens": 43,
+      "max_input_tokens": 3897,
+      "smoke_requests": 15,
+      "smoke_correct": 19,
+      "smoke_probability_drift": 0.0,
+      "tier_correct": {
+        "original": 58,
+        "easy": 48,
+        "hard": 41
+      },
+      "identity": {
+        "variant": "kev-fp32",
+        "model": "kev-latest",
+        "command": [
+          "taskset",
+          "-c",
+          "0-7",
+          "benchmarks/kev-qev-08b/venv/bin/python",
+          "-m",
+          "kev.serve",
+          "--run",
+          "benchmarks/kev-qev-08b/checkpoint/kev-0.8b",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "58187"
+        ],
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1",
+          "OMP_NUM_THREADS": "8",
+          "MKL_NUM_THREADS": "8",
+          "OPENBLAS_NUM_THREADS": "8",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPATH": "benchmarks/kev-qev-08b/source/kev-6b719c3c3f367295f6ef336f4f751cf5ff970abc",
+          "KEV_BACKEND": "torch",
+          "KEV_DTYPE": "fp32",
+          "KEV_MERGE": "0",
+          "KEV_TEMPERATURE": "",
+          "KEV_LORA_SCALE": "1",
+          "KEV_PREFIX_CACHE": "0",
+          "KEV_DATE_FACTS": "0",
+          "KEV_TRUNCATE_STATES": "0",
+          "KEV_FUSED": "0",
+          "KEV_CUDA_GRAPHS": "0",
+          "KEV_API_KEY": ""
+        },
+        "input_files": {
+          "benchmarks/kev-qev-08b/kev-source.tar.gz": "94176d4f2fb7942a491f8a2134bf92b93ef27632c3ba169e79704e68ae3c2934",
+          "benchmarks/kev-qev-08b/dependencies.txt": "728f7c01506fa601065b171989fc70784df7758d02d7f186278ac421112235bf",
+          "benchmarks/kev-qev-08b/checkpoint/kev-0.8b/adapter_model.safetensors": "9b908623acb162118575f4e7a94524f9c139c335be4bfb74d6cfceca01e1885a",
+          "benchmarks/kev-qev-08b/checkpoint/kev-0.8b/head.pt": "f400bd12802b2b105ae45d6b03774a158a3db4fccff42413734ddca2e5c920b6"
+        },
+        "runner_sha256": "18b3cf43692ec7e49ea49408c4c4547e78572a0d2a79a00c453cfa5d47c2dd72",
+        "project_revision": "75ae069c32cb86bc7c1244a28410a41dac2cce00"
+      },
+      "server": {
+        "models": [
+          {
+            "name": "kev-latest",
+            "description": "Kev pointer head on Qwen/Qwen3.5-0.8B-Base, serving benchmarks/kev-qev-08b/checkpoint/kev-0.8b at temperature 2.35",
+            "release_date": "2026-10-01",
+            "run": "benchmarks/kev-qev-08b/checkpoint/kev-0.8b",
+            "base": "Qwen/Qwen3.5-0.8B-Base",
+            "lora": 16,
+            "device": "cpu",
+            "backend": "torch",
+            "dtype": "float32",
+            "temperature": 2.3510958125672174,
+            "max_state_tokens": 65536,
+            "truncate_states": false,
+            "cuda_graphs": null,
+            "prefix_cache": {
+              "size": 0,
+              "min_state_tokens": 0,
+              "max_tokens": 65536,
+              "hits": 0,
+              "misses": 0,
+              "cached_states": 0,
+              "oom_retries": 0
+            },
+            "batches": {
+              "count": 0,
+              "requests": 0,
+              "queued": 0
+            }
+          },
+          {
+            "name": "jev-latest",
+            "description": "Kev pointer head on Qwen/Qwen3.5-0.8B-Base, serving benchmarks/kev-qev-08b/checkpoint/kev-0.8b at temperature 2.35",
+            "release_date": "2026-10-01",
+            "run": "benchmarks/kev-qev-08b/checkpoint/kev-0.8b",
+            "base": "Qwen/Qwen3.5-0.8B-Base",
+            "lora": 16,
+            "device": "cpu",
+            "backend": "torch",
+            "dtype": "float32",
+            "temperature": 2.3510958125672174,
+            "max_state_tokens": 65536,
+            "truncate_states": false,
+            "cuda_graphs": null,
+            "prefix_cache": {
+              "size": 0,
+              "min_state_tokens": 0,
+              "max_tokens": 65536,
+              "hits": 0,
+              "misses": 0,
+              "cached_states": 0,
+              "oom_retries": 0
+            },
+            "batches": {
+              "count": 0,
+              "requests": 0,
+              "queued": 0
+            }
+          }
+        ]
+      },
+      "commands": {
+        "run": [
+          "/usr/bin/python",
+          "-m",
+          "jevbench.cli",
+          "run",
+          "--tasks",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/tasks.jsonl",
+          "--adapter",
+          "typesafe",
+          "--endpoint",
+          "http://127.0.0.1:58187",
+          "--key-env",
+          "",
+          "--model",
+          "kev-latest",
+          "--run-label",
+          "kev-latest",
+          "--revision",
+          "sha256:94176d4f2fb7942a491f8a2134bf92b93ef27632c3ba169e79704e68ae3c2934",
+          "--cost-basis",
+          "local_cpu_compute_excluded",
+          "--reserve-usd",
+          "0",
+          "--results",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/results.jsonl",
+          "--raw-dir",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/raw",
+          "--ledger",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/ledger.jsonl",
+          "--manifest",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/run-manifest.json"
+        ],
+        "summarize": [
+          "/usr/bin/python",
+          "-m",
+          "jevbench.cli",
+          "summarize",
+          "--tasks",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/tasks.jsonl",
+          "--results",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/results.jsonl",
+          "--ledger",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/ledger.jsonl",
+          "--public-export",
+          "benchmarks/kev-qev-08b/heaven-kev-fp32/summary.json"
+        ],
+        "tasks_sha256": "771ea8ac252af155606eeb09cad920b32b326c5c2b1e9c9af868be00fe8e2fad"
+      },
+      "raw_sha256": {
+        "results.jsonl": "de2ee9d6b42ffe140de8939530a333a3f0de34140acaf75a93f65fe1026c618b",
+        "summary.json": "35fd6b9a1e5de659f35094ed2df404f4dcade7b1c7c6793100f57a746ae5a484",
+        "ledger.jsonl": "95511094cf5803ab8b463db7e4a48ec508410a6c4572aa7066b2cac348a52a4f"
+      }
+    },
+    "qev-fp32": {
+      "correct": 180,
+      "accuracy": 0.7792207792207793,
+      "brier": 0.33049043844155845,
+      "ece": 0.04990909090909076,
+      "valid": 231,
+      "min_input_tokens": 57,
+      "max_input_tokens": 3911,
+      "smoke_requests": 15,
+      "smoke_correct": 19,
+      "smoke_probability_drift": 0.0,
+      "tier_correct": {
+        "original": 67,
+        "easy": 48,
+        "hard": 65
+      },
+      "identity": {
+        "variant": "qev-fp32",
+        "model": "qev-0.8b",
+        "command": [
+          "taskset",
+          "-c",
+          "0-7",
+          "benchmarks/kev-qev-08b/venv/bin/python",
+          "benchmarks/qev-api-2026-10-21/qev_server.py",
+          "--model",
+          "models/qev-0.8b",
+          "--device",
+          "cpu",
+          "--backend",
+          "transformers",
+          "--encoding",
+          "per_question",
+          "--max-batch",
+          "1",
+          "--no-images",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "52265"
+        ],
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1",
+          "OMP_NUM_THREADS": "8",
+          "MKL_NUM_THREADS": "8",
+          "OPENBLAS_NUM_THREADS": "8",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "input_files": {
+          "benchmarks/qev-api-2026-10-21/qev.py": "080cba4669a1caa43e0f94ff5943c1bc00328770c96b1c394f2e8a6f64ea4798",
+          "benchmarks/qev-api-2026-10-21/qev_server.py": "01239024d6bce903ae16a8bda08a56b6ecbf43d630b9bd590fb1a73e9c11e54c",
+          "models/qev-0.8b/model.safetensors": "d33a719c0eedc34a530879e3840ddf0a0769b5060a987aed24e84e1170b8beb5",
+          "models/qev-0.8b/config.json": "d9ab6f1698a46bbf04895d171fa0666816745e0d7209b9493d44d3df0caa1b5f",
+          "models/qev-0.8b/qev_config.json": "5260608d19e1d02c7a59d7ee0351ab4a5d57cf40154132e3122eb9b147f6adb7",
+          "models/qev-0.8b/tokenizer.json": "466f27fefa1f44a7bb82cb1b42163c761e01dc6f7f51fc4f3d0a499a5a9b4249",
+          "benchmarks/kev-qev-08b/dependencies.txt": "728f7c01506fa601065b171989fc70784df7758d02d7f186278ac421112235bf"
+        },
+        "runner_sha256": "18b3cf43692ec7e49ea49408c4c4547e78572a0d2a79a00c453cfa5d47c2dd72",
+        "project_revision": "75ae069c32cb86bc7c1244a28410a41dac2cce00"
+      },
+      "server": {
+        "object": "list",
+        "data": [
+          {
+            "id": "qev-0.8b",
+            "object": "model",
+            "owned_by": "labqoat"
+          }
+        ]
+      },
+      "commands": {
+        "run": [
+          "/usr/bin/python",
+          "-m",
+          "jevbench.cli",
+          "run",
+          "--tasks",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/tasks.jsonl",
+          "--adapter",
+          "typesafe",
+          "--endpoint",
+          "http://127.0.0.1:52265",
+          "--key-env",
+          "",
+          "--model",
+          "qev-0.8b",
+          "--run-label",
+          "qev-0.8b",
+          "--revision",
+          "sha256:080cba4669a1caa43e0f94ff5943c1bc00328770c96b1c394f2e8a6f64ea4798",
+          "--cost-basis",
+          "local_cpu_compute_excluded",
+          "--reserve-usd",
+          "0",
+          "--results",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/results.jsonl",
+          "--raw-dir",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/raw",
+          "--ledger",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/ledger.jsonl",
+          "--manifest",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/run-manifest.json"
+        ],
+        "summarize": [
+          "/usr/bin/python",
+          "-m",
+          "jevbench.cli",
+          "summarize",
+          "--tasks",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/tasks.jsonl",
+          "--results",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/results.jsonl",
+          "--ledger",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/ledger.jsonl",
+          "--public-export",
+          "benchmarks/kev-qev-08b/heaven-qev-fp32/summary.json"
+        ],
+        "tasks_sha256": "771ea8ac252af155606eeb09cad920b32b326c5c2b1e9c9af868be00fe8e2fad"
+      },
+      "raw_sha256": {
+        "results.jsonl": "5527efd04ef9cc0227a91546529241ae9c61db65b9e2c23210439ee9e6d8b7a3",
+        "summary.json": "fe2407b0b489c8c8386027cf3128888ace27ed2895af8ddfe6d63d80117958ce",
+        "ledger.jsonl": "6d06304346f3446b7250f763518ac7e1ab4b312a2de1c9b713474781df1de255"
+      }
+    },
+    "qev-native-q4": {
+      "correct": 181,
+      "accuracy": 0.7835497835497836,
+      "brier": 0.3287086132034632,
+      "ece": 0.067539393939394,
+      "valid": 231,
+      "min_input_tokens": 57,
+      "max_input_tokens": 3911,
+      "smoke_requests": 15,
+      "smoke_correct": 19,
+      "smoke_probability_drift": 0.0,
+      "tier_correct": {
+        "original": 68,
+        "easy": 48,
+        "hard": 65
+      },
+      "identity": {
+        "variant": "qev-native-q4",
+        "model": "qev-0.8b-H128-Q4-G32-DOT4",
+        "command": [
+          "taskset",
+          "-c",
+          "0-7",
+          "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server",
+          "--model-dir",
+          "dist/qev-h128-public-final",
+          "--threads",
+          "8",
+          "--max-context",
+          "4096",
+          "--residents",
+          "1",
+          "--decision-encoding",
+          "per_question",
+          "--prefix-cache",
+          "off",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "39105"
+        ],
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1",
+          "OMP_NUM_THREADS": "8",
+          "MKL_NUM_THREADS": "8",
+          "OPENBLAS_NUM_THREADS": "8",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "input_files": {
+          "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_server": "aa024c7ee1a808bd987d89347c337f8e92ecfd8eac40120384ee96af026da274",
+          "dist/qev-h128-public-final/model.q35h": "e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69",
+          "dist/qev-h128-public-final/qev_config.json": "5260608d19e1d02c7a59d7ee0351ab4a5d57cf40154132e3122eb9b147f6adb7",
+          "dist/qev-h128-public-final/tokenizer.json": "466f27fefa1f44a7bb82cb1b42163c761e01dc6f7f51fc4f3d0a499a5a9b4249"
+        },
+        "runner_sha256": "18b3cf43692ec7e49ea49408c4c4547e78572a0d2a79a00c453cfa5d47c2dd72",
+        "project_revision": "75ae069c32cb86bc7c1244a28410a41dac2cce00"
+      },
+      "server": {
+        "object": "list",
+        "data": [
+          {
+            "id": "qev-0.8b-H128-Q4-G32-DOT4",
+            "object": "model",
+            "owned_by": "local"
+          }
+        ]
+      },
+      "commands": {
+        "run": [
+          "/usr/bin/python",
+          "-m",
+          "jevbench.cli",
+          "run",
+          "--tasks",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/tasks.jsonl",
+          "--adapter",
+          "typesafe",
+          "--endpoint",
+          "http://127.0.0.1:39105",
+          "--key-env",
+          "",
+          "--model",
+          "qev-0.8b-H128-Q4-G32-DOT4",
+          "--run-label",
+          "qev-0.8b-H128-Q4-G32-DOT4",
+          "--revision",
+          "sha256:aa024c7ee1a808bd987d89347c337f8e92ecfd8eac40120384ee96af026da274",
+          "--cost-basis",
+          "local_cpu_compute_excluded",
+          "--reserve-usd",
+          "0",
+          "--results",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/results.jsonl",
+          "--raw-dir",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/raw",
+          "--ledger",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/ledger.jsonl",
+          "--manifest",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/run-manifest.json"
+        ],
+        "summarize": [
+          "/usr/bin/python",
+          "-m",
+          "jevbench.cli",
+          "summarize",
+          "--tasks",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/tasks.jsonl",
+          "--results",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/results.jsonl",
+          "--ledger",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/ledger.jsonl",
+          "--public-export",
+          "benchmarks/kev-qev-08b/heaven-qev-native-q4/summary.json"
+        ],
+        "tasks_sha256": "771ea8ac252af155606eeb09cad920b32b326c5c2b1e9c9af868be00fe8e2fad"
+      },
+      "raw_sha256": {
+        "results.jsonl": "f809a7fccf661620923d30cdc5925c0bbd0d8592e3f0f89ba1ff03b236e8b991",
+        "summary.json": "04eb5ac6e118c716b7289fddc77badf2be3f5b004f76a4041f669a877efd9c99",
+        "ledger.jsonl": "17aaed73d475c9c2d2176c8908401a27718de558e8b811a2cdddfb2e8e34628e"
+      }
+    },
+    "kev-native-q4-probe": {
+      "correct": 146,
+      "accuracy": 0.6320346320346321,
+      "valid": 231,
+      "brier": 0.4555253745021645,
+      "ece": 0.054729437229437246,
+      "tier_correct": {
+        "original": 54,
+        "easy": 48,
+        "hard": 44
+      },
+      "source": "Offline native C++ probe, upstream Kev tokenizer and request rendering",
+      "model_sha256": "a3ed22620de48f6d0019161530f226a80142328fc47dc6e79327693611ad3b5a",
+      "head_sha256": "1a3729a69c76c0cf167a82d3498b439b7cfb7b7bd1929843441190c71d44130b",
+      "raw_sha256": "84053e3cf866a3a0349fcbad4d8b3b0e3abe5d0f8e60bcec56d3949a7c7b7202",
+      "proof": {
+        "smoke_questions": 19,
+        "native_agrees_with_merged_fp32": 19,
+        "max_pointer_probability_delta_same_native_hidden": 2.980232238769531e-07,
+        "max_native_to_merged_fp32_probability_delta": 0.16424912214279175,
+        "max_merge_probability_delta": 2.980232238769531e-07,
+        "chunk_16_vs_default": "byte-identical native rows, logits and probabilities on all smoke questions",
+        "adapter_tensors_verified": 372,
+        "backbone_bytes": 424964864,
+        "head_bytes": 2099544,
+        "backbone_sha256": "a3ed22620de48f6d0019161530f226a80142328fc47dc6e79327693611ad3b5a",
+        "head_sha256": "1a3729a69c76c0cf167a82d3498b439b7cfb7b7bd1929843441190c71d44130b",
+        "probe_sha256": "bae6c17e02b516105e33c5abca9a870fa9f9640ec49780659456b3e6f4546c32",
+        "probe_source_sha256": "29a2f58ffb348da6c231ec2149c47a6e48b6ad93455e2f627fb6a6682a97bac5",
+        "fp32_base_revision": "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+        "fp32_merged_sha256": "103e49b8e065f7740fd4a1152207e943a4a0992dfd82dcaf704055e7e123e532",
+        "packing": "native H128/Q4-G32-DOT4, unweighted MSE16, FP32 pointer head",
+        "packer_sha256": "dfff2c827c44eb96ec6237d7d55d4ed551c5874c926bb956adff0d746f9a8503",
+        "pack_command": [
+          "taskset",
+          "-c",
+          "8-15",
+          "benchmarks/cpu-performance-2026-12-01/full-build/qwen35_cpu_pack",
+          "--hf-model-dir",
+          "benchmarks/kev-qev-08b/kev-native/merged-hf",
+          "--output",
+          "benchmarks/kev-qev-08b/kev-native/model.q35h"
+        ],
+        "probe_command": [
+          "taskset",
+          "-c",
+          "8-15",
+          "benchmarks/kev-qev-08b/native-probe",
+          "benchmarks/kev-qev-08b/kev-native/merged-hf",
+          "benchmarks/kev-qev-08b/kev-native/model.q35h",
+          "benchmarks/kev-qev-08b/kev-native/head.safetensors",
+          "benchmarks/kev-qev-08b/kev-native/heaven-rows.json",
+          "benchmarks/kev-qev-08b/kev-native/merge.json",
+          "0"
+        ],
+        "inputs_sha256": "b77c68572a6459ce441eecb7a223d1425c1501b2d46430ef86b0ba4eedc60575"
+      }
+    }
+  },
+  "pairs": [
+    {
+      "first": "kev-fp32",
+      "second": "qev-fp32",
+      "same_decision": 177,
+      "first_only_correct": 6,
+      "second_only_correct": 39,
+      "accuracy_delta": -0.1428571428571429,
+      "brier_delta": 0.12115774670995672,
+      "accuracy_delta_ci95": [
+        -0.19643052089831564,
+        -0.09009009009009009
+      ],
+      "brier_delta_ci95": [
+        0.06687715639511496,
+        0.1747329170800304
+      ]
+    },
+    {
+      "first": "kev-fp32",
+      "second": "qev-native-q4",
+      "same_decision": 172,
+      "first_only_correct": 7,
+      "second_only_correct": 41,
+      "accuracy_delta": -0.1471861471861472,
+      "brier_delta": 0.122939571948052,
+      "accuracy_delta_ci95": [
+        -0.20353982300884957,
+        -0.09205020920502092
+      ],
+      "brier_delta_ci95": [
+        0.068477352281943,
+        0.177077210957938
+      ]
+    },
+    {
+      "first": "kev-fp32",
+      "second": "kev-native-q4-probe",
+      "same_decision": 211,
+      "first_only_correct": 8,
+      "second_only_correct": 7,
+      "accuracy_delta": 0.0043290043290042934,
+      "brier_delta": -0.003877189350649346,
+      "accuracy_delta_ci95": [
+        -0.030701754385964907,
+        0.03896103896103896
+      ],
+      "brier_delta_ci95": [
+        -0.01772347289409009,
+        0.010314482167327181
+      ]
+    },
+    {
+      "first": "qev-fp32",
+      "second": "qev-native-q4",
+      "same_decision": 221,
+      "first_only_correct": 2,
+      "second_only_correct": 3,
+      "accuracy_delta": -0.0043290043290042934,
+      "brier_delta": 0.0017818252380952804,
+      "accuracy_delta_ci95": [
+        -0.025002615062761507,
+        0.013333333333333332
+      ],
+      "brier_delta_ci95": [
+        -0.013213123668454929,
+        0.017676432471537575
+      ]
+    },
+    {
+      "first": "qev-fp32",
+      "second": "kev-native-q4-probe",
+      "same_decision": 162,
+      "first_only_correct": 46,
+      "second_only_correct": 12,
+      "accuracy_delta": 0.1471861471861472,
+      "brier_delta": -0.12503493606060606,
+      "accuracy_delta_ci95": [
+        0.08658008658008658,
+        0.20901825633383014
+      ],
+      "brier_delta_ci95": [
+        -0.18077029303016567,
+        -0.06946033192227008
+      ]
+    },
+    {
+      "first": "qev-native-q4",
+      "second": "kev-native-q4-probe",
+      "same_decision": 161,
+      "first_only_correct": 47,
+      "second_only_correct": 12,
+      "accuracy_delta": 0.1515151515151515,
+      "brier_delta": -0.12681676129870134,
+      "accuracy_delta_ci95": [
+        0.09090909090909091,
+        0.21459227467811157
+      ],
+      "brier_delta_ci95": [
+        -0.18167089768497907,
+        -0.07162106780257059
+      ]
+    }
+  ]
+}
