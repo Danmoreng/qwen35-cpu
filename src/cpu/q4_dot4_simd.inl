@@ -16,7 +16,7 @@ DOT4_INLINE __m256i nl_lut_256() noexcept {
   return _mm256_broadcastsi128_si256(
     _mm_setr_epi8(0, 12, 22, 31, 39, 46, 53, 59, 65, 71, 77, 83, 91, 99, 109, 121));
 }
-template <bool NL>
+template <bool NL, bool ShiftAfterDot>
 DOT4_INLINE Dot4Weights load_weights(const Q4_0BlockX8 & w) noexcept {
   Dot4Weights result;
   const __m256i mask = _mm256_set1_epi8(15);
@@ -25,18 +25,22 @@ DOT4_INLINE Dot4Weights load_weights(const Q4_0BlockX8 & w) noexcept {
     if constexpr (NL) return _mm256_shuffle_epi8(lut, nibbles);
     else return nibbles;
   };
+  const auto upper_nibbles = [&](__m256i raw) {
+    if constexpr (ShiftAfterDot) return _mm256_andnot_si256(mask, raw);
+    else return decode(_mm256_and_si256(_mm256_srli_epi16(raw, 4), mask));
+  };
   const __m256i raw0 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 0));
   result.lo[0] = decode(_mm256_and_si256(raw0, mask));
-  result.hi[0] = decode(_mm256_and_si256(_mm256_srli_epi16(raw0, 4), mask));
+  result.hi[0] = upper_nibbles(raw0);
   const __m256i raw1 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 32));
   result.lo[1] = decode(_mm256_and_si256(raw1, mask));
-  result.hi[1] = decode(_mm256_and_si256(_mm256_srli_epi16(raw1, 4), mask));
+  result.hi[1] = upper_nibbles(raw1);
   const __m256i raw2 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 64));
   result.lo[2] = decode(_mm256_and_si256(raw2, mask));
-  result.hi[2] = decode(_mm256_and_si256(_mm256_srli_epi16(raw2, 4), mask));
+  result.hi[2] = upper_nibbles(raw2);
   const __m256i raw3 = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(w.qs + 96));
   result.lo[3] = decode(_mm256_and_si256(raw3, mask));
-  result.hi[3] = decode(_mm256_and_si256(_mm256_srli_epi16(raw3, 4), mask));
+  result.hi[3] = upper_nibbles(raw3);
   result.scales = _mm256_cvtph_ps(_mm_loadu_si128(reinterpret_cast<const __m128i *>(w.d)));
   return result;
 }
@@ -45,7 +49,7 @@ DOT4_INLINE __m256i broadcast4(const std::int8_t * values) noexcept {
   std::memcpy(&bytes, values, sizeof(bytes));
   return _mm256_set1_epi32(bytes);
 }
-template <bool NL, std::size_t Token, typename Block>
+template <bool NL, bool ShiftAfterDot, std::size_t Token, typename Block>
 DOT4_INLINE void accumulate(const Dot4Weights & w, const Block * vectors, std::size_t blocks,
                            std::size_t block, __m256 & accumulator) noexcept {
   const auto & a = vectors[(Token / 4) * blocks + block];
@@ -86,6 +90,9 @@ DOT4_INLINE void accumulate(const Dot4Weights & w, const Block * vectors, std::s
   high = DOT4_DPBUSD(high, w.hi[2], broadcast4(qs + 20));
   low = DOT4_DPBUSD(low, w.lo[3], broadcast4(qs + 24));
   high = DOT4_DPBUSD(high, w.hi[3], broadcast4(qs + 28));
+  // Each term is a multiple of 16. Even 16 products of 240 and -128
+  // fit in int32, so this arithmetic shift restores the exact signed sum.
+  if constexpr (ShiftAfterDot) high = _mm256_srai_epi32(high, 4);
   __m256i dot = _mm256_add_epi32(low, high);
 #endif
   constexpr int zero_point = NL ? 64 : 8;
@@ -291,8 +298,10 @@ DOT4_INLINE void tile(const Q4_0BlockX8 * matrix, const Block * vectors, float *
     } else
 #endif
     {
-      const auto weights = load_weights<NL>(matrix[block]);
-      (accumulate<NL, Token>(weights, vectors, blocks, block, accumulators[Token]), ...);
+      // VEX decode accumulates the high nibbles at 16x and shifts their sum once.
+      constexpr bool shift_after_dot = !DOT4_AVX2 && !DOT4_WIDE && !NL && sizeof...(Token) == 1;
+      const auto weights = load_weights<NL, shift_after_dot>(matrix[block]);
+      (accumulate<NL, shift_after_dot, Token>(weights, vectors, blocks, block, accumulators[Token]), ...);
     }
   }
   (_mm256_storeu_ps(output + Token * stride, accumulators[Token]), ...);
@@ -377,6 +386,13 @@ Q4_0ArgmaxResult argmax_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vec
   alignas(32) float values[8];
   for (; r < rows / 8; ++r) {
     tile<NL>(matrix + r * blocks, vector, values, blocks, 8, std::make_index_sequence<1>{});
+#if !DOT4_AVX2 && !DOT4_WIDE
+    // A repetition penalty can only lower a logit. Skip the scalar scan if
+    // even the unpenalized tile cannot beat the first maximum seen so far.
+    const auto better = _mm256_cmp_ps(
+      _mm256_load_ps(values), _mm256_set1_ps(best.value), _CMP_GT_OQ);
+    if (_mm256_movemask_ps(better) == 0) continue;
+#endif
     for (std::size_t lane = 0; lane < 8; ++lane) {
       const std::size_t index = offset + r * 8 + lane;
       float value = values[lane];

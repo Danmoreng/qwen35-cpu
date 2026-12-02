@@ -99,6 +99,13 @@ int main() {
                             [](float value) { return value == -123.0F; })) return 6;
             const auto best = q4_dot4_argmax(dot4.data(), vector.data(), counts.data(), 1.05F, 7, rows, blocks, backend);
             if (!same_outputs(&best.value, &expected_best.value, 1, exact) || best.index != expected_best.index) return 5;
+            if (tokens == 4) {
+              const auto first_max = std::max_element(actual.begin(), actual.begin() + rows);
+              const auto unpenalized = q4_dot4_argmax(
+                dot4.data(), vector.data(), nullptr, 1.0F, 7, rows, blocks, backend);
+              if (unpenalized.value != *first_max ||
+                  unpenalized.index != 7 + static_cast<std::size_t>(first_max - actual.begin())) return 16;
+            }
             ++cases;
           }
           // Non-linear IQ4_NL DOT4 bitwise parity across all available backends (including extreme -128/+127).

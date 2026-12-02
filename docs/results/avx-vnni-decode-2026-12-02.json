@@ -1,0 +1,323 @@
+{
+  "baseline_revision": "b197b57a1f5e96b1c28d4f96e32062761924d202",
+  "cpu": "AMD Ryzen 9 9955HX3D",
+  "compiler": "GCC 16.2.1 Release",
+  "runner": "scripts/benchmark-inference-seq.ps1",
+  "physical_cpus": "0-7",
+  "warmups_per_case": 1,
+  "order": "alternating",
+  "binaries": {
+    "baseline": "99DE535B8DB44F7C43FF4098723BC6B53FFB0B48D51389A926FE0F49F779EE5B",
+    "combined": "C6817EB554310C705C0DDCBE5064F1158986492518AC768638F4026FDDC692A8",
+    "greedy-filter-only": "01CAEA2AA46DC41385A7128C8696F26A0017E87661A47515D27C7BC6B13E26E1"
+  },
+  "inputs": {
+    "models/qwen3.5-0.8b-linux/tokenizer_config.json": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+    "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81",
+    "models/qwen3.5-0.8b-linux/tokenizer.json": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+    "models/qwen3.5-0.8b-linux/config.json": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204",
+    "models/qwen3.5-0.8b-linux/model.q35h": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A",
+    "models/qwen3.5-2b/tokenizer.json": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+    "models/qwen3.5-2b/config.json": "ED1C1723241F23F7F4E23430759CBD7DCFB4103CBDFE052BFE7626B57C2615B4",
+    "models/qwen3.5-2b/model.q35h": "1084C3A2751D3813A2AA686337F717E56291E6A1A79FF8BE1B6D1665D22892A3",
+    "models/qwen3.5-2b/tokenizer_config.json": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+    "models/qwen3.5-4b/tokenizer_config.json": "316230D6A809701F4DB5EA8F8FC862BC3A6F3229C937C174E674FF3CA0A64AC8",
+    "models/qwen3.5-4b/tokenizer.json": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+    "models/qwen3.5-4b/model-mse16.q35h": "7DB1DD7BE2E74444465F833D6B639D895FF09E0B8226FB06EB925A5729A85EAE",
+    "models/qwen3.5-4b/config.json": "DDC63E1C717AFA86C865BB5E01313D89D72BB53B97AD4A8A03BA8510C0621670"
+  },
+  "series": [
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-0.8b-linux",
+        "--cpu-q4-h128",
+        "models/qwen3.5-0.8b-linux/model.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "256",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict"
+      ],
+      "decode_tokens_per_second": {
+        "combined": [
+          104.8002,
+          104.905,
+          102.3976,
+          94.7404,
+          95.5234,
+          95.8487,
+          93.6732
+        ],
+        "baseline": [
+          103.6301,
+          104.1333,
+          104.9778,
+          94.3141,
+          94.8271,
+          97.8573,
+          95.0011
+        ]
+      }
+    },
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-0.8b-linux",
+        "--cpu-q4-h128",
+        "models/qwen3.5-0.8b-linux/model.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict"
+      ],
+      "decode_tokens_per_second": {
+        "baseline": [
+          96.7597,
+          97.5893,
+          95.0951,
+          95.2757,
+          96.0199,
+          100.2504,
+          96.8157
+        ],
+        "combined": [
+          93.3357,
+          98.1676,
+          97.9337,
+          95.357,
+          98.7267,
+          97.8496,
+          96.2608
+        ]
+      }
+    },
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-2b",
+        "--cpu-q4-h128",
+        "models/qwen3.5-2b/model.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict"
+      ],
+      "decode_tokens_per_second": {
+        "baseline": [
+          37.3204,
+          37.3227,
+          38.1176
+        ],
+        "combined": [
+          38.2683,
+          37.9429,
+          38.6222
+        ]
+      }
+    },
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-0.8b-linux",
+        "--cpu-q4-h128",
+        "models/qwen3.5-0.8b-linux/model.q35h",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "256",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict",
+        "--temperature",
+        "0",
+        "--repeat-penalty",
+        "1.05"
+      ],
+      "decode_tokens_per_second": {
+        "baseline": [
+          91.1703,
+          90.7871,
+          99.1815,
+          111.8453,
+          114.3389,
+          113.1852,
+          113.9435
+        ],
+        "greedy-filter-only": [
+          107.1298,
+          101.7214,
+          99.7184,
+          113.3895,
+          111.4329,
+          114.483,
+          114.5887
+        ]
+      },
+      "greedy_output_tokens_match": true
+    },
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-0.8b-linux",
+        "--cpu-q4-h128",
+        "models/qwen3.5-0.8b-linux/model.q35h",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict",
+        "--temperature",
+        "0",
+        "--repeat-penalty",
+        "1.05"
+      ],
+      "decode_tokens_per_second": {
+        "greedy-filter-only": [
+          115.029,
+          114.5585,
+          114.7451,
+          115.4814,
+          114.8269,
+          114.2418,
+          114.7955
+        ],
+        "baseline": [
+          115.1451,
+          114.9075,
+          113.9643,
+          115.1367,
+          114.2239,
+          114.6008,
+          113.9315
+        ]
+      },
+      "greedy_output_tokens_match": true
+    },
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-2b",
+        "--cpu-q4-h128",
+        "models/qwen3.5-2b/model.q35h",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict",
+        "--temperature",
+        "0",
+        "--repeat-penalty",
+        "1.05"
+      ],
+      "decode_tokens_per_second": {
+        "greedy-filter-only": [
+          42.6172,
+          42.3839,
+          44.1931
+        ],
+        "baseline": [
+          42.6459,
+          41.269,
+          42.5109
+        ]
+      },
+      "greedy_output_tokens_match": true
+    },
+    {
+      "arguments": [
+        "--hf-model-dir",
+        "models/qwen3.5-4b",
+        "--cpu-q4-h128",
+        "models/qwen3.5-4b/model-mse16.q35h",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "64",
+        "--cpu-isa",
+        "avx-vnni",
+        "--cpu-isa-strict",
+        "--temperature",
+        "0",
+        "--repeat-penalty",
+        "1.05"
+      ],
+      "decode_tokens_per_second": {
+        "greedy-filter-only": [
+          16.9872,
+          16.859,
+          16.3391
+        ],
+        "baseline": [
+          16.4572,
+          16.8196,
+          16.3081
+        ]
+      },
+      "greedy_output_tokens_match": true
+    }
+  ]
+}
