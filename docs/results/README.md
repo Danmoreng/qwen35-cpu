@@ -6,7 +6,8 @@ build versions. Existing evidence files are preserved byte for byte.
 
 | Directories | Used by |
 | --- | --- |
-| `native-q4-recheck-2026-12-02` | [Current Native Q4 CPU measurements](../benchmarks/native-q4-2026-12-02.md), full eight-case recheck, throughput samples, system telemetry and equal-payload chart |
+| `native-q4-prefill-2026-12-02` | [Optimized Native Q4 prefill](../benchmarks/native-q4-prefill-2026-12-02.md), paired speed and quality measurements and the current equal-payload chart |
+| `native-q4-recheck-2026-12-02` | [Native Q4 v0.4.0 CPU measurements](../benchmarks/native-q4-2026-12-02.md), full eight-case recheck, throughput samples, system telemetry and equal-payload chart |
 | `native-q4-2026-12-02` | [Native Q4 release comparison](../benchmarks/native-q4-2026-12-02.md), calibration, first speed series, cross-engine PPL and BF16 KL |
 | `readme-all-engines-2026-12-01-phase2` | [December 1 CPU comparison](../benchmarks/readme-all-engines-2026-12-01-phase2.md), same-day throughput, engine and library hashes, samples and chart |
 | `cpu-performance-phase2-local-2026-12-01` | [Phase 2 CPU performance experiments](../benchmarks/cpu-performance-phase2-local-2026-12-01.md), optimization trials, parity checks and Vision timing |

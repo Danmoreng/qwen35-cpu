@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the README throughput figure from the published benchmark manifest."""
+"""Render the README throughput figure from the published CPU measurements."""
 import argparse
 from datetime import datetime
 import json
@@ -12,7 +12,9 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import StrMethodFormatter
 
 
-RESULTS = Path(__file__).resolve().parents[1] / "docs/results/native-q4-recheck-2026-12-02"
+RESULTS = Path(__file__).resolve().parents[1] / "docs/results"
+RECHECK = RESULTS / "native-q4-recheck-2026-12-02"
+PREFILL = RESULTS / "native-q4-prefill-2026-12-02"
 SERIES = {
     "smart41": "#08776e",
     "ik-iq4-k-r4-smart41-map": "#5659ac",
@@ -25,15 +27,37 @@ GRID = "#dce4e8"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=RESULTS / "performance.json")
-    parser.add_argument("--output", type=Path, default=RESULTS / "cpu-performance.png")
+    parser.add_argument("--data", type=Path, help="Render a standalone release performance manifest.")
+    parser.add_argument("--output", type=Path, help="Override the destination PNG.")
     args = parser.parse_args()
-    data = json.loads(args.data.read_text())
+    data = json.loads((args.data or RECHECK / "performance.json").read_text())
+    destination = args.output or (args.data.parent if args.data else PREFILL) / "cpu-performance.png"
     payloads = {data["cases"][case]["payload_bytes"] for case in SERIES}
     if len(payloads) != 1:
         raise ValueError("The chart requires equal tensor payloads for all three engines")
     payload_mb = payloads.pop() / 1e6
     measured = datetime.fromisoformat(data["raw_series"]["b1-p512"]["utc"][:10])
+    if not args.data:
+        paired = json.loads((PREFILL / "measurements.json").read_text())
+        if (paired["cpu"], paired["threads"]) != (data["host"], data["threads"]):
+            raise ValueError("The paired and release benchmarks must use the same CPU and thread count")
+        run_counts = {}
+        for workload in ("b1-p512", "b16-p512", "b1-p4096"):
+            suite = f"confirm-{workload}"
+            results = {row["case"]: row for row in paired["series"][suite]}
+            commands = {cmd["name"]: cmd["args"] for cmd in paired["matrices"][suite]}
+            for case, build, flag in (("smart41", "final", "--cpu-q4-h128"),
+                                      ("ik-iq4-k-r4-smart41-map", "ik", "--cpu-gguf")):
+                name = f"{build}-{workload}"
+                command = commands[name]
+                checkpoint = command[command.index(flag) + 1]
+                if paired["inputs"][checkpoint]["sha256"].lower() != data["cases"][case]["sha256"]:
+                    raise ValueError(f"{name} uses a different checkpoint from the release manifest")
+                data["median"][case][workload] = results[name]["median"]
+                batch = workload.split("-")[0]
+                count = len(results[name]["samples"]["prefill_tok_s"])
+                if run_counts.setdefault(batch, count) != count:
+                    raise ValueError(f"Inconsistent run count for {batch}")
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK, "axes.facecolor": "white"})
     fig = plt.figure(figsize=(11.6, 6.35), facecolor="white")
@@ -80,11 +104,18 @@ def main():
         panel(left, .181, f"Prefill · {length:,}-token prompt", f"b1-p{length}", "prefill_tok_s",
               [0, 1000, 2000, 3000, 4000], 5000, show_labels)
 
-    fig.text(.03, .066, f"Tokens/s   ·   Median of {data['runs']} runs after "
-             f"{data['warmup_runs']} warmup   ·   16-request decode is total throughput.",
-             color=MUTED, fontsize=10)
+    if args.data:
+        fig.text(.03, .066, f"Tokens/s   ·   Median of {data['runs']} runs after "
+                 f"{data['warmup_runs']} warmup   ·   16-request decode is total throughput.",
+                 color=MUTED, fontsize=10)
+    else:
+        fig.text(.03, .068, "Median tokens/s after one warmup   ·   16-request decode is total throughput.",
+                 color=MUTED, fontsize=10)
+        fig.text(.03, .030, f"Native and ik_llama.cpp use {run_counts['b1']} runs at B=1 and "
+                 f"{run_counts['b16']} at B=16. "
+                 f"llama.cpp uses {data['runs']} runs from the earlier comparison.", color=MUTED, fontsize=10)
     fig.text(.97, .066, measured.strftime("%d %b %Y"), ha="right", color=MUTED, fontsize=10)
-    fig.savefig(args.output, dpi=160)
+    fig.savefig(destination, dpi=160)
     plt.close(fig)
 
 

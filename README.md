@@ -56,32 +56,35 @@ Invoke-RestMethod http://127.0.0.1:8080/v1/chat/completions -Method Post -Conten
 
 ## CPU performance
 
-On December 2, 2026, the AMD Ryzen 9 9955HX3D ran all three engines sequentially
-with eight threads pinned to cores 0–7. Rates are median tokens/s from three runs
-after one warmup. Decode uses 512 input and 128 output tokens per request.
-B=16 measures aggregate throughput across 16 requests. Prefill uses one request.
+The chart compares three checkpoints with exactly 466,124,032 tensor bytes on an
+AMD Ryzen 9 9955HX3D. Native Q4 uses the optimized source build at `5a103fa`.
+All runs used eight threads pinned to cores 0–7. Decode uses a 512-token prompt
+and 128 output tokens per request. B=16 reports total throughput across 16 requests.
+Both prefill columns measure a single request.
 
-The chart compares three checkpoints with exactly 466,124,032 tensor bytes.
-The table below gives all eight engine/checkpoint combinations. File and tensor
-sizes are decimal MB and describe the weight file alone.
+Rates are median tokens/s. Native Q4 and ik_llama.cpp IQ4_K_R4 + Q8 map were
+measured together in seven B=1 runs and five B=16 runs. The other six rows use
+the three-run comparison from earlier on December 2, 2026. Each series ran
+sequentially with one warmup per case. Sizes are decimal MB for the weight file.
 
-![Throughput on the Ryzen 9 9955HX3D at equal tensor size for Native Q4, ik_llama.cpp IQ4_K_R4 and llama.cpp IQ4_NL, in B=1 decode, B=16 decode, 512-token prefill and 4,096-token prefill.](docs/results/native-q4-recheck-2026-12-02/cpu-performance.png)
+![Throughput on the Ryzen 9 9955HX3D at equal tensor size for Native Q4, ik_llama.cpp IQ4_K_R4 and llama.cpp IQ4_NL, in B=1 decode, B=16 decode, 512-token prefill and 4,096-token prefill.](docs/results/native-q4-prefill-2026-12-02/cpu-performance.png)
 
 | Engine / checkpoint | File MB | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | ik_llama.cpp IQ4_K_R4 + IQ5_K head | 467.68 | 456.72 | 116.2 | 408.9 | 4,140.0 | 3,350.4 |
-| **Native Q4** | 466.16 | 466.12 | 116.0 | 629.2 | 3,451.6 | 3,041.4 |
-| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 114.7 | 401.9 | 4,026.3 | 3,244.6 |
+| **Native Q4** | 466.16 | 466.12 | 116.2 | 634.4 | 3,839.0 | 3,388.7 |
+| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 115.8 | 408.0 | 4,041.0 | 3,261.9 |
 | ik_llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 113.7 | 411.7 | 3,546.9 | 2,931.4 |
 | ik_llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 111.6 | 407.9 | 3,531.6 | 2,949.1 |
 | llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 109.9 | 463.0 | 1,714.9 | 1,436.9 |
 | llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 108.6 | 531.2 | 1,546.5 | 1,338.2 |
 | llama.cpp Unsloth Q4_K_M | 532.52 | 521.56 | 95.2 | 462.4 | 1,736.1 | 1,523.4 |
 
-Native Q4 recorded the highest B=16 throughput. Its B=1 median was within
-0.3 tokens/s of the fastest GGUF result, and their measured ranges overlapped.
-The Q8 map promotes the same projection roles as Native Q4. The IQ4_NL
-GGUFs appear twice because both engines ran the identical files.
+Compared with v0.4.0, Native Q4 improved prefill throughput by **12.1% at
+512 tokens** and **10.3% at 4,096 tokens**. At equal tensor size, ik_llama.cpp
+led by 202 tokens/s at 512, and Native Q4 led by 127 tokens/s at 4,096.
+Native Q4 also had the highest B=16 decode rate. The Q8 map promotes the same
+projection roles as Native Q4. [Paired benchmark and logit checks](docs/benchmarks/native-q4-prefill-2026-12-02.md)
 
 <a id="quantization-quality"></a>
 
