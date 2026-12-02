@@ -1,4 +1,5 @@
 #include "q4_dot4_internal.h"
+#include "x86_features.h"
 #include "qwen35x/cpu/q4_quantizer.h"
 #include <cmath>
 #include <limits>
@@ -73,7 +74,12 @@ void q4_dot4_matvec(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, floa
   if (q8_0_resolve_backend(backend) == Q8_0Backend::wasm_simd) return detail::q4_dot4_matvec_wasm(matrix, vector, output, rows, blocks);
 #endif
 #if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
-  if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni) return detail::q4_dot4_matvec_evex(matrix, vector, output, rows, blocks);
+  if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni) {
+    // Zen 4 reuses each activation across two eight-row weight tiles.
+    if (detail::is_amd_family_19h())
+      return detail::q4_dot4_matvec_avx512(matrix, vector, output, rows, blocks);
+    return detail::q4_dot4_matvec_evex(matrix, vector, output, rows, blocks);
+  }
 #endif
 #if QWEN35X_Q8_0_HAS_AVX_VNNI_TU
   if (q8_0_backend_uses_avx_vnni(backend)) return detail::q4_dot4_matvec_vex(matrix, vector, output, rows, blocks);
@@ -123,7 +129,11 @@ Q4_0ArgmaxResult q4_dot4_argmax(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * 
     return detail::q4_dot4_argmax_wasm(matrix, vector, counts, penalty, offset, rows, blocks);
 #endif
 #if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
-  if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni) return detail::q4_dot4_argmax_evex(matrix, vector, counts, penalty, offset, rows, blocks);
+  if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni) {
+    if (detail::is_amd_family_19h())
+      return detail::q4_dot4_argmax_avx512(matrix, vector, counts, penalty, offset, rows, blocks);
+    return detail::q4_dot4_argmax_evex(matrix, vector, counts, penalty, offset, rows, blocks);
+  }
 #endif
 #if QWEN35X_Q8_0_HAS_AVX_VNNI_TU
   if (q8_0_backend_uses_avx_vnni(backend)) return detail::q4_dot4_argmax_vex(matrix, vector, counts, penalty, offset, rows, blocks);

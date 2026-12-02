@@ -1,0 +1,904 @@
+{
+  "cpu": "AMD Ryzen 5 7600, family 19h model 61h",
+  "compiler": "GCC 16.2.1 Release",
+  "runner": "scripts/benchmark-inference-seq.ps1",
+  "affinity": "CPUs 0-5 (mask 63), six physical cores",
+  "measured_runs": {
+    "history": 7,
+    "screen": 3,
+    "validation": 3
+  },
+  "warmup_runs": 1,
+  "case_order": "reversed on alternate rounds",
+  "checkout_before_pull": "edfbd2678b81d4ae7bc42e906d4a983adfbbe336",
+  "parent_of_dispatch_change": "a1549a11231e90a69139d1fec65723eef8a80b07",
+  "dispatch_change": "1c1b7b025b81c86268fcc6d61c4a990b6bfd2579",
+  "stock": "2d5a23af583c66b1c3676669b6ec6d71f2460164",
+  "fixed_source_blobs": {
+    "src/cpu/q4_dot4.cpp": "c5b0f36d1a96554807b4294899c7483aaf23415e",
+    "src/cpu/delta_net.cpp": "8add672c136a8b223e88655cf04eb85fc323f923",
+    "src/cpu/x86_features.h": "caa20798b14edd56d556d6e17de01ba7ea02fd01"
+  },
+  "raw_directory": "benchmarks/ryzen5-7600-b1-fix-20261202",
+  "logit_parity": {
+    "stock": {
+      "positions": 128,
+      "logits_per_position": 248320,
+      "sha256": "69d762cf841625f627568bda09e6418eaf6af6eab2bc520492cc8f8ec93d3b5c"
+    },
+    "fixed": {
+      "positions": 128,
+      "logits_per_position": 248320,
+      "sha256": "69d762cf841625f627568bda09e6418eaf6af6eab2bc520492cc8f8ec93d3b5c"
+    }
+  },
+  "inputs": {
+    "models/qwen3.5-0.8b/tokenizer.json": {
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+      "bytes": 12807982
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+      "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81",
+      "bytes": 2311
+    },
+    "models/qwen3.5-0.8b/tokenizer_config.json": {
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+      "bytes": 16709
+    },
+    "models/qwen3.5-0.8b/model.q35h": {
+      "sha256": "013FBFAA03760E759181301DDAF964BB5C200C50C50617AFE72557FD65BCBF0A",
+      "bytes": 424964864
+    },
+    "models/qwen3.5-0.8b/config.json": {
+      "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204",
+      "bytes": 2907
+    },
+    "models/qwen3.5-2b/model.q35h": {
+      "sha256": "1084C3A2751D3813A2AA686337F717E56291E6A1A79FF8BE1B6D1665D22892A3",
+      "bytes": 1060442880
+    },
+    "models/qwen3.5-4b/config.json": {
+      "sha256": "DDC63E1C717AFA86C865BB5E01313D89D72BB53B97AD4A8A03BA8510C0621670",
+      "bytes": 3161
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+      "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435",
+      "bytes": 18715
+    },
+    "models/qwen3.5-2b/config.json": {
+      "sha256": "ED1C1723241F23F7F4E23430759CBD7DCFB4103CBDFE052BFE7626B57C2615B4",
+      "bytes": 2908
+    },
+    "models/qwen3.5-2b/tokenizer_config.json": {
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+      "bytes": 16709
+    },
+    "models/qwen3.5-2b/tokenizer.json": {
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+      "bytes": 12807982
+    },
+    "models/qwen3.5-4b/model-mse16.q35h": {
+      "sha256": "7DB1DD7BE2E74444465F833D6B639D895FF09E0B8226FB06EB925A5729A85EAE",
+      "bytes": 2369080576
+    },
+    "models/qwen3.5-4b/tokenizer.json": {
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+      "bytes": 12807982
+    },
+    "models/qwen3.5-4b/tokenizer_config.json": {
+      "sha256": "316230D6A809701F4DB5EA8F8FC862BC3A6F3229C937C174E674FF3CA0A64AC8",
+      "bytes": 16710
+    }
+  },
+  "forced_outputs": {
+    "n128": "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+    "n2": "248045,846",
+    "n32": "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310"
+  },
+  "series": {
+    "history": [
+      {
+        "case": "old",
+        "executable": "benchmarks/ryzen5-7600-update-20261202/build-before/qwen35_cpu_bench",
+        "binary_sha256": "8f87d1ef22daafbb19007abc178da93fdcc88427497b505568560aa362a9a9a5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          115.50675,
+          115.48879,
+          111.62552,
+          116.0466,
+          115.81436,
+          111.52067,
+          115.98053
+        ],
+        "prefill_forward_tok_s": [
+          1114.07521,
+          1700.37965,
+          1736.1467,
+          1744.63706,
+          1726.77242,
+          1734.90089,
+          1726.14723
+        ]
+      },
+      {
+        "case": "a1549a1",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/build-a1549a1/qwen35_cpu_bench",
+        "binary_sha256": "f9e28538c69b1e37788f792d57b94774687e9047429a0d1027ae1a37f8e21ec4",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          116.40202,
+          112.50451,
+          115.71424,
+          115.63565,
+          116.04472,
+          115.76365,
+          112.1633
+        ],
+        "prefill_forward_tok_s": [
+          1877.19485,
+          1845.03288,
+          1875.40635,
+          1829.65811,
+          1875.48955,
+          1865.59466,
+          1867.20541
+        ]
+      },
+      {
+        "case": "1c1b7b0",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/build-1c1b7b0/qwen35_cpu_bench",
+        "binary_sha256": "1bd0e4a19a6fcfeaf76da7c4bb37f58b03c73cefaeb481a24bcc7586b9f2e520",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          111.84719,
+          111.65553,
+          112.1736,
+          108.2322,
+          110.74899,
+          112.42825,
+          111.41666
+        ],
+        "prefill_forward_tok_s": [
+          1868.3278,
+          1878.15132,
+          1396.87649,
+          1840.78128,
+          1870.35252,
+          1837.12492,
+          1870.17483
+        ]
+      },
+      {
+        "case": "stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          107.88805,
+          111.32729,
+          111.75012,
+          111.06122,
+          110.94761,
+          109.23934,
+          111.8417
+        ],
+        "prefill_forward_tok_s": [
+          1938.70049,
+          1857.77634,
+          1949.94777,
+          1935.13015,
+          1951.06459,
+          1799.57077,
+          1776.69545
+        ]
+      },
+      {
+        "case": "fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          115.29087,
+          112.06826,
+          110.33862,
+          115.99415,
+          114.38049,
+          115.06784,
+          115.69207
+        ],
+        "prefill_forward_tok_s": [
+          1938.26381,
+          1928.28401,
+          1891.80913,
+          1949.18879,
+          1641.10307,
+          1950.98897,
+          1940.07039
+        ]
+      }
+    ],
+    "screen": [
+      {
+        "case": "old",
+        "executable": "benchmarks/ryzen5-7600-update-20261202/build-before/qwen35_cpu_bench",
+        "binary_sha256": "8f87d1ef22daafbb19007abc178da93fdcc88427497b505568560aa362a9a9a5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          114.97337,
+          114.69532,
+          115.83539
+        ],
+        "prefill_forward_tok_s": [
+          1733.76071,
+          1722.82711,
+          1723.84714
+        ]
+      },
+      {
+        "case": "stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          108.73557,
+          108.83127,
+          111.50526
+        ],
+        "prefill_forward_tok_s": [
+          1954.08095,
+          1792.65712,
+          1473.09985
+        ]
+      },
+      {
+        "case": "wide",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/build/qwen35_cpu_bench",
+        "binary_sha256": "2390bdebc8b7f125fe9b4342a57d143ff9ed44ad43b3eb09d5ec862a1ff7e169",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          115.79585,
+          115.01977,
+          116.45918
+        ],
+        "prefill_forward_tok_s": [
+          1905.6215,
+          1950.87754,
+          1936.13121
+        ]
+      }
+    ],
+    "validation": [
+      {
+        "case": "0.8B-b1-t6-p512-n128-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          115.10649,
+          108.77889,
+          110.69833
+        ],
+        "prefill_forward_tok_s": [
+          1937.77569,
+          1773.36123,
+          1307.21812
+        ]
+      },
+      {
+        "case": "0.8B-b1-t6-p512-n128-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          116.05165,
+          115.77707,
+          115.78402
+        ],
+        "prefill_forward_tok_s": [
+          1950.35741,
+          1935.21858,
+          1941.67967
+        ]
+      },
+      {
+        "case": "0.8B-greedy-b1-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-greedy",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128",
+          "--temperature",
+          "0",
+          "--repeat-penalty",
+          "1"
+        ],
+        "decode_tok_s": [
+          108.59127,
+          112.36923,
+          111.869
+        ],
+        "prefill_forward_tok_s": [
+          1947.07194,
+          1947.25233,
+          1957.39972
+        ],
+        "greedy_tokens_sha256": "4615fed5254ce587de38aab8047c14a82be3dfb2cf70f50b4a20adf9a5fbb3af"
+      },
+      {
+        "case": "0.8B-greedy-b1-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-greedy",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128",
+          "--temperature",
+          "0",
+          "--repeat-penalty",
+          "1"
+        ],
+        "decode_tok_s": [
+          116.3538,
+          116.48405,
+          111.13902
+        ],
+        "prefill_forward_tok_s": [
+          1934.37821,
+          1864.89639,
+          1934.17791
+        ],
+        "greedy_tokens_sha256": "4615fed5254ce587de38aab8047c14a82be3dfb2cf70f50b4a20adf9a5fbb3af"
+      },
+      {
+        "case": "0.8B-b1-t6-p4096-n2-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n2",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "2"
+        ],
+        "decode_tok_s": [
+          101.11064,
+          100.02586,
+          100.30336
+        ],
+        "prefill_forward_tok_s": [
+          1454.08908,
+          1517.08167,
+          1517.93899
+        ]
+      },
+      {
+        "case": "0.8B-b1-t6-p4096-n2-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n2",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "2"
+        ],
+        "decode_tok_s": [
+          101.23828,
+          100.48024,
+          100.5896
+        ],
+        "prefill_forward_tok_s": [
+          1511.70104,
+          1504.62707,
+          1454.80936
+        ]
+      },
+      {
+        "case": "0.8B-b16-t6-p512-n128-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          591.23618,
+          581.60908,
+          591.94466
+        ],
+        "prefill_forward_tok_s": [
+          1920.75945,
+          1924.94652,
+          1933.7963
+        ]
+      },
+      {
+        "case": "0.8B-b16-t6-p512-n128-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          589.08604,
+          590.3721,
+          601.42116
+        ],
+        "prefill_forward_tok_s": [
+          1930.99386,
+          1910.95451,
+          1928.57615
+        ]
+      },
+      {
+        "case": "2B-b1-t6-p512-n128-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-2b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-2b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          49.29485,
+          49.46971,
+          48.70827
+        ],
+        "prefill_forward_tok_s": [
+          873.03635,
+          872.35231,
+          870.29016
+        ]
+      },
+      {
+        "case": "2B-b1-t6-p512-n128-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-2b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-2b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          49.16918,
+          49.11959,
+          48.91931
+        ],
+        "prefill_forward_tok_s": [
+          870.12559,
+          733.23891,
+          872.01756
+        ]
+      },
+      {
+        "case": "4B-b1-t6-p512-n128-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-4b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-4b/model-mse16.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          21.7934,
+          21.946,
+          21.98011
+        ],
+        "prefill_forward_tok_s": [
+          338.98001,
+          326.53355,
+          319.39381
+        ]
+      },
+      {
+        "case": "4B-b1-t6-p512-n128-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-4b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-4b/model-mse16.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n128",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ],
+        "decode_tok_s": [
+          22.00468,
+          22.03423,
+          22.08392
+        ],
+        "prefill_forward_tok_s": [
+          323.24381,
+          305.9375,
+          333.50891
+        ]
+      },
+      {
+        "case": "0.8B-b16-long-prefix-stock",
+        "executable": "benchmarks/ryzen5-7600-b1-fix-20261202/rollback/qwen35_cpu_bench",
+        "binary_sha256": "c6817eb554310c705c0ddcbe5064f1158986492518ac768638f4026fddc692a8",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n32",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "32",
+          "--cpu-registered-prefix",
+          "4095"
+        ],
+        "decode_tok_s": [
+          307.31261,
+          324.50963,
+          327.39265
+        ],
+        "prefill_forward_tok_s": [
+          70.70506,
+          71.00607,
+          71.1873
+        ]
+      },
+      {
+        "case": "0.8B-b16-long-prefix-fixed",
+        "executable": "build/qwen35_cpu_bench",
+        "binary_sha256": "39cfc3e2694e95a6b18803f0f1cbdf325e7e044ff22be0376b5dee4f776c15b5",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-0.8b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-0.8b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "$forced_outputs.n32",
+          "--cpu-threads",
+          "6",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "32",
+          "--cpu-registered-prefix",
+          "4095"
+        ],
+        "decode_tok_s": [
+          308.27411,
+          324.16787,
+          323.72422
+        ],
+        "prefill_forward_tok_s": [
+          71.09508,
+          70.96206,
+          71.17394
+        ]
+      }
+    ]
+  }
+}

@@ -46,6 +46,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 - [Speculative text decoding](benchmarks/text-drafting.md) compares prompt and input-source lookup on single-stream editing and generation.
 - [Adaptive drafting on Ryzen](benchmarks/adaptive-drafting-ryzen.md) measures 2B text drafting and the low-acceptance fallback.
 - [AVX-512 DeltaNet decode](benchmarks/deltanet-xeon.md) measures single-stream generation on a Xeon VM.
+- [Single-request decode on Zen 4](benchmarks/zen4-single-request-decode.md) traces the 0.8B regression to Q4 kernel selection and measures the fix.
 - [Parallel batch decode on Zen 4](benchmarks/zen4-batch-decode.md) measures the DeltaNet dispatch change with 0.8B and 2B.
 - [Native prefill optimization](benchmarks/native-prefill.md): paired measurements and bitwise quality checks.
 - [Qwen3.5-2B on the i7-8750H](benchmarks/qwen35-2b-i7.md) covers GTX 1070 Max-Q teacher collection, quantization quality and matched 0.8B/2B CPU measurements against ik_llama.cpp.
