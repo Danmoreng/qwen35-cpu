@@ -1,0 +1,83 @@
+{
+  "name": "Qwen3.5-0.8B Native Q4",
+  "base_model": "Qwen/Qwen3.5-0.8B",
+  "format": "q35h",
+  "recipe": "H128/Q4-G32-DOT4",
+  "artifact_sha256": "6553a4855f7344070e2a835cd30ff04212304e081c89658fe71b78e77164955a",
+  "artifact_bytes": 466156736,
+  "tensor_payload_bytes": 466124032,
+  "text_only": true,
+  "kv_cache": "fp16",
+  "recurrent_state": "fp32",
+  "source_shard_sha256": {
+    "model.safetensors": "0d2b9166e11696e9dd44351140ff4fd96ea94f5fa6596d4856df2de09e22a536"
+  },
+  "source_files_sha256": {
+    "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+    "config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+  },
+  "quantizer": "iq4nl",
+  "transform_size": 128,
+  "scale_group": 32,
+  "scale_dtype": "fp16",
+  "tensor_counts": {
+    "h128_iq4_nl": 67,
+    "identity_q8_0": 48,
+    "f32": 133
+  },
+  "q8_gates": true,
+  "q8_match": [
+    "linear_attn.out_proj",
+    "self_attn.o_proj",
+    "self_attn.qkv_proj"
+  ],
+  "head_basis": "h128",
+  "head_damping": 0.003,
+  "body_damping": 0.03,
+  "covariance_refinement": "scales",
+  "calibration_documents": 256,
+  "calibration_tokens": 131072,
+  "corpus_provenance": {
+    "domain_documents": {
+      "code": 48,
+      "dialog": 80,
+      "docs": 32,
+      "prose": 96
+    },
+    "tokens_per_document": 512,
+    "dataset_revisions": null,
+    "checksum_list_algorithm": "SHA-256 of concatenated ASCII lines consisting of lowercase file SHA-256, two spaces, basename and LF, sorted by basename.",
+    "token_files_checksum_list_sha256": "108d459948d4f35cfb1545a934600165f3f63b2b38584790cc3aeb92920f25f1",
+    "jobs_tsv_sha256": "49a3904ab3fb5b4b1ec7c0ad1c2f0ba3137f32609407de601919ad2776529e41"
+  },
+  "fitting_inputs": {
+    "importance": {
+      "tensors": 187,
+      "source_manifest_sha256": "80f0749112c7c8b95c46a47268aaff6dfc3647bb8c446b21ef4542dea7868b8b",
+      "source_checksum_list_sha256": "b392770e1e566a82dd2879facf27b96505e17f37eb3d0ea8a380915a14f71472",
+      "prepared_checksum_list_sha256": "57c966d5d5be584f54fc3a9604e6f2a37808f1528d684c0b90eb9e3045685c2b"
+    },
+    "covariance": {
+      "tensors": 187,
+      "source_manifest_sha256": "731abee590e94ff2c6582d1ec01dc4583fa99cfbdfcf1a1f7bb5c44a00a54fb8",
+      "source_checksum_list_sha256": "57fe8a565817dd6ccb6f6360a07dffc8cab3a134e5687c34166f027dbee37db4",
+      "prepared_checksum_list_sha256": "fcfb4eec99dbfeadc4fca85044a37296504fda48f4492ab501fba8cd361acc4f"
+    }
+  },
+  "teacher": {
+    "backend": "cpu",
+    "file": "Qwen3.5-0.8B-BF16.gguf",
+    "sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5"
+  },
+  "packer_sidecar_sha256": {
+    "quantization": "56d329cbdf7bd1c74293a9769664e868c65de5cb7489b881bdf73023267c30bb",
+    "precision": "2556e53c8cc52d4199f49a1698e7b892b82030aa3ce8c90b55112ac125b70444",
+    "calibration": "c0266ac3fcbaaf08b5875284288d9cc486654843e8b149e33c6f46a87fb5ac7c",
+    "covariance": "9dbdfc7b1e0d2fa45f6f07dffaed34c1467f940db7314f5d2b82b21261b875ec"
+  }
+}

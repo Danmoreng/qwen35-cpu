@@ -493,8 +493,8 @@ int main(int argc, char ** argv) {
     return 2;
   }
   if ((head_basis != "identity" && head_basis != "h128") ||
-      (head_basis == "h128" && (q8_head || !importance_dir.empty()))) {
-    std::cerr << "Head basis must be identity|h128; H128 head requires uncalibrated Q4.\n";
+      (head_basis == "h128" && q8_head)) {
+    std::cerr << "Head basis must be identity|h128; H128 head requires Q4.\n";
     return 2;
   }
   if (head_g16 && (q8_head || quantizer != "mse16")) {
@@ -513,9 +513,9 @@ int main(int argc, char ** argv) {
       !std::filesystem::exists(std::filesystem::path(importance_dir)/"manifest.json"))) {
     std::cerr << "Importance requires mse16 or iq4nl and a calibration manifest\n";return 2;
   }
-  if (!covariance_dir.empty() && (importance_dir.empty() || !calibratable || head_g16 || head_basis!="identity" ||
+  if (!covariance_dir.empty() && (importance_dir.empty() || !calibratable || head_g16 ||
       !std::filesystem::exists(std::filesystem::path(covariance_dir)/"manifest.json"))) {
-    std::cerr<<"Covariance fitting requires calibrated MSE16/IQ4_NL G32 with identity head; Q8 tensors bypass the Q4 fit.\n";return 2;
+    std::cerr<<"Covariance fitting requires calibrated MSE16/IQ4_NL G32; Q8 tensors bypass the Q4 fit.\n";return 2;
   }
   using qwen35x::cpu::Q4CovarianceRefinement;
   auto covariance_refinement = Q4CovarianceRefinement::none;

@@ -15,8 +15,8 @@
 - Sort the combined speed/size/quality table by B1 decode descending; sort the
   quality table by tensor size descending, then PPL and KL ascending. Identify
   the scoring backend when a quality value comes from a different engine.
-- Name the standard quantization `H128/Q4-G32-DOT4` in product documentation;
-  describe calibration separately rather than using experiment IDs such as `B+C 256`.
+- Name the standard 0.8B checkpoint `Native Q4` in product documentation. Use
+  `H128/Q4-G32-DOT4` for the representation and describe calibration separately.
 - Scope: CPU text inference for Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B with H128/Q4-G32-DOT4 artifacts. Native pure Q4_0 and experimental Q4_K_M GGUF execution target 0.8B.
 - Do not add GPU backends, generic model support, weights or build outputs.
 - Keep ISA-specific instructions in isolated translation units with runtime dispatch.

@@ -1,7 +1,11 @@
 import importlib.util
+import json
 from pathlib import Path
+import runpy
+import struct
 import subprocess
 import sys
+import tempfile
 import unittest
 import numpy as np
 
@@ -31,6 +35,41 @@ class CalibrationTest(unittest.TestCase):
         output = subprocess.check_output([str(native), '--basis-fixture'], text=True)
         x = (np.arange(128)-64)*.03125
         np.testing.assert_allclose(np.fromstring(output, sep=' '), fit.rotate(x), atol=1e-6)
+
+    def test_native_q4_calibration(self):
+        prepare = runpy.run_path(str(ROOT / 'scripts/prepare-native-q4-calibration.py'))['prepare']
+        head = 'model.language_model.embed_tokens.weight'
+        header = struct.Struct('<8sQQIQ')
+        # The off-diagonal entries change the importance after rotation.
+        moment = np.eye(128, dtype='<f4')
+        moment[2, 8] = moment[8, 2] = 0.25
+        upper = np.eye(128, dtype='<f4')
+        transform = fit.rotate(np.eye(128))
+        rotated = transform.T @ moment @ transform
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for kind, magic, suffix, values in (
+                ('importance', b'Q35CAL1\0', 'cal', np.full(128, 2, dtype='<f4')),
+                ('covariance', b'Q35COV1\0', 'cov', np.stack((moment, upper))),
+            ):
+                folder = root / kind
+                folder.mkdir()
+                (folder / 'manifest.json').write_text(json.dumps(dict(version=1, docs=1, damping=.01)))
+                for name in ('body', head):
+                    (folder / f'{name}.{suffix}').write_bytes(
+                        header.pack(magic, 128, 0, 0, 512) + values.tobytes())
+            output = root / 'prepared'
+            prepare(root / 'importance', root / 'covariance', output)
+            for name, expected, damping in (('body', moment, .03), (head, rotated, .003)):
+                raw = (output / 'covariance' / f'{name}.cov').read_bytes()
+                seed, basis = (fit.SEED, 1) if name == head else (0, 0)
+                self.assertEqual(header.unpack_from(raw), (b'Q35COV1\0', 128, seed, basis, 512))
+                h, u = np.frombuffer(raw, '<f4', offset=header.size).reshape(2, 128, 128)
+                np.testing.assert_allclose(h, expected, atol=1e-7)
+                u = u.astype(np.float64)
+                np.testing.assert_allclose((u.T @ u) @ (h + damping * np.eye(128)), np.eye(128), atol=2e-6)
+            raw = (output / 'importance' / f'{head}.cal').read_bytes()
+            np.testing.assert_allclose(np.frombuffer(raw, '<f4', offset=header.size), 2 * rotated.diagonal())
 
 
 if __name__ == '__main__':
