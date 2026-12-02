@@ -186,8 +186,9 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
                                         float *output, std::size_t count,
                                         std::size_t blocks, std::size_t stride) noexcept {
   constexpr unsigned pairs = 2;
-  constexpr unsigned tokens = 8;
-  constexpr std::size_t k_tile = 16; // 16 blocks * 1024 B = 16 KiB L1d-resident unpacked panel
+  // Four tokens leave room for both the integer dots and the FP32 block sums.
+  constexpr unsigned tokens = 4;
+  constexpr std::size_t k_tile = 16; // 16 KiB of unpacked weights plus 2 KiB of FP32 scales
   constexpr int zero_point = NL ? 64 : 8;
   alignas(64) __m512i panel_lo[k_tile][4][pairs];
   alignas(64) __m512i panel_hi[k_tile][4][pairs];
@@ -275,7 +276,7 @@ void matmul_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors,
       std::size_t token = 0;
       if constexpr (NL) {
         if (count >= 32) {
-          const std::size_t full_tokens = count & ~std::size_t{7};
+          const std::size_t full_tokens = count & ~std::size_t{3};
           matmul_rows32_panel<NL>(matrix + (row / 8) * blocks, vectors,
                                   output + row, full_tokens, blocks, stride);
           token = full_tokens;
@@ -435,10 +436,10 @@ Q8_PREFILL_INLINE void q8_tile(const Q8_0WeightX8 * matrix, const Block * vector
   (_mm512_storeu_ps(output + Token * stride, accumulators[Token]), ...);
 }
 
-Q8_PREFILL_INLINE void q8_tile_32x8(const Q8_0WeightX8 * matrix, const Q8_0BlockX4 * vectors,
+template <unsigned tokens>
+Q8_PREFILL_INLINE void q8_tile_32_rows(const Q8_0WeightX8 * matrix, const Q8_0BlockX4 * vectors,
                                     float * output, std::size_t blocks, std::size_t stride) noexcept {
   constexpr unsigned pairs = 2;
-  constexpr unsigned tokens = 8;
   __m512 accumulators[pairs][tokens]{};
   for (std::size_t block = 0; block < blocks; ++block) {
     __m512i dots[pairs][tokens];
@@ -506,9 +507,15 @@ void q8_dot4_matmul_avx512(const Q8_0WeightX8 * matrix, const Q8_0BlockX4 * vect
   if (count >= 16) {
     for (; row + 32 <= rows; row += 32) {
       std::size_t token = 0;
-      for (; token + 8 <= count; token += 8)
-        q8_tile_32x8(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
-                     output + token * stride + row, blocks, stride);
+      if (count >= 64) {
+        for (; token + 4 <= count; token += 4)
+          q8_tile_32_rows<4>(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
+                          output + token * stride + row, blocks, stride);
+      } else {
+        for (; token + 8 <= count; token += 8)
+          q8_tile_32_rows<8>(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
+                          output + token * stride + row, blocks, stride);
+      }
       if (token + 4 <= count) {
         q8_tile(matrix + (row / 8) * blocks, vectors + (token / 4) * blocks,
                 output + token * stride + row, blocks, stride, std::make_index_sequence<4>{});

@@ -21,6 +21,7 @@ bool same_outputs(const float * actual, const float * expected, std::size_t coun
   }
   return true;
 }
+
 }
 int main() {
   std::mt19937 random(3701);
@@ -28,8 +29,9 @@ int main() {
     ? Q8_0Backend::avx2 : Q8_0Backend::scalar;
   const bool exact = reference_backend == Q8_0Backend::avx2;
   std::size_t cases = 0;
-  for (std::size_t blocks : {1U, 2U, 3U, 4U, 32U, 64U, 112U}) {
-    for (std::size_t rows : {8U, 16U, 24U, 32U, 40U, 48U, 56U, 64U}) {
+  // 33 K blocks exercise a partial panel after two complete panels.
+  for (std::size_t blocks : {1U, 2U, 3U, 4U, 32U, 33U, 64U, 112U}) {
+    for (std::size_t rows : {8U, 16U, 24U, 32U, 40U, 48U, 56U, 64U, 72U}) {
       for (int pattern = 0; pattern < 3; ++pattern) {
         std::vector<Q4_0Block> canonical(rows*blocks), unpacked(rows*blocks);
         for (auto & w : canonical) {
@@ -154,7 +156,8 @@ int main() {
             }
           }
           // Packed Q8_0 DOT4 bitwise parity across VNNI backends (including extreme -128/+127).
-          if (blocks <= 4 && rows <= 40 && (tokens == 4 || tokens == 8 || tokens == 16 || tokens == 20 || tokens == 32)) {
+          if (blocks <= 4 && rows <= 40 &&
+              (tokens == 4 || tokens == 8 || tokens == 16 || tokens == 20 || tokens == 32 || tokens == 68)) {
             std::vector<Q8_0Block> q8_rows(rows * blocks);
             for (auto & b : q8_rows) {
               const std::uint16_t scales[] = {0, 0x3c00, 0xbc00, 0x2810};

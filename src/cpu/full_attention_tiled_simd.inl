@@ -256,12 +256,60 @@ void wide_matmul(const float *query, const float *panel, float *out, int block, 
 }
 #endif
 
+inline void transpose_k8(const __m256 (&x)[8], float *columns, int stride) noexcept {
+  const auto t0 = _mm256_unpacklo_ps(x[0], x[1]), t1 = _mm256_unpackhi_ps(x[0], x[1]);
+  const auto t2 = _mm256_unpacklo_ps(x[2], x[3]), t3 = _mm256_unpackhi_ps(x[2], x[3]);
+  const auto t4 = _mm256_unpacklo_ps(x[4], x[5]), t5 = _mm256_unpackhi_ps(x[4], x[5]);
+  const auto t6 = _mm256_unpacklo_ps(x[6], x[7]), t7 = _mm256_unpackhi_ps(x[6], x[7]);
+  const auto u0 = _mm256_shuffle_ps(t0, t2, 0x44), u1 = _mm256_shuffle_ps(t0, t2, 0xee);
+  const auto u2 = _mm256_shuffle_ps(t1, t3, 0x44), u3 = _mm256_shuffle_ps(t1, t3, 0xee);
+  const auto u4 = _mm256_shuffle_ps(t4, t6, 0x44), u5 = _mm256_shuffle_ps(t4, t6, 0xee);
+  const auto u6 = _mm256_shuffle_ps(t5, t7, 0x44), u7 = _mm256_shuffle_ps(t5, t7, 0xee);
+  _mm256_storeu_ps(columns + 0 * stride, _mm256_permute2f128_ps(u0, u4, 0x20));
+  _mm256_storeu_ps(columns + 1 * stride, _mm256_permute2f128_ps(u1, u5, 0x20));
+  _mm256_storeu_ps(columns + 2 * stride, _mm256_permute2f128_ps(u2, u6, 0x20));
+  _mm256_storeu_ps(columns + 3 * stride, _mm256_permute2f128_ps(u3, u7, 0x20));
+  _mm256_storeu_ps(columns + 4 * stride, _mm256_permute2f128_ps(u0, u4, 0x31));
+  _mm256_storeu_ps(columns + 5 * stride, _mm256_permute2f128_ps(u1, u5, 0x31));
+  _mm256_storeu_ps(columns + 6 * stride, _mm256_permute2f128_ps(u2, u6, 0x31));
+  _mm256_storeu_ps(columns + 7 * stride, _mm256_permute2f128_ps(u3, u7, 0x31));
+}
 template <bool HalfKeys, bool HalfValues>
 void pack_kv(const TiledAttention & a, float * K, float * V, int B, int count,
              std::size_t base, int kv_head) noexcept {
   constexpr int D = 256;
   const auto * key_rows = a.pages ? a.pages->keys : nullptr;
   const auto * value_rows = a.pages ? a.pages->values : nullptr;
+#if LANES == 16
+  if constexpr (HalfKeys && HalfValues) {
+    if (a.tokens >= 32 && a.position + a.tokens >= 1024) {
+      // Widen 16 FP16 lanes at once. Keys keep their transposed scratch
+      // layout and values stay in token-major order.
+      for (int d = 0; d < D; d += 16) {
+        for (int k = 0; k < B; k += 8) {
+          __m256 low[8], high[8];
+          for (int j = 0; j < 8; ++j) {
+            __m512 key = _mm512_setzero_ps(), value = _mm512_setzero_ps();
+            if (k + j < count) {
+              const auto row = base + k + j;
+              const auto column = kv_head * D + d;
+              const auto *keys = attention_cache_row(a.keys_f16, key_rows, row, a.kv_stride) + column;
+              const auto *values = attention_cache_row(a.values_f16, value_rows, row, a.kv_stride) + column;
+              key = _mm512_cvtph_ps(_mm256_loadu_si256(reinterpret_cast<const __m256i *>(keys)));
+              value = _mm512_cvtph_ps(_mm256_loadu_si256(reinterpret_cast<const __m256i *>(values)));
+            }
+            low[j] = _mm512_castps512_ps256(key);
+            high[j] = _mm256_castpd_ps(_mm512_extractf64x4_pd(_mm512_castps_pd(key), 1));
+            _mm512_storeu_ps(V + (k + j) * D + d, value);
+          }
+          transpose_k8(low, K + d * B + k, B);
+          transpose_k8(high, K + (d + 8) * B + k, B);
+        }
+      }
+      return;
+    }
+  }
+#endif
   for (int d = 0; d < D; d += 8)
     for (int k = 0; k < B; k += 8) {
       __m256 x[8];
@@ -281,22 +329,7 @@ void pack_kv(const TiledAttention & a, float * K, float * V, int B, int count,
           _mm256_storeu_ps(V + (k + j) * D + d, x[j]);
         }
       }
-      const auto t0 = _mm256_unpacklo_ps(x[0], x[1]), t1 = _mm256_unpackhi_ps(x[0], x[1]);
-      const auto t2 = _mm256_unpacklo_ps(x[2], x[3]), t3 = _mm256_unpackhi_ps(x[2], x[3]);
-      const auto t4 = _mm256_unpacklo_ps(x[4], x[5]), t5 = _mm256_unpackhi_ps(x[4], x[5]);
-      const auto t6 = _mm256_unpacklo_ps(x[6], x[7]), t7 = _mm256_unpackhi_ps(x[6], x[7]);
-      const auto u0 = _mm256_shuffle_ps(t0, t2, 0x44), u1 = _mm256_shuffle_ps(t0, t2, 0xee);
-      const auto u2 = _mm256_shuffle_ps(t1, t3, 0x44), u3 = _mm256_shuffle_ps(t1, t3, 0xee);
-      const auto u4 = _mm256_shuffle_ps(t4, t6, 0x44), u5 = _mm256_shuffle_ps(t4, t6, 0xee);
-      const auto u6 = _mm256_shuffle_ps(t5, t7, 0x44), u7 = _mm256_shuffle_ps(t5, t7, 0xee);
-      _mm256_storeu_ps(K + (d + 0) * B + k, _mm256_permute2f128_ps(u0, u4, 0x20));
-      _mm256_storeu_ps(K + (d + 1) * B + k, _mm256_permute2f128_ps(u1, u5, 0x20));
-      _mm256_storeu_ps(K + (d + 2) * B + k, _mm256_permute2f128_ps(u2, u6, 0x20));
-      _mm256_storeu_ps(K + (d + 3) * B + k, _mm256_permute2f128_ps(u3, u7, 0x20));
-      _mm256_storeu_ps(K + (d + 4) * B + k, _mm256_permute2f128_ps(u0, u4, 0x31));
-      _mm256_storeu_ps(K + (d + 5) * B + k, _mm256_permute2f128_ps(u1, u5, 0x31));
-      _mm256_storeu_ps(K + (d + 6) * B + k, _mm256_permute2f128_ps(u2, u6, 0x31));
-      _mm256_storeu_ps(K + (d + 7) * B + k, _mm256_permute2f128_ps(u3, u7, 0x31));
+      transpose_k8(x, K + d * B + k, B);
     }
 }
 

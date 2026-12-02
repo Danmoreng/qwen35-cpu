@@ -218,6 +218,31 @@ struct NormPrepareInput {
   float *residual = nullptr;
 };
 
+// Only the 0.8B layout has been validated for the fused four-token gate path.
+constexpr std::size_t fused_q8_gate_columns = 1024;
+
+bool valid_q8_gate_storage(const TensorData &weight, std::size_t stride,
+                           std::size_t blocks_per_row, std::string &error) {
+  if (blocks_per_row == 0 || weight.q8_gate_rows >= stride ||
+      weight.q8_gate_rows > std::numeric_limits<std::size_t>::max() / blocks_per_row ||
+      weight.q8_gate_blocks.size() != weight.q8_gate_rows * blocks_per_row ||
+      weight.q8_gate_scales.size() != weight.q8_gate_blocks.size()) {
+    error = "Invalid mixed Q4/Q8 gate storage";
+    return false;
+  }
+  return true;
+}
+
+void project_q8_gate(const TensorData &weight, const float *inputs,
+                     cpu::Q8_0Block *activations, std::size_t tokens,
+                     std::size_t blocks_per_row, float *output) noexcept {
+  const auto stride = static_cast<std::size_t>(weight.shape[0]);
+  cpu::q8_0_quantize(inputs, activations, tokens * blocks_per_row, weight.q8_0_backend);
+  cpu::q8_0_matmul(weight.q8_gate_blocks.data(), activations, output + stride - weight.q8_gate_rows,
+                   weight.q8_gate_rows, tokens, blocks_per_row, stride, weight.q8_0_backend,
+                   nullptr, weight.q8_gate_scales.data());
+}
+
 struct Q4H128PreparePackedJob {
   const float * input = nullptr;
   cpu::Q8_0BlockX4 * output = nullptr;
@@ -229,6 +254,8 @@ struct Q4H128PreparePackedJob {
   const float * gate_up = nullptr;
   const DeltaGateInput * delta_gate = nullptr;
   const NormPrepareInput *norm = nullptr;
+  const TensorData * q8_gate = nullptr;
+  float * gate_output = nullptr;
 };
 
 void run_q4_h128_transform_rows(
@@ -245,28 +272,42 @@ void run_q4_h128_transform_rows(
     job.backend));
 }
 
+template <bool WithQ8Gate>
+void prepare_normalized_h128_tiles(const Q4H128PreparePackedJob &job,
+                                   std::size_t tile_begin, std::size_t tile_end) noexcept {
+  constexpr auto vectors = cpu::q8_0_packed_vectors;
+  constexpr auto max_columns = WithQ8Gate ? fused_q8_gate_columns : NormPrepareInput::max_columns;
+  alignas(64) float normalized[vectors * max_columns];
+  for (std::size_t tile = tile_begin; tile < tile_end; ++tile) {
+    const auto offset = tile * vectors * job.columns;
+    const float *rows = job.input + offset;
+    if (job.norm->addend) {
+      float *residual = job.norm->residual + offset;
+      cpu::add_f32(rows, job.norm->addend + offset, residual, vectors * job.columns);
+      rows = residual;
+    }
+    cpu::rms_norm_f32(rows, job.norm->weight, normalized, vectors, job.columns,
+                      job.norm->eps, 1.0F);
+    if constexpr (WithQ8Gate) {
+      alignas(64) cpu::Q8_0Block activations[vectors * fused_q8_gate_columns / cpu::q8_0_values_per_block];
+      const auto stride = static_cast<std::size_t>(job.q8_gate->shape[0]);
+      project_q8_gate(*job.q8_gate, normalized, activations, vectors, job.blocks_per_vector,
+                      job.gate_output + tile * vectors * stride);
+    }
+    static_cast<void>(cpu::q4_h128_prepare_activations_4(normalized,
+      job.output + tile * job.blocks_per_vector, vectors, job.columns,
+      job.sign_seed, job.backend, job.signs));
+  }
+}
+
 void run_q4_h128_prepare_packed_tiles(
   void * opaque_context,
   const std::size_t tile_begin,
   const std::size_t tile_end) noexcept {
   auto & job = *static_cast<Q4H128PreparePackedJob *>(opaque_context);
   if (job.norm) {
-    constexpr auto vectors = cpu::q8_0_packed_vectors;
-    alignas(64) float normalized[vectors * NormPrepareInput::max_columns];
-    for (std::size_t tile = tile_begin; tile < tile_end; ++tile) {
-      const auto offset = tile * vectors * job.columns;
-      const float *rows = job.input + offset;
-      if (job.norm->addend) {
-        float *residual = job.norm->residual + offset;
-        cpu::add_f32(rows, job.norm->addend + offset, residual, vectors * job.columns);
-        rows = residual;
-      }
-      cpu::rms_norm_f32(rows, job.norm->weight, normalized, vectors, job.columns,
-                        job.norm->eps, 1.0F);
-      static_cast<void>(cpu::q4_h128_prepare_activations_4(normalized,
-        job.output + tile * job.blocks_per_vector, vectors, job.columns,
-        job.sign_seed, job.backend, job.signs));
-    }
+    if (job.q8_gate) prepare_normalized_h128_tiles<true>(job, tile_begin, tile_end);
+    else prepare_normalized_h128_tiles<false>(job, tile_begin, tile_end);
     return;
   }
   if (job.delta_gate) {
@@ -1245,18 +1286,12 @@ bool run_q8_gate_tail(CpuExecutionContext *context, const TensorData &w,
   if (!w.q8_gate_rows) return true;
   const auto columns = static_cast<std::size_t>(w.shape[1]);
   const auto stride = static_cast<std::size_t>(w.shape[0]);
-  const auto blocks = columns/32;
-  if (w.q8_gate_rows >= stride || w.q8_gate_blocks.size() != w.q8_gate_rows*blocks ||
-      w.q8_gate_scales.size() != w.q8_gate_blocks.size()) {
-    error = "Invalid mixed Q4/Q8 gate storage"; return false;
-  }
+  const auto blocks = columns / cpu::q8_0_values_per_block;
+  if (!valid_q8_gate_storage(w, stride, blocks, error)) return false;
   std::vector<cpu::Q8_0Block> local;
   auto &prepared = context ? context->quantized_batch : local;
-  prepared.resize(count*blocks);
-  cpu::q8_0_quantize(inputs, prepared.data(), count*blocks, w.q8_0_backend);
-  cpu::q8_0_matmul(w.q8_gate_blocks.data(), prepared.data(),
-      output+stride-w.q8_gate_rows, w.q8_gate_rows, count, blocks, stride,
-      w.q8_0_backend, nullptr, w.q8_gate_scales.data());
+  prepared.resize(count * blocks);
+  project_q8_gate(w, inputs, prepared.data(), count, blocks, output);
   return true;
 }
 
@@ -1647,6 +1682,17 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
       cpu::q4_dot4_has_x1_tile(batch_size, w.q8_0_backend);
     const std::size_t packed_vector_count = small_dot4 ? 0 :
       batch_size - (batch_size % cpu::q8_0_packed_vectors);
+    // project_prefill_norm requests fused gates only on complete four-token tiles.
+    const bool pack_q8_gate = norm && w.q8_gate_rows != 0;
+    if (pack_q8_gate) {
+      if (cols != fused_q8_gate_columns || packed_vector_count != batch_size ||
+          !fuse_h128_packed_q4 || !cpu_context->executor ||
+          packed_vector_count < 2 * cpu::q8_0_packed_vectors) {
+        error_message = "Invalid fused recurrent Q8 gate geometry.";
+        return false;
+      }
+      if (!valid_q8_gate_storage(w, output_stride, blocks_per_row, error_message)) return false;
+    }
     const std::size_t expected_packed_blocks =
       (rows / cpu::q4_0_packed_rows) * blocks_per_row;
     if (w.packed_q4_0_blocks.size() != expected_packed_blocks) {
@@ -1666,6 +1712,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
           Q4H128PreparePackedJob prepare_job{
             inputs.data(), packed.data(), cols, blocks_per_row,
             w.q4_h128_sign_seed, w.q8_0_backend, w.q4_h128_signs.data(), gate_up, delta_gate, norm,
+            pack_q8_gate ? &w : nullptr, pack_q8_gate ? out.data() : nullptr,
           };
           const cpu::CpuExecutorStatus status =
             cpu_context->executor->parallel_for_rows(
@@ -1781,6 +1828,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
         }
       }
     }
+    if (pack_q8_gate) return true;
     return run_q8_gate_tail(cpu_context, w, inputs.data(), batch_size, out.data(), error_message);
   }
 

@@ -106,6 +106,43 @@ bool test_decode_fp16_gqa4() {
   return true;
 }
 
+// Exercise the long FP16 prefill pack on the same bit patterns as the FP32 pack.
+bool test_long_fp16_prefill(TiledAttention a, const float *keys, const float *values) {
+  const auto size = a.tokens * a.query_stride;
+  const auto *contiguous_output = a.output;
+  std::vector<float> output(size), scratch(tiled_attention_scratch_floats(a));
+  a.output = output.data();
+  const auto matches = [&]() {
+    std::fill(output.begin(), output.end(), -999.f);
+    for (std::size_t task = 0; task < tiled_attention_tasks(a); ++task)
+      if (!causal_attention_tiled(a, task, scratch.data(), Q8_0Backend::avx512)) return false;
+    return std::memcmp(contiguous_output, output.data(), size * sizeof(float)) == 0;
+  };
+  const auto *half_keys = a.keys_f16;
+  const auto *half_values = a.values_f16;
+  a.keys_f16 = a.values_f16 = nullptr;
+  a.keys = keys;
+  a.values = values;
+  if (!matches()) return false;
+
+  // Interleave K and V rows so each page pointer genuinely changes the stride.
+  const auto rows = a.position + a.tokens;
+  std::vector<std::uint16_t> storage(2 * rows * a.kv_stride);
+  std::vector<const std::uint16_t *> key_rows(rows), value_rows(rows);
+  for (std::size_t i = 0; i < rows; ++i) {
+    auto *key = storage.data() + 2 * i * a.kv_stride;
+    auto *value = key + a.kv_stride;
+    std::copy_n(half_keys + i * a.kv_stride, a.kv_stride, key);
+    std::copy_n(half_values + i * a.kv_stride, a.kv_stride, value);
+    key_rows[i] = key;
+    value_rows[i] = value;
+  }
+  const AttentionKvRows pages{key_rows.data(), value_rows.data()};
+  a.keys = a.values = nullptr;
+  a.pages = &pages;
+  return matches();
+}
+
 int main() {
   if (!test_decode_fp16_gqa4()) return 9;
   std::mt19937 rng(1701);
@@ -185,6 +222,12 @@ int main() {
                     return 2;
                 if (out.front() != -999.f || out.back() != -999.f)
                   return 3;
+                if (backend == Q8_0Backend::avx512 && half && share &&
+                    tokens == 65 && pos == 4032 && bq == 8 && bk == 32 &&
+                    !test_long_fp16_prefill(a, k.data(), v.data())) {
+                  std::cerr << "Long FP16 prefill differs from the widened or paged cache\n";
+                  return 10;
+                }
                 if (share && tokens == 1 && pos == 129 && bq == 4 && bk == 32 &&
                     !test_split_merge(a, backend)) return 8;
                 for (int t = 0; t < tokens; ++t)

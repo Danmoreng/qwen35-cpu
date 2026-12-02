@@ -19,11 +19,17 @@ bool project_prefill_norm(CpuExecutionContext *context, const TensorData &projec
     std::vector<float> &out, std::string &error,
     const std::vector<float> *addend = nullptr, std::vector<float> *residual = nullptr) {
   const auto vectors = cpu::q8_0_packed_vectors;
+  // The mixed 0.8B input projection uses the same normalized activations
+  // for its H128 body and its four-token row-major VNNI gate kernel.
+  const bool mixed_gate = projection.q8_gate_rows == 32 && width == fused_q8_gate_columns &&
+    count >= 32 && cpu::q8_0_backend_uses_avx_vnni(projection.q8_0_backend);
+  const bool packed_h128 = projection.uses_q4_h128_transform && projection.q4_dot4 &&
+    !projection.packed_q4_0_blocks.empty() && (!projection.q8_gate_rows || mixed_gate);
+  const bool packed_q8 = projection.is_packed_q8_0() && !projection.q8_gate_rows &&
+    width == 1024 && count >= 32 && cpu::q8_0_backend_uses_avx512(projection.q8_0_backend);
   const bool fuse = context->executor && context->executor->thread_count() > 1 &&
     count >= 2 * vectors && count % vectors == 0 && width <= NormPrepareInput::max_columns &&
-    projection.uses_q4_h128_transform && projection.q4_dot4 &&
-    !projection.packed_q4_0_blocks.empty() && projection.g16_tiles.empty() &&
-    projection.gguf_parts.empty() && !projection.q8_gate_rows;
+    projection.g16_tiles.empty() && projection.gguf_parts.empty() && (packed_h128 || packed_q8);
   if (fuse) {
     const NormPrepareInput norm{weight.data.data(), eps,
       addend ? addend->data() : nullptr, residual ? residual->data() : nullptr};
@@ -735,6 +741,12 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
   int full_index = 0;
   int linear_index = 0;
 
+  // Add the previous MLP output when packing the next layer's normalized input.
+  // x still holds the rounded residual needed after that layer's attention.
+  const bool fuse_next_residual = hidden == 1024 && weights.embed_tokens.q4_nl &&
+    cpu::q8_0_backend_uses_avx512(weights.embed_tokens.q8_0_backend) && batch_size >= 32 &&
+    batch_size % cpu::q8_0_packed_vectors == 0 && cpu_context->executor &&
+    cpu_context->executor->thread_count() > 1;
   for (int layer_index = 0; layer_index < dims.n_layers; ++layer_index) {
     const LayerWeights & layer = weights.layers[static_cast<std::size_t>(layer_index)];
     const auto attention_start = std::chrono::steady_clock::now();
@@ -743,8 +755,10 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
     const auto &projection = layer.is_linear ? layer.linear.in_proj_all_cpu : layer.full.qkv_proj_cpu;
     auto &projected = layer.is_linear ? cpu_context->prefill.linear.projected
                                       : cpu_context->prefill.full.projected;
-    if (!project_prefill_norm(cpu_context, projection, x, layer.input_layernorm,
-          dims.rms_eps, batch_size, hidden, normed, projected, error_message))
+    const bool add_previous = fuse_next_residual && layer_index != 0;
+    if (!project_prefill_norm(cpu_context, projection, add_previous ? residual : x,
+          layer.input_layernorm, dims.rms_eps, batch_size, hidden, normed, projected, error_message,
+          add_previous ? &mlp_output : nullptr, add_previous ? &x : nullptr))
       return false;
     // Attribute a shared projection to profiling records in proportion to rows.
     const double projection_ms_per_row = cpu_context->stages ? elapsed_ms(attention_start) / batch_size : 0.0;
@@ -792,8 +806,9 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
           intermediate, mlp_hidden, mlp_output, error_message)) {
       return false;
     }
-    cpu::add_f32(
-      residual.data(), mlp_output.data(), x.data(), x.size());
+    if (!fuse_next_residual || layer_index + 1 == dims.n_layers) {
+      cpu::add_f32(residual.data(), mlp_output.data(), x.data(), x.size());
+    }
     if (profiling != nullptr) {
       profiling->mlp_ms += elapsed_ms(mlp_start);
     }

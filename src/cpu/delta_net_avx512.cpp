@@ -130,6 +130,7 @@ void gated_delta_net_prefill_128_avx512(float *state, const float *q, const floa
     const float *v, const float *alpha, const float *beta, float *output,
     std::size_t batch, std::size_t heads, std::size_t value_dim,
     std::size_t head_begin, std::size_t head_end, std::size_t values_per_key) noexcept {
+  if (batch == 0) return;
   constexpr std::size_t columns = 128, rows = 16;
   alignas(64) float tile[columns * rows];
   for (std::size_t head = head_begin; head < head_end; ++head) {
@@ -141,39 +142,54 @@ void gated_delta_net_prefill_128_avx512(float *state, const float *q, const floa
       for (std::size_t col = 0; col < columns; col += rows)
         transpose16(state_rows + col, columns, tile + col * rows, rows);
 
-      for (std::size_t token = 0; token < batch; ++token) {
-        const std::size_t ht = head * batch + token;
-        const auto key_token = key_head * batch + token;
-        const float *keys = k + key_token * columns;
-        const float *queries = q + key_token * columns;
-        const __m512 decay = _mm512_set1_ps(alpha[ht]);
-        __m512 key_sums[8]{};
-        for (std::size_t col = 0; col < columns; col += 8) {
-          for (std::size_t chain = 0; chain < 8; ++chain) {
-            float *values = tile + (col + chain) * rows;
-            const __m512 decayed = _mm512_mul_ps(_mm512_load_ps(values), decay);
-            key_sums[chain] = _mm512_fmadd_ps(decayed,
-                _mm512_set1_ps(keys[col + chain]), key_sums[chain]);
-          }
+      // Start the scan with the first decayed state and key dot. Each later
+      // scan computes the next token's key dot while its state is still live.
+      const float *first_keys = k + key_head * batch * columns;
+      const auto first_decay = _mm512_set1_ps(alpha[head * batch]);
+      __m512 key_sums[8]{};
+      for (std::size_t col = 0; col < columns; col += 8) {
+        for (std::size_t chain = 0; chain < 8; ++chain) {
+          float *values = tile + (col + chain) * rows;
+          const auto decayed = _mm512_mul_ps(_mm512_load_ps(values), first_decay);
+          _mm512_store_ps(values, decayed);
+          key_sums[chain] = _mm512_fmadd_ps(decayed, _mm512_set1_ps(first_keys[col + chain]), key_sums[chain]);
         }
-        const __m512 target = _mm512_loadu_ps(v + ht * value_dim + row);
-        const __m512 delta = _mm512_mul_ps(_mm512_sub_ps(target, sum_column_chains(key_sums)),
-                                           _mm512_set1_ps(beta[ht]));
+      }
+      auto step = [&]<bool HasNext>(std::size_t token) {
+        const std::size_t ht = head * batch + token;
+        const std::size_t kt = key_head * batch + token;
+        const float *keys = k + kt * columns;
+        const float *queries = q + kt * columns;
+        const auto target = _mm512_loadu_ps(v + ht * value_dim + row);
+        const auto delta = _mm512_mul_ps(_mm512_sub_ps(target, sum_column_chains(key_sums)),
+                                       _mm512_set1_ps(beta[ht]));
+        __m512 next_decay = _mm512_setzero_ps();
+        if constexpr (HasNext) {
+          next_decay = _mm512_set1_ps(alpha[ht + 1]);
+          for (auto &sum : key_sums) sum = _mm512_setzero_ps();
+        }
         __m512 query_sums[8]{};
         for (std::size_t col = 0; col < columns; col += 8) {
           for (std::size_t chain = 0; chain < 8; ++chain) {
-            float *values = tile + (col + chain) * rows;
-            // Recompute the same rounded decay and write the state once.
-            const __m512 decayed = _mm512_mul_ps(_mm512_load_ps(values), decay);
-            const __m512 next = _mm512_fmadd_ps(delta, _mm512_set1_ps(keys[col + chain]), decayed);
-            _mm512_store_ps(values, next);
-            query_sums[chain] = _mm512_fmadd_ps(next,
-                _mm512_set1_ps(queries[col + chain]), query_sums[chain]);
+            const auto column = col + chain;
+            float *values = tile + column * rows;
+            const auto next = _mm512_fmadd_ps(delta, _mm512_set1_ps(keys[column]), _mm512_load_ps(values));
+            query_sums[chain] = _mm512_fmadd_ps(next, _mm512_set1_ps(queries[column]), query_sums[chain]);
+            if constexpr (HasNext) {
+              const auto decayed = _mm512_mul_ps(next, next_decay);
+              _mm512_store_ps(values, decayed);
+              key_sums[chain] = _mm512_fmadd_ps(decayed,
+                  _mm512_set1_ps(keys[columns + column]), key_sums[chain]);
+            } else {
+              _mm512_store_ps(values, next);
+            }
           }
         }
         _mm512_storeu_ps(output + (token * heads + head) * value_dim + row,
                          sum_column_chains(query_sums));
-      }
+      };
+      for (std::size_t t = 0; t + 1 < batch; ++t) step.template operator()<true>(t);
+      step.template operator()<false>(batch - 1);
       for (std::size_t col = 0; col < columns; col += rows)
         transpose16(tile + col * rows, rows, state_rows + col, columns);
     }

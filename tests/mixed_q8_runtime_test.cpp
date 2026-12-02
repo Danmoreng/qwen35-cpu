@@ -3,8 +3,81 @@
 #include "../src/runtime/cpu_runtime.cpp"
 #include <iostream>
 
+namespace {
+bool normalized_gate_projection_matches() {
+  using namespace qwen35x;
+  constexpr std::size_t cols = 1024, body_rows = 32, gate_rows = 32;
+  constexpr std::size_t stride = body_rows + gate_rows, blocks = cols / 32;
+  constexpr float eps = 1.0e-6F;
+  TensorData w;
+  w.shape = {stride, cols};
+  w.q4_dot4 = true;
+  w.q4_nl = true;
+  w.uses_q4_h128_transform = true;
+  w.q4_h128_sign_seed = cpu::q4_h128_default_sign_seed;
+  w.q4_h128_signs.resize(cols / 128);
+  cpu::q4_h128_prepare_signs(w.q4_h128_signs.data(), w.q4_h128_signs.size(), w.q4_h128_sign_seed);
+  w.q8_0_backend = cpu::Q8_0Backend::auto_select;
+  w.packed_q4_0_blocks.resize(body_rows / 8 * blocks);
+  for (std::size_t b = 0; b < w.packed_q4_0_blocks.size(); ++b) {
+    auto &block = w.packed_q4_0_blocks[b];
+    for (auto &scale : block.d) scale = 0x2810;
+    for (std::size_t j = 0; j < sizeof(block.qs); ++j)
+      block.qs[j] = static_cast<std::uint8_t>(31 * b + 53 * j);
+  }
+  std::vector<float> gates(gate_rows * cols);
+  for (std::size_t i = 0; i < gates.size(); ++i)
+    gates[i] = std::cos(static_cast<float>(i) * 0.071F);
+  w.q8_gate_rows = gate_rows;
+  w.q8_gate_blocks.resize(gate_rows * blocks);
+  w.q8_gate_scales.resize(w.q8_gate_blocks.size());
+  cpu::q8_0_quantize(gates.data(), w.q8_gate_blocks.data(), w.q8_gate_blocks.size(), w.q8_0_backend);
+  cpu::q8_0_scales_to_f32(w.q8_gate_blocks.data(), w.q8_gate_scales.data(), w.q8_gate_blocks.size());
+  TensorData norm;
+  norm.shape = {cols};
+  norm.data.resize(cols);
+  for (std::size_t i = 0; i < cols; ++i)
+    norm.data[i] = static_cast<float>(static_cast<int>(i % 41) - 20) / 32.0F;
+
+  std::string error;
+  auto context = make_cpu_execution_context(2, error);
+  if (!context) { std::cerr << error << '\n'; return false; }
+  for (std::size_t count : {32U, 33U, 36U, 31U}) {
+    std::vector<float> input(count * cols), addend(input.size());
+    for (std::size_t i = 0; i < input.size(); ++i) {
+      input[i] = std::sin(static_cast<float>(i) * 0.113F) * 3.0F;
+      addend[i] = std::cos(static_cast<float>(i) * 0.027F);
+    }
+    for (bool residual_norm : {false, true}) {
+      std::vector<float> sum(input.size()), normalized(input.size()), expected;
+      if (residual_norm) cpu::add_f32(input.data(), addend.data(), sum.data(), sum.size());
+      cpu::rms_norm_f32(residual_norm ? sum.data() : input.data(), norm.data.data(),
+                        normalized.data(), count, cols, eps, 1.0F);
+      if (!matmul_2d_quantized_batch(context.get(), w, normalized, count, expected, error)) {
+        std::cerr << error << '\n'; return false;
+      }
+      std::vector<float> scratch, actual, residual(input.size());
+      if (!project_prefill_norm(context.get(), w, input, norm, eps, count, cols, scratch,
+                                actual, error, residual_norm ? &addend : nullptr,
+                                residual_norm ? &residual : nullptr)) {
+        std::cerr << error << '\n'; return false;
+      }
+      if (actual.size() != count * stride || expected.size() != actual.size() ||
+          std::memcmp(actual.data(), expected.data(), actual.size() * sizeof(float)) != 0 ||
+          (residual_norm && std::memcmp(residual.data(), sum.data(), sum.size() * sizeof(float)) != 0)) {
+        std::cerr << "Normalized mixed gate mismatch, tokens=" << count
+                  << ", residual=" << residual_norm << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+}
+
 int main() {
   using namespace qwen35x;
+  if (!normalized_gate_projection_matches()) return 12;
   constexpr std::size_t cols=128, main_rows=16, gates=32, blocks=cols/32;
   std::vector<float> source(main_rows*cols), gate_source(gates*cols);
   for (std::size_t i=0;i<source.size();++i) source[i]=std::sin(float(i)*.173F);
