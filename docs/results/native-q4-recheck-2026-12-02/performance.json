@@ -1,0 +1,988 @@
+{
+  "native_revision": "b66a0fd3399a07b1e86a2a246cc2ffef4288a427",
+  "measurement_checkout": "06e155f07f97606a39889406d124138bbe04eddc",
+  "previous_speed_evidence": "https://github.com/Danmoreng/qwen35-cpu/tree/06e155f07f97606a39889406d124138bbe04eddc/docs/results/native-q4-2026-12-02",
+  "host": "AMD Ryzen 9 9955HX3D",
+  "threads": 8,
+  "affinity": "0-7",
+  "runs": 3,
+  "warmup_runs": 1,
+  "token_rate": "Total tokens per second within each batch. First output token is computed during prefill.",
+  "bench_script": "scripts/benchmark-inference-seq.ps1",
+  "bench_script_sha256": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2",
+  "relative_paths": "Paths are relative to the engine checkout. $BENCHMARKS denotes the external scratch volume.",
+  "build_revisions": {
+    "llama": {
+      "url": "https://github.com/ggml-org/llama.cpp.git",
+      "branch": "master",
+      "revision": "75bfc7de2e3ef91254aae7dac51a382465b66e76",
+      "commit_time": "2026-12-01T12:37:31+02:00"
+    },
+    "ik": {
+      "url": "https://github.com/ikawrakow/ik_llama.cpp.git",
+      "branch": "main",
+      "revision": "aa4fb11b2090523c74e4caaed714b7eead6385d1",
+      "commit_time": "2026-12-01T12:29:15+02:00"
+    }
+  },
+  "binaries": {
+    "benchmarks/exp-08b-quality/build-full/qwen35_cpu_bench": "fd94bbaf7a59fbbd4124d8867a23f75451dc60ed4b5aec5d8174aa7307a7ba76",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+    "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb"
+  },
+  "shared_libraries": {
+    "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/ik/src/libllama.so": "8b4f1ca6c11d3a5f6f9c2b592db44ffa4e89d8795f7818e4654cd59a90ca8040",
+    "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/ik/ggml/src/libggml.so": "c8c2465afb499b347bdbbeddb7c34d5b3dd5a3cd71772a530cb8db1a79bf76f2",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/ik/src/libllama.so": "c3fb25bb3fc8a95e29d2a0285f467acf584ff51fea3538000748bc4c5e20ee60",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/ik/ggml/src/libggml.so": "c8c2465afb499b347bdbbeddb7c34d5b3dd5a3cd71772a530cb8db1a79bf76f2",
+    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/libllama.so.1.1.0": "b53ab7dd5f6913f26d257753819b45aeb4c9eaa936d8fff362a83dfb62417515",
+    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/libggml.so.1.1.1": "5758a8196c2f6add6e3aa6bd4474b09da749172a7d82f35146d2bf8527a3c291",
+    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/libggml-cpu.so.1.1.1": "6b457f0f101fe0a31c3ebfd67873106a5702db8e889f01c592219ea700b13aca",
+    "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/libggml-base.so.1.1.1": "c73c4969c7b35c0c5c874752ce01f6a687e5c8e52bbc916f43afd6d58ed08c37"
+  },
+  "ik_b16_patch_sha256": "24d15821ce236d671656d95a4d18d9424cdf47c9f4b3d15ff36ff30b43e6e211",
+  "inputs": {
+    "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf": {
+      "bytes": 477085728,
+      "sha256": "46e5d36eefc0ebf34d1094e95d4f55d53b8fa908787713868598828b2fcabbe0"
+    },
+    "$BENCHMARKS/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h": {
+      "bytes": 466156736,
+      "sha256": "6553a4855f7344070e2a835cd30ff04212304e081c89658fe71b78e77164955a"
+    },
+    "models/llama-comparison/Qwen3.5-0.8B-Q4_K_M.gguf": {
+      "bytes": 532517120,
+      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+    },
+    "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf": {
+      "bytes": 467681312,
+      "sha256": "339185693e788add29bcb525f50ad9bec8ecb787e26d64eacc42dec545843445"
+    },
+    "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-iq5-head.gguf": {
+      "bytes": 467681312,
+      "sha256": "94af3dd7d9e50d6b78db8b2fc7a57bdb4de1d2737dc6a1aa78d0e6aa14001e41"
+    },
+    "benchmarks/exp-08b-quality/hf-bf16/tokenizer.json": {
+      "bytes": 12807982,
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+      "bytes": 2311,
+      "sha256": "6baa0783f9ad2adea59013c948cd15a0a465e870837bf9a60e57eb73ef39bd81"
+    },
+    "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf": {
+      "bytes": 477085728,
+      "sha256": "8bb01c203cc44de7caad11b5347227f31b487b3ccee7907d048b4c210c9d4072"
+    },
+    "benchmarks/exp-08b-quality/hf-bf16/config.json": {
+      "bytes": 2907,
+      "sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"
+    },
+    "benchmarks/exp-08b-quality/hf-bf16/tokenizer_config.json": {
+      "bytes": 16709,
+      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+      "bytes": 18715,
+      "sha256": "bb1582bd818d65ba153c31116895c24fd69d9edd822bb7c5fb8873055e6cd435"
+    }
+  },
+  "raw_series": {
+    "b1-p512": {
+      "utc": "2026-12-02T20:27:07.8018866Z",
+      "git_revision": "06e155f07f97606a39889406d124138bbe04eddc",
+      "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "metadata_sha256": "1ae523a531a17a635250d80c3fa34ea82351f631bc77da164c4c1caf525a6af6",
+      "results_sha256": "dd0165d35d3df7a86301473775c6a6f56d6b19223a0799d5ca00966e73803139"
+    },
+    "b1-p4096": {
+      "utc": "2026-12-02T20:28:02.9097221Z",
+      "git_revision": "06e155f07f97606a39889406d124138bbe04eddc",
+      "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "metadata_sha256": "3ac6f6b15b82639a3865727c59560d67cd27e8914e8af3282f52c853870b3ef4",
+      "results_sha256": "a2dd1f4dcc2ba9ec8c1163c19be1a0bd2c23dbd53160dee42ccb2202aa0a0750"
+    },
+    "b16-p512": {
+      "utc": "2026-12-02T20:29:59.0387003Z",
+      "git_revision": "06e155f07f97606a39889406d124138bbe04eddc",
+      "git_diff_sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "metadata_sha256": "f4b8b7359bece90b404611c7b56fa42f1fe88d255675c5647b091a43048709ea",
+      "results_sha256": "8b44b88dae657f7db0fcfabcb8e4fc79af7037b518e32899bd49df649dbaa08f"
+    }
+  },
+  "commands": {
+    "forced_output_token_ids": "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+    "b1-p512": {
+      "smart41": [
+        "benchmarks/exp-08b-quality/build-full/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "benchmarks/exp-08b-quality/hf-bf16",
+        "--cpu-q4-h128",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-iq4-nl-q5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-iq4-nl-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-iq4-k-r4-iq5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-iq5-head.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-iq4-k-r4-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-run-llama-iq4-nl-q5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-run-llama-iq4-nl-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-unsloth-q4-k-m": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "models/llama-comparison/Qwen3.5-0.8B-Q4_K_M.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ]
+    },
+    "b1-p4096": {
+      "smart41": [
+        "benchmarks/exp-08b-quality/build-full/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "benchmarks/exp-08b-quality/hf-bf16",
+        "--cpu-q4-h128",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-iq4-nl-q5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-iq4-nl-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-iq4-k-r4-iq5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-iq5-head.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-iq4-k-r4-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-run-llama-iq4-nl-q5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-run-llama-iq4-nl-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-unsloth-q4-k-m": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "models/llama-comparison/Qwen3.5-0.8B-Q4_K_M.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "1",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ]
+    },
+    "b16-p512": {
+      "smart41": [
+        "benchmarks/exp-08b-quality/build-full/qwen35_cpu_bench",
+        "--hf-model-dir",
+        "benchmarks/exp-08b-quality/hf-bf16",
+        "--cpu-q4-h128",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+        "--cpu-batch-full-logits",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-iq4-nl-q5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-iq4-nl-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-iq4-k-r4-iq5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-iq5-head.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-iq4-k-r4-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-run-llama-iq4-nl-q5-head": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "ik-run-llama-iq4-nl-smart41-map": [
+        "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench",
+        "--cpu-gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "--ik-repack",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ],
+      "llama-unsloth-q4-k-m": [
+        "benchmarks/readme-all-engines-2026-12-01/llama-build/bin/llama-fixed-cpu-bench",
+        "--cpu-gguf",
+        "models/llama-comparison/Qwen3.5-0.8B-Q4_K_M.gguf",
+        "--prompt-tokens-file",
+        "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+        "--forced-output-tokens",
+        "${forced_output_token_ids}",
+        "--cpu-threads",
+        "8",
+        "--cpu-batch",
+        "16",
+        "--max-context",
+        "16384",
+        "--max-new-tokens",
+        "128",
+        "--profile-json",
+        "${profile}"
+      ]
+    }
+  },
+  "cases": {
+    "smart41": {
+      "sha256": "6553a4855f7344070e2a835cd30ff04212304e081c89658fe71b78e77164955a",
+      "file_bytes": 466156736,
+      "payload_bytes": 466124032,
+      "engine": "Native",
+      "checkpoint": "Native Q4",
+      "artifact": "smart41-damp030-body-h128-head.q35h"
+    },
+    "llama-iq4-nl-q5-head": {
+      "sha256": "339185693e788add29bcb525f50ad9bec8ecb787e26d64eacc42dec545843445",
+      "file_bytes": 467681312,
+      "payload_bytes": 456719616,
+      "engine": "llama.cpp",
+      "checkpoint": "IQ4_NL + Q5_0 head",
+      "artifact": "llama-iq4-nl-q5-head.gguf"
+    },
+    "llama-iq4-nl-smart41-map": {
+      "sha256": "46e5d36eefc0ebf34d1094e95d4f55d53b8fa908787713868598828b2fcabbe0",
+      "file_bytes": 477085728,
+      "payload_bytes": 466124032,
+      "engine": "llama.cpp",
+      "checkpoint": "IQ4_NL + Q8 map",
+      "artifact": "llama-iq4-nl-smart41-map.gguf"
+    },
+    "ik-iq4-k-r4-iq5-head": {
+      "sha256": "94af3dd7d9e50d6b78db8b2fc7a57bdb4de1d2737dc6a1aa78d0e6aa14001e41",
+      "file_bytes": 467681312,
+      "payload_bytes": 456719616,
+      "engine": "ik_llama.cpp",
+      "checkpoint": "IQ4_K_R4 + IQ5_K head",
+      "artifact": "ik-iq4-k-r4-iq5-head.gguf"
+    },
+    "ik-iq4-k-r4-smart41-map": {
+      "sha256": "8bb01c203cc44de7caad11b5347227f31b487b3ccee7907d048b4c210c9d4072",
+      "file_bytes": 477085728,
+      "payload_bytes": 466124032,
+      "engine": "ik_llama.cpp",
+      "checkpoint": "IQ4_K_R4 + Q8 map",
+      "artifact": "ik-iq4-k-r4-smart41-map-custom.gguf"
+    },
+    "ik-run-llama-iq4-nl-q5-head": {
+      "sha256": "339185693e788add29bcb525f50ad9bec8ecb787e26d64eacc42dec545843445",
+      "file_bytes": 467681312,
+      "payload_bytes": 456719616,
+      "engine": "ik_llama.cpp",
+      "checkpoint": "IQ4_NL + Q5_0 head",
+      "artifact": "llama-iq4-nl-q5-head.gguf"
+    },
+    "ik-run-llama-iq4-nl-smart41-map": {
+      "sha256": "46e5d36eefc0ebf34d1094e95d4f55d53b8fa908787713868598828b2fcabbe0",
+      "file_bytes": 477085728,
+      "payload_bytes": 466124032,
+      "engine": "ik_llama.cpp",
+      "checkpoint": "IQ4_NL + Q8 map",
+      "artifact": "llama-iq4-nl-smart41-map.gguf"
+    },
+    "llama-unsloth-q4-k-m": {
+      "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+      "file_bytes": 532517120,
+      "payload_bytes": 521555200,
+      "engine": "llama.cpp",
+      "checkpoint": "Unsloth Q4_K_M",
+      "artifact": "Qwen3.5-0.8B-Q4_K_M.gguf"
+    }
+  },
+  "gguf_exports": {
+    "llama-iq4-nl-q5-head": {
+      "file": "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+      "file_bytes": 467681312,
+      "sha256": "339185693e788add29bcb525f50ad9bec8ecb787e26d64eacc42dec545843445",
+      "command": [
+        "taskset",
+        "-c",
+        "0-7",
+        "build-llama-refresh/bin/llama-quantize",
+        "--pure",
+        "--token-embedding-type",
+        "q5_0",
+        "models/ik-comparison/Qwen3.5-0.8B-BF16.gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-q5-head.gguf",
+        "IQ4_NL",
+        "8"
+      ],
+      "quantizer_sha256": "8a801a270bf3bcb6ae9d92f710d1d58e83c8373fb679f6280233cc488f80505d",
+      "input_sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+      "uses_importance_matrix": false
+    },
+    "llama-iq4-nl-smart41-map": {
+      "file": "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+      "file_bytes": 477085728,
+      "sha256": "46e5d36eefc0ebf34d1094e95d4f55d53b8fa908787713868598828b2fcabbe0",
+      "command": [
+        "taskset",
+        "-c",
+        "0-7",
+        "build-llama-refresh/bin/llama-quantize",
+        "--pure",
+        "--tensor-type",
+        "^blk\\.[0-9]+\\.(ssm_(alpha|beta|out)|attn_(q|k|v|output))\\.weight$=q8_0",
+        "models/ik-comparison/Qwen3.5-0.8B-BF16.gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/llama-iq4-nl-smart41-map.gguf",
+        "IQ4_NL",
+        "8"
+      ],
+      "quantizer_sha256": "8a801a270bf3bcb6ae9d92f710d1d58e83c8373fb679f6280233cc488f80505d",
+      "input_sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+      "uses_importance_matrix": false
+    },
+    "ik-iq4-k-r4-iq5-head": {
+      "file": "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-iq5-head.gguf",
+      "file_bytes": 467681312,
+      "sha256": "94af3dd7d9e50d6b78db8b2fc7a57bdb4de1d2737dc6a1aa78d0e6aa14001e41",
+      "command": [
+        "taskset",
+        "-c",
+        "8-15",
+        "build-ik-refresh/bin/llama-quantize",
+        "--pure",
+        "--token-embedding-type",
+        "iq5_k",
+        "models/ik-comparison/Qwen3.5-0.8B-BF16.gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-iq5-head.gguf",
+        "IQ4_K_R4",
+        "8"
+      ],
+      "quantizer_sha256": "c72a35efa9d560fe87a0da194cf73bf94cab05af78be70815ed65fbe2bd593ba",
+      "input_sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+      "uses_importance_matrix": false
+    },
+    "ik-iq4-k-r4-smart41-map-custom": {
+      "file": "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+      "file_bytes": 477085728,
+      "sha256": "8bb01c203cc44de7caad11b5347227f31b487b3ccee7907d048b4c210c9d4072",
+      "command": [
+        "taskset",
+        "-c",
+        "8-15",
+        "build-ik-refresh/bin/llama-quantize",
+        "--custom-q",
+        "^blk\\.[0-9]+\\.(ssm_(alpha|beta|out)|attn_(q|k|v|output))\\.weight$=q8_0,^blk\\.[0-9]+\\..*\\.weight$=iq4_k_r4",
+        "--token-embedding-type",
+        "iq4_k",
+        "models/ik-comparison/Qwen3.5-0.8B-BF16.gguf",
+        "$BENCHMARKS/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+        "IQ4_K_R4",
+        "8"
+      ],
+      "quantizer_sha256": "c72a35efa9d560fe87a0da194cf73bf94cab05af78be70815ed65fbe2bd593ba",
+      "input_sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+      "uses_importance_matrix": false
+    }
+  },
+  "median": {
+    "smart41": {
+      "b1-p512": {
+        "decode_tok_s": 115.963501461,
+        "prefill_tok_s": 3451.56586825
+      },
+      "b1-p4096": {
+        "decode_tok_s": 101.581127527,
+        "prefill_tok_s": 3041.43023946
+      },
+      "b16-p512": {
+        "decode_tok_s": 629.211900569,
+        "prefill_tok_s": 3462.02085489
+      }
+    },
+    "llama-iq4-nl-q5-head": {
+      "b1-p512": {
+        "decode_tok_s": 109.850536512,
+        "prefill_tok_s": 1714.86938999
+      },
+      "b1-p4096": {
+        "decode_tok_s": 89.8895756957,
+        "prefill_tok_s": 1436.94826563
+      },
+      "b16-p512": {
+        "decode_tok_s": 462.996679466,
+        "prefill_tok_s": 1812.43062175
+      }
+    },
+    "llama-iq4-nl-smart41-map": {
+      "b1-p512": {
+        "decode_tok_s": 108.64509343,
+        "prefill_tok_s": 1546.48182182
+      },
+      "b1-p4096": {
+        "decode_tok_s": 89.9600417045,
+        "prefill_tok_s": 1338.17961965
+      },
+      "b16-p512": {
+        "decode_tok_s": 531.17946182,
+        "prefill_tok_s": 1621.87117673
+      }
+    },
+    "ik-iq4-k-r4-iq5-head": {
+      "b1-p512": {
+        "decode_tok_s": 116.245405004,
+        "prefill_tok_s": 4140.02194632
+      },
+      "b1-p4096": {
+        "decode_tok_s": 104.632891073,
+        "prefill_tok_s": 3350.35203104
+      },
+      "b16-p512": {
+        "decode_tok_s": 408.941484878,
+        "prefill_tok_s": 2857.26769718
+      }
+    },
+    "ik-iq4-k-r4-smart41-map": {
+      "b1-p512": {
+        "decode_tok_s": 114.653100893,
+        "prefill_tok_s": 4026.28006472
+      },
+      "b1-p4096": {
+        "decode_tok_s": 103.890091253,
+        "prefill_tok_s": 3244.59988472
+      },
+      "b16-p512": {
+        "decode_tok_s": 401.851790004,
+        "prefill_tok_s": 2802.52748267
+      }
+    },
+    "ik-run-llama-iq4-nl-q5-head": {
+      "b1-p512": {
+        "decode_tok_s": 113.710025777,
+        "prefill_tok_s": 3546.86421112
+      },
+      "b1-p4096": {
+        "decode_tok_s": 100.372344965,
+        "prefill_tok_s": 2931.39262775
+      },
+      "b16-p512": {
+        "decode_tok_s": 411.7469833,
+        "prefill_tok_s": 2546.50998907
+      }
+    },
+    "ik-run-llama-iq4-nl-smart41-map": {
+      "b1-p512": {
+        "decode_tok_s": 111.645133815,
+        "prefill_tok_s": 3531.64265598
+      },
+      "b1-p4096": {
+        "decode_tok_s": 98.750372355,
+        "prefill_tok_s": 2949.14816224
+      },
+      "b16-p512": {
+        "decode_tok_s": 407.862607137,
+        "prefill_tok_s": 2556.12930133
+      }
+    },
+    "llama-unsloth-q4-k-m": {
+      "b1-p512": {
+        "decode_tok_s": 95.1892398515,
+        "prefill_tok_s": 1736.06133898
+      },
+      "b1-p4096": {
+        "decode_tok_s": 76.1199888639,
+        "prefill_tok_s": 1523.36980436
+      },
+      "b16-p512": {
+        "decode_tok_s": 462.358478279,
+        "prefill_tok_s": 1863.38149961
+      }
+    }
+  },
+  "monitoring": {
+    "telemetry_csv_sha256": "b46133990795161f8d5dafd3edc7d5fe6142192ef2d0fe32ed90779a15c54f95",
+    "sampling_interval_seconds": 1,
+    "cpu_busy_definition": "CPU time excluding idle and I/O wait. Measured covers CPUs 0\u20137. Others covers the remaining logical CPUs.",
+    "phases": {
+      "baseline": {
+        "seconds": 9.02,
+        "samples": 10,
+        "cpu_busy_percent": {
+          "measured": 0.03,
+          "others": 0.05
+        },
+        "Tctl_C_min_median_max": [
+          50.6,
+          50.9,
+          51.1
+        ],
+        "power_profiles": [
+          "balanced"
+        ],
+        "ac_online": [
+          1
+        ]
+      },
+      "b1-p512": {
+        "seconds": 54.12,
+        "samples": 55,
+        "cpu_busy_percent": {
+          "measured": 81.6,
+          "others": 0.5
+        },
+        "Tctl_C_min_median_max": [
+          50.6,
+          87.8,
+          95.1
+        ],
+        "power_profiles": [
+          "balanced"
+        ],
+        "ac_online": [
+          1
+        ]
+      },
+      "b1-p4096": {
+        "seconds": 115.11,
+        "samples": 116,
+        "cpu_busy_percent": {
+          "measured": 91.36,
+          "others": 0.27
+        },
+        "Tctl_C_min_median_max": [
+          87.4,
+          99.9,
+          101.9
+        ],
+        "power_profiles": [
+          "balanced"
+        ],
+        "ac_online": [
+          1
+        ]
+      },
+      "b16-p512": {
+        "seconds": 293.52,
+        "samples": 294,
+        "cpu_busy_percent": {
+          "measured": 92.14,
+          "others": 3.86
+        },
+        "Tctl_C_min_median_max": [
+          89.4,
+          100.2,
+          101.8
+        ],
+        "power_profiles": [
+          "balanced"
+        ],
+        "ac_online": [
+          1
+        ]
+      },
+      "after": {
+        "seconds": 4.01,
+        "samples": 5,
+        "cpu_busy_percent": {
+          "measured": 0.06,
+          "others": 0.26
+        },
+        "Tctl_C_min_median_max": [
+          79.8,
+          86.0,
+          94.1
+        ],
+        "power_profiles": [
+          "balanced"
+        ],
+        "ac_online": [
+          1
+        ]
+      },
+      "whole_recording": {
+        "seconds": 479.79,
+        "samples": 480,
+        "cpu_busy_percent": {
+          "measured": 87.79,
+          "others": 2.49
+        },
+        "Tctl_C_min_median_max": [
+          50.6,
+          99.6,
+          101.9
+        ],
+        "power_profiles": [
+          "balanced"
+        ],
+        "ac_online": [
+          1
+        ]
+      }
+    }
+  }
+}

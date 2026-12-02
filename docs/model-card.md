@@ -61,21 +61,26 @@ On December 2, 2026, the AMD Ryzen 9 9955HX3D ran all three engines sequentially
 with eight threads pinned to cores 0–7. Rates are median tokens/s from three runs
 after one warmup. Decode uses 512 input and 128 output tokens per request.
 B=16 measures aggregate throughput across 16 requests. Prefill uses one request.
-File and tensor sizes are decimal MB and describe the weight file alone.
+
+The chart compares three checkpoints with exactly 466,124,032 tensor bytes.
+The table below gives all eight engine/checkpoint combinations. File and tensor
+sizes are decimal MB and describe the weight file alone.
+
+![Throughput on the Ryzen 9 9955HX3D at equal tensor size for Native Q4, ik_llama.cpp IQ4_K_R4 and llama.cpp IQ4_NL, in B=1 decode, B=16 decode, 512-token prefill and 4,096-token prefill.](https://raw.githubusercontent.com/Danmoreng/qwen35-cpu/@ENGINE_REVISION@/docs/results/native-q4-recheck-2026-12-02/cpu-performance.png)
 
 | Engine / checkpoint | File MB | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ik_llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 103.2 | 369.6 | 3,371.8 | 2,906.6 |
-| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 102.8 | 377.4 | 3,731.2 | 3,187.6 |
-| **Native Q4** | 466.16 | 466.12 | 102.2 | 568.8 | 3,232.8 | 3,022.9 |
-| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 467.68 | 456.72 | 101.4 | 378.6 | 3,722.2 | 3,314.8 |
-| ik_llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 99.8 | 374.6 | 3,371.6 | 2,886.6 |
-| llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 97.6 | 424.0 | 1,438.2 | 1,446.3 |
-| llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 96.0 | 480.3 | 1,474.3 | 1,329.7 |
-| llama.cpp Unsloth Q4_K_M | 532.52 | 521.56 | 87.0 | 416.7 | 1,642.9 | 1,491.9 |
+| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 467.68 | 456.72 | 116.2 | 408.9 | 4,140.0 | 3,350.4 |
+| **Native Q4** | 466.16 | 466.12 | 116.0 | 629.2 | 3,451.6 | 3,041.4 |
+| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 114.7 | 401.9 | 4,026.3 | 3,244.6 |
+| ik_llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 113.7 | 411.7 | 3,546.9 | 2,931.4 |
+| ik_llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 111.6 | 407.9 | 3,531.6 | 2,949.1 |
+| llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 109.9 | 463.0 | 1,714.9 | 1,436.9 |
+| llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 108.6 | 531.2 | 1,546.5 | 1,338.2 |
+| llama.cpp Unsloth Q4_K_M | 532.52 | 521.56 | 95.2 | 462.4 | 1,736.1 | 1,523.4 |
 
-Native Q4 recorded the highest B=16 throughput. At B=1 its median was within
-1.1 tokens/s of the fastest GGUF result, and their measured ranges overlapped.
+Native Q4 recorded the highest B=16 throughput. Its B=1 median was within
+0.3 tokens/s of the fastest GGUF result, and their measured ranges overlapped.
 The Q8 map promotes the same projection roles as Native Q4. The IQ4_NL
 GGUFs appear twice because both engines ran the identical files.
 
