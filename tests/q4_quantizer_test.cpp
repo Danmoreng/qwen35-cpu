@@ -1,5 +1,6 @@
 #include "qwen35x/cpu/q4_quantizer.h"
 #include "qwen35x/cpu/q4_dot4.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -8,6 +9,74 @@
 #include <random>
 
 using namespace qwen35x::cpu;
+
+bool test_covariance_refinement() {
+  std::array<float, 32768> covariance{};
+  std::array<float, 128> weights{}, importance{};
+  importance.fill(1);
+  constexpr float correlation = 0.85F;
+  for (int i = 0; i < 128; ++i) {
+    covariance[i * 128 + i] = 1;
+    covariance[i * 128 + (i ^ 32)] = correlation;
+    const bool first = (i & 32) == 0;
+    const float inverse_scale = 1 / std::sqrt(1 - correlation * correlation);
+    covariance[16384 + i * 128 + i] = first ? inverse_scale : 1;
+    if (first) covariance[16384 + i * 128 + i + 32] = -correlation * inverse_scale;
+  }
+
+  for (auto recipe : {Q4Quantizer::mse16, Q4Quantizer::iq4nl}) {
+    const auto loss = [&](const Q4_0Block (&blocks)[4]) {
+      std::array<float, 128> decoded{};
+      if (recipe == Q4Quantizer::iq4nl) {
+        std::array<Q4_0Block, 32> rows{};
+        std::copy_n(blocks, 4, rows.begin());
+        std::array<Q4_0BlockX8, 4> packed{};
+        q4_dot4_pack_rows_8(rows.data(), packed.data(), 8, 4);
+        q4_nl_dot4_dequantize_row(packed.data(), 0, decoded.data(), 4);
+      } else {
+        q4_0_dequantize(blocks, decoded.data(), 4);
+      }
+      double sum = 0;
+      for (int i = 0; i < 128; ++i) {
+        const double residual = double(weights[i]) - decoded[i];
+        sum += residual * (residual + correlation * (double(weights[i ^ 32]) - decoded[i ^ 32]));
+      }
+      return sum;
+    };
+    bool improved_scales = false, improved_codes = false;
+    for (int trial = 0; trial < 12; ++trial) {
+      for (int i = 0; i < 128; ++i)
+        weights[i] = std::sin((i + 1) * (trial + 1) * 0.17F) + 0.07F * std::cos(i * 0.61F);
+      Q4_0Block base[4], scales[4], codes[4], repeated[4];
+      const auto fit = [&](Q4_0Block * output, Q4CovarianceRefinement mode) {
+        return q4_quantize_covariance128(weights.data(), output, 128, importance.data(),
+                                        covariance.data(), recipe, mode);
+      };
+      if (!fit(base, Q4CovarianceRefinement::none) || !fit(scales, Q4CovarianceRefinement::scales) ||
+          !fit(codes, Q4CovarianceRefinement::scales_and_codes) ||
+          !fit(repeated, Q4CovarianceRefinement::scales_and_codes) ||
+          std::memcmp(codes, repeated, sizeof(codes)) != 0) return false;
+      for (int i = 0; i < 4; ++i) {
+        if (std::memcmp(base[i].qs, scales[i].qs, sizeof(base[i].qs)) != 0 ||
+            scales[i].d != codes[i].d) return false;
+      }
+      const double original = loss(base), scaled = loss(scales), corrected = loss(codes);
+      if (scaled > original + 1e-8 || corrected > scaled + 1e-8) return false;
+      improved_scales |= scaled < original - 1e-8;
+      improved_codes |= corrected < scaled - 1e-8;
+    }
+    if (!improved_scales || !improved_codes) return false;
+
+    Q4_0Block base[4], refined[4];
+    weights.fill(0);
+    if (!q4_quantize_covariance128(weights.data(), base, 128, importance.data(), covariance.data(), recipe) ||
+        !q4_quantize_covariance128(weights.data(), refined, 128, importance.data(), covariance.data(),
+                                  recipe, Q4CovarianceRefinement::scales_and_codes) ||
+        std::memcmp(base, refined, sizeof(base)) != 0) return false;
+  }
+  return true;
+}
+
 int main(int argc, char ** argv) {
   if (argc == 2 && std::string(argv[1]) == "--basis-fixture") {
     float x[128], y[128];
@@ -111,5 +180,9 @@ int main(int argc, char ** argv) {
     }
   }
   if (!(mse_nl_total < mse_uniform_total * 0.88)) return 13;
+  if (!test_covariance_refinement()) {
+    std::cerr << "Covariance refinement regression\n";
+    return 14;
+  }
   std::cout << "Offline Q4 quantizer tests passed\n";
 }

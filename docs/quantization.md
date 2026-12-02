@@ -88,6 +88,16 @@ gate results and format details. The subsequent
 [Q8 embedding/output experiment](https://github.com/Danmoreng/qwen35-cpu/blob/3680efb33bf6975ce6722d64d20c641cb7490b06/docs/q8-head-experiment-2026-09-06.md) measures the
 large tied matrix separately, with the recurrent gates retained in Q4.
 
+## Optional covariance refinement
+
+With `--covariance-dir`, pass `--covariance-refinement scales` to fit the four
+G32 scales of each 128-channel block jointly. The packer rounds them to FP16 and
+keeps the previous scales if the stored values fail to lower the weighted
+reconstruction error. `--covariance-refinement scales-and-codes` adds one
+coordinate sweep over the 4-bit codes at those scales. Both modes support
+MSE16 and IQ4_NL and run entirely during packing. The default is `none`.
+The selected mode is recorded in `.quantization.json`.
+
 ## Optional head experiments
 
 `--head-g16` gives each sixteen-weight half of the tied vocabulary matrix its

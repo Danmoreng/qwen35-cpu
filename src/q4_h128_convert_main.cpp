@@ -257,6 +257,7 @@ bool convert_tensor(
   const qwen35x::cpu::Q4Quantizer recipe,
   const std::string & importance_dir,
   const std::string & covariance_dir,
+  qwen35x::cpu::Q4CovarianceRefinement covariance_refinement,
   qwen35x::Q4H128ArtifactWriter & writer,
   std::string & error) {
   const auto & info = conversion.output;
@@ -386,7 +387,8 @@ bool convert_tensor(
             ? qwen35x::cpu::q4_quantize_offline(tensor.data.data()+row*columns,
                 blocks.data()+row*(columns/32),columns/32,recipe,importance.empty()?nullptr:importance.data())
             : qwen35x::cpu::q4_quantize_covariance128(tensor.data.data()+row*columns,
-                blocks.data()+row*(columns/32),columns,importance.data(),covariance.data(),recipe);
+                blocks.data()+row*(columns/32),columns,importance.data(),covariance.data(),
+                recipe,covariance_refinement);
         if(!valid)fit_ok.store(false,std::memory_order_relaxed);
       }
     });
@@ -431,6 +433,7 @@ int main(int argc, char ** argv) {
   bool head_g16 = false;
   std::string importance_dir;
   std::string covariance_dir;
+  std::string covariance_refinement_name = "none";
   std::string mtp_only;
   for (int index = 1; index < argc; ++index) {
     const std::string argument = argv[index];
@@ -465,10 +468,12 @@ int main(int argc, char ** argv) {
       quantizer = argv[++index];
     } else if (argument == "--covariance-dir" && index + 1 < argc) {
       covariance_dir = argv[++index];
+    } else if (argument == "--covariance-refinement" && index + 1 < argc) {
+      covariance_refinement_name = argv[++index];
     } else if (argument == "--importance-dir" && index + 1 < argc) {
       importance_dir = argv[++index];
     } else if (argument == "--help") {
-      std::cout << "Usage: qwen35_cpu_pack --hf-model-dir <dir> --output <file> [--layout cpu-dot4] [--quantizer mse16|legacy-absmax15] [--importance-dir <Q35CAL1 directory>] [--covariance-dir <Q35COV1 directory>] [--q8-gates] [--q8-head] [--head-basis identity|h128] [--head-g16]\n"
+      std::cout << "Usage: qwen35_cpu_pack --hf-model-dir <dir> --output <file> [--layout cpu-dot4] [--quantizer mse16|iq4nl|legacy-absmax15] [--importance-dir <Q35CAL1 directory>] [--covariance-dir <Q35COV1 directory>] [--covariance-refinement none|scales|scales-and-codes] [--q8-gates] [--q8-head] [--q8-match <comma-separated substrings>] [--head-basis identity|h128] [--head-g16]\n"
                    "Qwen3.5-4B MTP sidecar: --mtp-only bf16|q8|h128\n"
                    "Default quantizer: mse16; calibration is enabled only with --importance-dir.\n";
       return 0;
@@ -511,6 +516,20 @@ int main(int argc, char ** argv) {
   if (!covariance_dir.empty() && (importance_dir.empty() || !calibratable || head_g16 || head_basis!="identity" ||
       !std::filesystem::exists(std::filesystem::path(covariance_dir)/"manifest.json"))) {
     std::cerr<<"Covariance fitting requires calibrated MSE16/IQ4_NL G32 with identity head; Q8 tensors bypass the Q4 fit.\n";return 2;
+  }
+  using qwen35x::cpu::Q4CovarianceRefinement;
+  auto covariance_refinement = Q4CovarianceRefinement::none;
+  if (covariance_refinement_name == "scales") {
+    covariance_refinement = Q4CovarianceRefinement::scales;
+  } else if (covariance_refinement_name == "scales-and-codes") {
+    covariance_refinement = Q4CovarianceRefinement::scales_and_codes;
+  } else if (covariance_refinement_name != "none") {
+    std::cerr << "Unknown covariance refinement: " << covariance_refinement_name << '\n';
+    return 2;
+  }
+  if (covariance_refinement != Q4CovarianceRefinement::none && covariance_dir.empty()) {
+    std::cerr << "Covariance refinement requires --covariance-dir.\n";
+    return 2;
   }
   const auto recipe = quantizer == "iq4nl" ? qwen35x::cpu::Q4Quantizer::iq4nl
                     : (quantizer == "mse16" ? qwen35x::cpu::Q4Quantizer::mse16
@@ -622,7 +641,8 @@ int main(int argc, char ** argv) {
   }
   for (std::size_t index = 0; index < tensors.size(); ++index) {
     const auto started = std::chrono::steady_clock::now();
-    if (!convert_tensor(model_dir, conversion[index], text_only_names, recipe, importance_dir, covariance_dir, writer, error)) {
+    if (!convert_tensor(model_dir, conversion[index], text_only_names, recipe, importance_dir,
+                        covariance_dir, covariance_refinement, writer, error)) {
       writer.close();
       std::error_code ignored;
       fs::remove(partial, ignored);
@@ -671,7 +691,10 @@ int main(int argc, char ** argv) {
   std::ofstream sidecar(output_path + ".quantization.json");
   sidecar << "{\n  \"version\": 1,\n  \"quantizer\": \"" << quantizer
           << "\",\n  \"layout\": \"cpu-dot4\",\n  \"sign_seed\": " << metadata.sign_seed
-          << ",\n  \"importance\": " << (importance_dir.empty()?"null":"\"Q35CAL1\"") << ",\n  \"error_compensation\": " << (covariance_dir.empty()?"null":"\"block128\"") << ",\n  \"rounding\": \"code ties away from zero; stored FP16 scale\"\n}\n";
+          << ",\n  \"importance\": " << (importance_dir.empty()?"null":"\"Q35CAL1\"")
+          << ",\n  \"error_compensation\": " << (covariance_dir.empty()?"null":"\"block128\"")
+          << ",\n  \"covariance_refinement\": \"" << covariance_refinement_name
+          << "\",\n  \"rounding\": \"stored FP16 scale\"\n}\n";
   sidecar.close();
   std::ofstream mixed_sidecar(output_path + ".precision.json");
   mixed_sidecar << "{\n  \"q8_gates\": " << (q8_gates ? "true" : "false")

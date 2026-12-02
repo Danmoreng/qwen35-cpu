@@ -51,6 +51,94 @@ Q4_0Block assign(const float * w, float scale, Q4Quantizer recipe = Q4Quantizer:
   }
   return block;
 }
+
+bool refit_covariance_scales(const float * weights, const float * h,
+                            Q4_0Block (&blocks)[4], Q4Quantizer recipe) {
+  double codes[128], residual[128];
+  for (int i = 0; i < 128; ++i) {
+    const auto & block = blocks[i / 32];
+    codes[i] = code(block, i % 32, recipe);
+    residual[i] = weights[i] - detail::half_to_float(block.d) * codes[i];
+  }
+
+  // Form the four-scale normal equations C^T H C and C^T H (w - C s).
+  double gram[4][4]{}, rhs[4]{};
+  for (int i = 0; i < 128; ++i) {
+    const float * row = h + i * 128;
+    for (int group = 0; group < 4; ++group) {
+      double hc = 0;
+      for (int j = 32 * group; j < 32 * (group + 1); ++j) hc += row[j] * codes[j];
+      gram[group][i / 32] += hc * codes[i];
+      rhs[group] += hc * residual[i];
+    }
+  }
+  double largest_diagonal = 0;
+  for (int i = 0; i < 4; ++i) largest_diagonal = std::max(largest_diagonal, gram[i][i]);
+  // Cholesky solve in double precision. An inactive or nearly dependent
+  // group leaves the original fit available to the caller.
+  double lower[4][4]{}, delta[4]{};
+  for (int i = 0; i < 4; ++i) {
+    for (int j = 0; j <= i; ++j) {
+      double value = 0.5 * (gram[i][j] + gram[j][i]);
+      for (int k = 0; k < j; ++k) value -= lower[i][k] * lower[j][k];
+      if (i == j) {
+        if (!std::isfinite(value) || value <= largest_diagonal * 1e-10) return false;
+        lower[i][j] = std::sqrt(value);
+      } else {
+        lower[i][j] = value / lower[j][j];
+      }
+    }
+    for (int j = 0; j < i; ++j) rhs[i] -= lower[i][j] * rhs[j];
+    rhs[i] /= lower[i][i];
+  }
+  for (int i = 3; i >= 0; --i) {
+    for (int j = i + 1; j < 4; ++j) rhs[i] -= lower[j][i] * delta[j];
+    delta[i] = rhs[i] / lower[i][i];
+    const auto stored = detail::float_to_half(
+        static_cast<float>(detail::half_to_float(blocks[i].d) + delta[i]));
+    if (!std::isfinite(detail::half_to_float(stored))) return false;
+    blocks[i].d = stored;
+  }
+  return true;
+}
+
+void sweep_covariance_codes(const float * weights, const float * h,
+                            Q4_0Block (&blocks)[4], Q4Quantizer recipe) {
+  double residual[128], gradient[128];
+  for (int i = 0; i < 128; ++i) {
+    const auto & block = blocks[i / 32];
+    residual[i] = weights[i] - double(detail::half_to_float(block.d)) * code(block, i % 32, recipe);
+  }
+  for (int i = 0; i < 128; ++i) {
+    double dot = 0;
+    for (int j = 0; j < 128; ++j) dot += h[i * 128 + j] * residual[j];
+    gradient[i] = dot;
+  }
+  for (int i = 0; i < 128; ++i) {
+    auto & block = blocks[i / 32];
+    const int lane = i % 32;
+    const double scale = detail::half_to_float(block.d);
+    const float * row = h + i * 128;
+    const double diagonal = row[i];
+    if (scale == 0 || diagonal <= 0) continue;
+
+    const int current = code(block, lane, recipe);
+    const double target = current + gradient[i] / (diagonal * scale);
+    if (!std::isfinite(target)) continue;
+    const int n = recipe == Q4Quantizer::iq4nl
+        ? nearest_nl_nibble(target)
+        : static_cast<int>(std::clamp(std::round(target), -8.0, 7.0)) + 8;
+    const int next = recipe == Q4Quantizer::iq4nl ? q4_nl_lut[n] : n - 8;
+    const double change = scale * (next - current);
+    if (change * (2 * gradient[i] - diagonal * change) <= 0) continue;
+
+    const int shift = lane < 16 ? 0 : 4;
+    auto & packed = block.qs[lane % 16];
+    packed = static_cast<unsigned char>((packed & ~(15 << shift)) | (n << shift));
+    // H is symmetric. Its i-th row is the contiguous column update for H e.
+    for (int j = i + 1; j < 128; ++j) gradient[j] -= row[j] * change;
+  }
+}
 }
 
 bool q4_quantize_offline(const float * input, Q4_0Block * output,
@@ -113,7 +201,7 @@ bool q4_quantize_offline(const float * input, Q4_0Block * output,
 
 bool q4_quantize_covariance128(const float * input, Q4_0Block * output,
     std::size_t columns, const float * importance, const float * covariance,
-    Q4Quantizer recipe) noexcept {
+    Q4Quantizer recipe, Q4CovarianceRefinement refinement) noexcept {
   if (!input || !output || !importance || !covariance || !columns || columns % 128) return false;
   if (recipe != Q4Quantizer::mse16 && recipe != Q4Quantizer::iq4nl) return false;
   for (std::size_t base=0; base<columns; base+=128) {
@@ -159,7 +247,26 @@ bool q4_quantize_covariance128(const float * input, Q4_0Block * output,
     };
     const double old_loss=loss(baseline), new_loss=loss(candidate);
     if(!std::isfinite(old_loss) || !std::isfinite(new_loss)) return false;
-    std::copy_n(new_loss<old_loss?candidate:baseline,4,output+base/32);
+    auto * chosen = output + base / 32;
+    std::copy_n(new_loss < old_loss ? candidate : baseline, 4, chosen);
+    if (refinement == Q4CovarianceRefinement::none) continue;
+
+    double best_loss = std::min(old_loss, new_loss);
+    Q4_0Block refined[4];
+    std::copy_n(chosen, 4, refined);
+    if (refit_covariance_scales(input + base, h, refined, recipe)) {
+      const double scale_loss = loss(refined);
+      if (std::isfinite(scale_loss) && scale_loss < best_loss) {
+        std::copy_n(refined, 4, chosen);
+        best_loss = scale_loss;
+      }
+    }
+    if (refinement == Q4CovarianceRefinement::scales_and_codes) {
+      std::copy_n(chosen, 4, refined);
+      sweep_covariance_codes(input + base, h, refined, recipe);
+      const double code_loss = loss(refined);
+      if (std::isfinite(code_loss) && code_loss < best_loss) std::copy_n(refined, 4, chosen);
+    }
   }
   return true;
 }

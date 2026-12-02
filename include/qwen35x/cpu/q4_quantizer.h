@@ -3,6 +3,7 @@
 
 namespace qwen35x::cpu {
 enum class Q4Quantizer { legacy_absmax15, mse16, iq4nl };
+enum class Q4CovarianceRefinement { none, scales, scales_and_codes };
 
 // 7-bit non-linear Gaussian codebook (shifted by +64 -> unsigned [0..121],
 // overflow-free for both AVX2 vpmaddubsw and AVX-512 VNNI vpdpbusd).
@@ -25,8 +26,10 @@ inline constexpr std::uint8_t q4_nl_lut_u8[16] = {
 
 // Offline block-local error compensation. Each 128-channel covariance block
 // contains H[128][128], then upper Cholesky(inv(H + damping I)). Input/output
-// groups remain canonical G32. Retains weighted MSE16 if reconstruction worsens.
+// groups remain canonical G32. Retains the lower-loss result of the diagonal
+// and compensated fits, optionally refining its stored scales and codes.
 [[nodiscard]] bool q4_quantize_covariance128(const float * input, Q4_0Block * output,
     std::size_t columns, const float * importance, const float * covariance,
-    Q4Quantizer recipe = Q4Quantizer::mse16) noexcept;
+    Q4Quantizer recipe = Q4Quantizer::mse16,
+    Q4CovarianceRefinement refinement = Q4CovarianceRefinement::none) noexcept;
 }
