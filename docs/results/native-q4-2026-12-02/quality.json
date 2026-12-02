@@ -1,0 +1,656 @@
+{
+  "kl_direction": "BF16 teacher to candidate; natural logs",
+  "teacher_gguf": "Qwen3.5-0.8B-BF16.gguf",
+  "teacher_revision": "7170cad4d02f7907517613931840cbb2367399a3",
+  "teacher_payload_bytes": 1505783040,
+  "precision": "float32 logits, full vocabulary",
+  "files": {
+    "teacher_sha256": "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
+    "llama_sha256": "350c52a1dadfb0593e0056a9dc1c48bd15fbed5d4e5035c0e303536e36618601",
+    "compare_sha256": "1bca3b6c7598268a6c635a6756207730ed171e80c591bd8dd0bd527a3f027950",
+    "config_sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "raw_driver_sha256": "9df652807ca7b08e0f1600ddab326e6b52e9fe447db69a3a3a424df25f5443be"
+  },
+  "fixtures": {
+    "mixed": [
+      {
+        "window": 0,
+        "domain": "german-prose",
+        "prompt_tokens": 64,
+        "scored_tokens": 128,
+        "article_sha256": "7cbe8445598d3a19c68c4a3c4edd878096068f14f1cc3de342865bf9860a10b9",
+        "calibration_12gram_overlap": 0,
+        "prompt_sha256": "c1caf4d82d3469ffa769d1a34f44cb71ff24d1da9b1287615423e11dc9521a5b",
+        "targets_sha256": "ba93a0876dc9151875231600b0eb0677bf1ff059aade79dcf80200702cadf27b",
+        "bf16_logits_sha256": "5e5b136755c7aa4c68d053d4cba51dfbf30f02126b0fb6a8afe62d3dfad9204a"
+      },
+      {
+        "window": 1,
+        "domain": "english-prose",
+        "prompt_tokens": 256,
+        "scored_tokens": 256,
+        "article_sha256": "d11640872584c6e0c8ecf0da9fa16abd51c0a395464f91a8449f769f7545b323",
+        "calibration_12gram_overlap": 0,
+        "prompt_sha256": "6aa19b9c077d1ca4aefd2dae7cbb2ac151585ffadec8d6bff7455bdaaaa5db95",
+        "targets_sha256": "9a963805d8be260ecbff2cb57a976b91ffe46bd8ea7c0c4bcc91478f4427bd8d",
+        "bf16_logits_sha256": "293353d3a07f9ee41ed3d3b154a0836f533890403efae0f52c00eabfdf4a86d5"
+      },
+      {
+        "window": 2,
+        "domain": "code",
+        "prompt_tokens": 256,
+        "scored_tokens": 256,
+        "article_sha256": "0e276952b844873a0e968301f7e64c2455d7e259d968d77fddf2eeb1c8a038ba",
+        "calibration_12gram_overlap": 0,
+        "prompt_sha256": "3c60d7fb7ca952de28f8f5c5b966124519b001859184757b7ce4a44c8dcec6e9",
+        "targets_sha256": "0ba07736626d2fb5ed85cd9321b08ca5d20ba871abd2799f67f7744318bfe12c",
+        "bf16_logits_sha256": "c73f9db008300b3cc501f885fc5f21560d9c521409740e040e736878db395929"
+      },
+      {
+        "window": 3,
+        "domain": "mathematics",
+        "prompt_tokens": 128,
+        "scored_tokens": 128,
+        "article_sha256": "09414906667228f44279a2b2c923225bcaee2926790ae7bf0d879dcee5dedfa1",
+        "calibration_12gram_overlap": 0,
+        "prompt_sha256": "f42ed6d6d55ccbc8b4545c21d57fc2813ae615bb61b8badfdf3b6b23dcf6f4ea",
+        "targets_sha256": "8025fd4f7b679f9af891819e3e2a77601d6595fc1255ecc4b71723c0df77a7c9",
+        "bf16_logits_sha256": "5efa3ed9c4f3452a4abcc5de02b29e89612ed90a3c77024773c20e9d0193da30"
+      },
+      {
+        "window": 4,
+        "domain": "rendered-chat",
+        "prompt_tokens": 64,
+        "scored_tokens": 128,
+        "article_sha256": "58492ef727ae930c4b1d891ca80cae49a533090223d00d7d9e48c067d12b91ab",
+        "calibration_12gram_overlap": 0,
+        "prompt_sha256": "576d6a2a292cf22e3d67e446a149f1561f94fe930e3a726e6e0c4a842794afe4",
+        "targets_sha256": "39922e4f2bf7bd3057975da517c7622bf8db6d3e494e079c0977d8a83e44302a",
+        "bf16_logits_sha256": "ae3d3cfc05e30139a2aeb11f2638a2331b9f2e3022f5f071ed983d72104c2887"
+      },
+      {
+        "window": 5,
+        "domain": "long-recurrent-code",
+        "prompt_tokens": 4096,
+        "scored_tokens": 128,
+        "article_sha256": "86fd34bda4d26ddc46b6965185ef836edf2231bfaae121a37c5be7a43366c21a",
+        "calibration_12gram_overlap": 0,
+        "prompt_sha256": "77c7c084f5506aba2dfdc7c47212cf2a33c208c660fdef30baee879eaf410b8d",
+        "targets_sha256": "df4db307109d9b829089f2248c7b28096883292287f9d3479aff05e4b68b88ba",
+        "bf16_logits_sha256": "499c77eb400a66422e9be64d77f3b971c4924b48dc3109212ca87a71e8dc8d3a"
+      }
+    ],
+    "wikitext": [
+      {
+        "window": 0,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "c10cf2d88d85314d71b855cbdfcd4182602f9cd09d78ab68163ba5d2a5760271",
+        "targets_sha256": "f23e0133af046788818f5c7ac9ab050e076e0ee0d7e6218ce3695f2c56cf3ed0",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "cd17fc8bbdb5ee844c843f61d34b954dbe01ba61592bd624831e76f2a1ef4a37",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 1,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "1de734edb324f69f2423643c77f3c448326e09b14e0df7006062a9c11a18453d",
+        "targets_sha256": "85a44e5c68411a12ca1fea0879a373f2ec4b4ebaec9c515e10e4186b3a21caf8",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "9bd77c2afff87104c0052c070182d537d9dbb385f7b0fb5d510e41bcb822eabd",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 2,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "d7d2eb32081537cce2308806625c98e6d58f3369d6254d4794147181ed325c0f",
+        "targets_sha256": "b8555197fecb828a5cd7464cf3aebed1a6ae98d97c964361009966fd770a9141",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "cd0885c11dea4b8c6e35b3a625030e5ff8de2c17d6646fe8840e3ca8c7f3045d",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 3,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "5025123cf1485475e1451228811c91c18f379bc8276900bf3a1972efbab769a1",
+        "targets_sha256": "28e13a33c1da5e2363fea8e1a0e79295661167f1e1e2e348d1d901e082f5f63c",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "e0f9e52a5ceb712f08129573151c6fdc69aa9eb58fc260bdaa23b3f40f308e83",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 4,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "b3d27ce64eb755cfab413bef6528a624872ec4e6217fa2d78f1579ebe41e27a6",
+        "targets_sha256": "f1a17840764aca04f158bdb301073fb4a7eb357ffb079e1f60e75032993513fd",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "a88d466c11bd4c3cb280f7794df8d8f4100bd23aed1ed8388bf65394c84dff9b",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 5,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "ecd6829b6334ef157da5489cae1bc27d242d4d1120e15b905ce9d42c89958e8f",
+        "targets_sha256": "1724f43880678f25262ca8a9ef7af7a7c6301d0001cf18b0c649a400f8ae03b0",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "85e4d0bb69218c5abfb0d121fd68e5f488e4f95e5c194ff751f3f9c14c361275",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 6,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "fba9fcf6a66f20021d5e050c0ae56cfdabec3a3d4af3c8d0da7a4e7a2601a6cc",
+        "targets_sha256": "ef4adf57e23ada1cbd039d1dc63455c91dc8e7c49750ff54b7f423a8e0acb3fc",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "e1927e08fb7c32839662890c5a2f0f293036239860565bc6c80b531454ef8503",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 7,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "6e2bc67239a06bb0dc09cd70e6681f4e3d30cd899c81c2fec95a13a3537eb0a6",
+        "targets_sha256": "88d4922c6debea8ef8293da12ad6eabc63124d1d003f4b2fbdde6a5ea869ba56",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "9dc8915dfe51b9511fe36bdcf4bc8947a10f26ca84ba97b025e892e1d6e7aab9",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 8,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "6a71717bc61943470b48955d2534d925f524bf9d8f16e8cf8e68a412a30558aa",
+        "targets_sha256": "35b630249a2d0ff838b675a659c5303615d26bdd8a96ba506d5ab14961373d7f",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "2d97b82b33ba29a8fc164dd343709caf5a8f9f3f21c34d360498235075fb2e67",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 9,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "82cd592bfb6aa9e80cbb370492cbdc67918f4e22f8e474efa889cb426bf241bc",
+        "targets_sha256": "449912938e083c71a9236aba3b96512dcb79866b11b2feccd827385f95cb7e85",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "93dd04dcead511ff572ca2e5f1be706935a13973af4d8db4f260ca49c6119717",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 10,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "9a618452492aa36ac812c40205b5ac88b8e29fa371ff14bfbf825c26afb14025",
+        "targets_sha256": "faa31769e018db0bdb481a6077a8a4809549caa81cd9d0833d3ead39f2acf7ad",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "bde29b1b1341655726e525378a37aea49d6865b90a689f6eef4e9d65e91df08a",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 11,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "384e07654fe5941f5ca7b1c8f34658861e673af924bae9b8e5e0c8d85f67fc07",
+        "targets_sha256": "30b8f062a89ad28b2f4b0c7bc4d67cc4f8f9fb3872ca38d4d51420d3acb115b8",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "fe2312e3f0dc8d54386cfba63bb4e187d1c74181b3bfebee561aa39c2edbdd84",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 12,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "e360a484215f27ce7c8907872f7c095a408d039c15e15422887da0645845e42a",
+        "targets_sha256": "ce855dadb573dac2710c94cd689ce63e4d3a3cd453e3118979bf29f5a963e47e",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "031a1ef2aea5677128ff2e1de252dd6869fcfe72bc91200f177df2a1b63759d2",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 13,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "11d07ec2df3f3ad6baa20d3391e2b492ca59a95e37ec4b0e3e4a8d5d53405477",
+        "targets_sha256": "e55e10c88a72013c19e0270ab684dc6989c5264a2041f7fb65d87560b240d5a0",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "1689c87551b744c1e5584e54c48da6a06a8e3cec87e2ca8d1b8220692294c3d6",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 14,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "5bbadf43200eacd365ee8e23b303426bc13925b6ec62dd22f7da237050f0db4b",
+        "targets_sha256": "c810a1bd5989a07a44f0712ccca418986b75952309e61d64a1cc411128d3254d",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "234d7a5f6be29ea05b78d16dcbc6a09fb2840269a6e8f29fc14a15a4745be97b",
+        "prompt_tokens": 256
+      },
+      {
+        "window": 15,
+        "domain": "english-wikitext-2",
+        "prompt_sha256": "279aa2db0734e349b92c037d3a605c6bbe1746070a4604bbe560c6621f2c97c4",
+        "targets_sha256": "396a43f24daf1b656899c39f3b4375bb3f7c4204e78d6b21d94211d6d353ca09",
+        "scored_tokens": 512,
+        "bf16_logits_sha256": "952e7160087ce81704342de20bccead5d172ab38e167cecaaa180410ade6c691",
+        "prompt_tokens": 256
+      }
+    ]
+  },
+  "suites": {
+    "mixed": {
+      "smart41": {
+        "tokens": 1024,
+        "ppl": 6.086690984000722,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.03489681738886005,
+        "kl_p95": 0.12158964420180955,
+        "kl_p99": 0.2378832891364398,
+        "top1_agreement": 0.9072265625,
+        "binary_sha256": "7724237e54ffdc493ac278ef8fa1d986160feec2626fb6753cf7cb62df6ba1e9",
+        "scoring_engine": "Native",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "llama-iq4-nl-q5-head": {
+        "tokens": 1024,
+        "ppl": 6.149927327606523,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.06268998238155997,
+        "kl_p95": 0.20802783575698527,
+        "kl_p99": 0.4362453566331857,
+        "top1_agreement": 0.9052734375,
+        "binary_sha256": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+        "scoring_engine": "llama.cpp",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "llama-iq4-nl-smart41-map": {
+        "tokens": 1024,
+        "ppl": 6.109977214307296,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.04497058860315608,
+        "kl_p95": 0.14635924103534678,
+        "kl_p99": 0.26850140523982696,
+        "top1_agreement": 0.9072265625,
+        "binary_sha256": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+        "scoring_engine": "llama.cpp",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "ik-iq4-k-r4-iq5-head": {
+        "tokens": 1024,
+        "ppl": 6.181856885386637,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.051496931906045734,
+        "kl_p95": 0.17468605597681675,
+        "kl_p99": 0.3959171352100295,
+        "top1_agreement": 0.904296875,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "ik-iq4-k-r4-smart41-map": {
+        "tokens": 1024,
+        "ppl": 6.179146943337853,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.03459349337746753,
+        "kl_p95": 0.11411167981453474,
+        "kl_p99": 0.19626725233609205,
+        "top1_agreement": 0.9140625,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "ik-run-llama-iq4-nl-q5-head": {
+        "tokens": 1024,
+        "ppl": 6.149552137874226,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.06278876565111247,
+        "kl_p95": 0.2171275057805569,
+        "kl_p99": 0.40152976812512065,
+        "top1_agreement": 0.9052734375,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "ik-run-llama-iq4-nl-smart41-map": {
+        "tokens": 1024,
+        "ppl": 6.113006637138843,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.044655061376476776,
+        "kl_p95": 0.14533851076208051,
+        "kl_p99": 0.2782501161556655,
+        "top1_agreement": 0.9052734375,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      },
+      "llama-unsloth-q4-k-m": {
+        "tokens": 1024,
+        "ppl": 6.10837549968808,
+        "teacher_ppl": 5.891771872382299,
+        "kl": 0.02836275286790059,
+        "kl_p95": 0.10169998492469194,
+        "kl_p99": 0.16306243931518385,
+        "top1_agreement": 0.9248046875,
+        "binary_sha256": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+        "scoring_engine": "llama.cpp",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 4608
+      }
+    },
+    "wikitext": {
+      "smart41": {
+        "tokens": 8192,
+        "ppl": 14.797339994501067,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.035431775637392894,
+        "kl_p95": 0.09712781566673982,
+        "kl_p99": 0.19310815185846167,
+        "top1_agreement": 0.8980712890625,
+        "binary_sha256": "7724237e54ffdc493ac278ef8fa1d986160feec2626fb6753cf7cb62df6ba1e9",
+        "scoring_engine": "Native",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "llama-iq4-nl-q5-head": {
+        "tokens": 8192,
+        "ppl": 15.668721585286898,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.07453669763419285,
+        "kl_p95": 0.19513330718369348,
+        "kl_p99": 0.39269411937665605,
+        "top1_agreement": 0.861083984375,
+        "binary_sha256": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+        "scoring_engine": "llama.cpp",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "llama-iq4-nl-smart41-map": {
+        "tokens": 8192,
+        "ppl": 15.616869895522841,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.0559355306188479,
+        "kl_p95": 0.14523197989404527,
+        "kl_p99": 0.28983740369587047,
+        "top1_agreement": 0.8685302734375,
+        "binary_sha256": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+        "scoring_engine": "llama.cpp",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "ik-iq4-k-r4-iq5-head": {
+        "tokens": 8192,
+        "ppl": 15.697166565170217,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.06138613368752076,
+        "kl_p95": 0.17300591682692293,
+        "kl_p99": 0.3238995740092128,
+        "top1_agreement": 0.8690185546875,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "ik-iq4-k-r4-smart41-map": {
+        "tokens": 8192,
+        "ppl": 15.156034934946167,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.042368627072459114,
+        "kl_p95": 0.11367094394631012,
+        "kl_p99": 0.20632438093095354,
+        "top1_agreement": 0.8790283203125,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "ik-run-llama-iq4-nl-q5-head": {
+        "tokens": 8192,
+        "ppl": 15.660984930250073,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.07453775387244935,
+        "kl_p95": 0.1969095601029971,
+        "kl_p99": 0.3919437351299936,
+        "top1_agreement": 0.860595703125,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "ik-run-llama-iq4-nl-smart41-map": {
+        "tokens": 8192,
+        "ppl": 15.625300017316508,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.05621823544896812,
+        "kl_p95": 0.14822465139918947,
+        "kl_p99": 0.2849269556876267,
+        "top1_agreement": 0.866943359375,
+        "binary_sha256": "a4094c6d107509184f346bd9109ec049f7a9b403d250b0e886d99a358a648eeb",
+        "scoring_engine": "ik_llama.cpp",
+        "affinity": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      },
+      "llama-unsloth-q4-k-m": {
+        "tokens": 8192,
+        "ppl": 14.772616072011216,
+        "teacher_ppl": 14.381715752086984,
+        "kl": 0.034771495876389016,
+        "kl_p95": 0.0981149022792088,
+        "kl_p99": 0.18630626445888296,
+        "top1_agreement": 0.903564453125,
+        "binary_sha256": "d906d941affedaf812a88be5b6f2a3c885188d88fb194fbc2696a2fcea3b4e4c",
+        "scoring_engine": "llama.cpp",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "threads": 8,
+        "context_limit": 1024
+      }
+    }
+  },
+  "paired_native_vs_unsloth": {
+    "mixed": {
+      "baseline": "llama-unsloth-q4-k-m",
+      "candidate": "smart41",
+      "overall": {
+        "positions": 1024,
+        "baseline_ppl": 6.108375499688079,
+        "candidate_ppl": 6.086690984000722,
+        "ppl_change_percent": -0.3549964419912305,
+        "baseline_kl": 0.02836275286790059,
+        "candidate_kl": 0.034896817388860066,
+        "kl_change_percent": 23.03748353127728
+      },
+      "documents": 6,
+      "seed": 1234,
+      "repetitions": 2000,
+      "ppl_change_percent_95": [
+        -2.607247061951179,
+        3.530108743690779
+      ],
+      "kl_delta_95": [
+        0.0015751463420998926,
+        0.014276429214879467
+      ]
+    },
+    "wikitext": {
+      "baseline": "llama-unsloth-q4-k-m",
+      "candidate": "smart41",
+      "overall": {
+        "positions": 8192,
+        "baseline_ppl": 14.77261607201121,
+        "candidate_ppl": 14.797339994501073,
+        "ppl_change_percent": 0.16736319666972277,
+        "baseline_kl": 0.03477149587638901,
+        "candidate_kl": 0.0354317756373929,
+        "kl_change_percent": 1.8989110027108236
+      },
+      "documents": 16,
+      "seed": 1234,
+      "repetitions": 2000,
+      "ppl_change_percent_95": [
+        -1.1301136724219856,
+        1.5571153199921477
+      ],
+      "kl_delta_95": [
+        -0.0010739735984315712,
+        0.0022462406284471793
+      ]
+    }
+  },
+  "checkpoint_metadata": "See performance.json for file sizes, payloads, engine revisions and weight hashes."
+}

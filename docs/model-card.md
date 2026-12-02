@@ -9,114 +9,101 @@ tags:
 - qwen3.5
 - custom-format
 ---
-# Qwen3.5-0.8B H128/Q4-G32-DOT4
+# Qwen3.5-0.8B Native Q4
 
 CPU-ready **text-only** quantization for the
-[Qwen3.5 CPU engine](@ENGINE_URL@), stored in the custom **H128/Q4-G32-DOT4**
-`.q35h` format. Weights are fitted with activation-weighted MSE16 and error
-compensation within 128-channel blocks, using 256 calibration documents.
+[Qwen3.5 CPU engine](@ENGINE_URL@). Native Q4 uses the custom
+**H128/Q4-G32-DOT4** `.q35h` format with nonlinear four-bit codes,
+calibrated H128 projections and a rotated tied embedding/output head.
 
 ## Download and run
 
-Download the matching engine from [GitHub Releases](@ENGINE_URL@/releases/latest)
-and this repository's files into one model directory. No BF16 weights,
-calibration, Python or CUDA are needed at runtime. This is **not GGUF or a
-Transformers-loadable checkpoint**.
+Download the [v0.4.0 engine release](@ENGINE_URL@/releases/tag/v0.4.0) or build
+a newer engine, then download this repository's files into one model directory.
 
 ```sh
 ./qwen35_cpu_server --model-dir /path/to/downloaded-model --threads 8
 ```
 
-Use `qwen35_cpu_server.exe` on Windows. The server supports raw completions at
-`http://localhost:8080/v1/completions` and native Qwen chat formatting at
-`/v1/chat/completions`; both offer JSON responses or SSE streaming. Text Messages
-at `/v1/messages` also support the Anthropic SDK, streaming and token counting.
-Both chat APIs provide constrained JSON output and one structured tool call per
-turn; the engine guide documents the supported schema subset and limits.
-Follow the
-[engine README](@ENGINE_URL@/blob/@ENGINE_REVISION@/README.md) for pinned revision
-downloads and checksum verification. Pin an immutable model revision for
-reproducibility; prefix state must not be shared across different checkpoints.
+Use `qwen35_cpu_server.exe` on Windows. The native engine reads `.q35h`
+directly and serves OpenAI-compatible Chat Completions and Anthropic Messages.
+It runs with the packed weights and tokenizer. The
+[engine README](@ENGINE_URL@/blob/main/README.md) provides pinned download
+commands and checksum verification.
 
 ## Format and calibration
 
-Large projections use signed Hadamard transforms over 128 channels and groups
-of 32 signed four-bit codes with FP16 scales, prepacked for CPU DOT4. The tied
-embedding/output matrix uses its identity-basis Q4 encoding; prescribed small
-tensors use FP32. Runtime uses FP16 KV and FP32 recurrent state. The artifact
-contains text inference weights, without vision or MTP/draft weights.
+The Q4 tensors use the IQ4_NL codebook, FP16 scales over groups of 32 and
+signed Hadamard transforms over 128 channels. This includes the tied
+embedding/output head. The recurrent gates and selected attention projections
+use packed Q8 in their identity basis. Small tensors use FP32. Runtime state
+uses FP16 KV and FP32 recurrent state. The artifact contains text-only weights.
 
-Calibration uses 256 documents / 262,144 tokens: approximately 25% German,
-25% English, 20% Python code, 20% dialog and 10% mathematics. Sources are
-FineWeb2, FineWeb-Edu, CodeParrot Clean, SmolTalk and OpenWebMath, with pinned
-revisions and excluded evaluation documents. A capacity-256 reservoir samples
-projection inputs over each 1,024-token document. BF16 teacher activations supply
-the fitting statistics; teacher execution uses CUDA only during offline calibration.
+Offline fitting uses BF16 projection activations from 256 documents of 512
+tokens each (131,072 tokens). The sample contains 96 prose, 80 dialog, 48 code
+and 32 documentation documents. Source dataset revisions were unavailable
+for this calibration snapshot. The fitting recipe uses normalized 128-channel
+second moments, blockwise error compensation and a joint refit of the stored
+scales. Covariance damping is 0.03 in the body and 0.003 in the rotated head.
 
-MSE16 searches the sixteen signed four-bit levels and stored FP16 scales using
-activation-weighted reconstruction error. Error compensation uses second moments
-within 128-channel blocks with damping 0.01 and retains the MSE16 candidate when
-compensation does not improve the undamped reconstruction objective. This is
-not full-matrix GPTQ or sequential layer recalibration.
-
-Tensor payload: **424,934,656 bytes**; complete artifact: **424,964,864 bytes**.
-Model SHA256: `@SHA256@`. See [quantization.json](quantization.json) for source
-hashes and calibration provenance. [SHA256SUMS](SHA256SUMS) covers the package.
+The tensor payload is **466,124,032 bytes** and the complete artifact is
+**466,156,736 bytes**. The weight SHA-256 is `@SHA256@`. See
+[quantization.json](quantization.json) for provenance and
+[SHA256SUMS](SHA256SUMS) for file verification. The earlier calibrated
+checkpoint remains available at its
+[original revision](https://huggingface.co/danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4/tree/f6cb5cf04a9094670f9041578a3f4e44b94a1395).
 
 <a id="qwen35-08b-performance"></a>
 
 ## CPU performance
 
-All three engines were measured in one sequential series on December 1, 2026.
-The **AMD Ryzen 9 9955HX3D** laptop used eight threads pinned to physical
-cores 0–7. Rates are median **tokens/s** from three runs after one warmup.
-Prefill measures one prompt. Decode uses 512 input and 128 output tokens per
-request. B=16 is total throughput across 16 private requests.
+On December 2, 2026, the AMD Ryzen 9 9955HX3D ran all three engines sequentially
+with eight threads pinned to cores 0–7. Rates are median tokens/s from three runs
+after one warmup. Decode uses 512 input and 128 output tokens per request.
+B=16 measures aggregate throughput across 16 requests. Prefill uses one request.
+File and tensor sizes are decimal MB and describe the weight file alone.
 
-| Model | Engine / checkpoint | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 0.8B | ik_llama.cpp IQ4_KS_R4 | 401.4 | 134.8 | 431.5 | 4,074.6 | 3,471.8 |
-| 0.8B | **Native H128/Q4-G32-DOT4** | 424.9 | 127.5 | 652.2 | 3,840.3 | 3,470.4 |
-| 0.8B | ik_llama.cpp IQ4_K_R4 | 424.9 | 126.7 | 422.2 | 4,045.1 | 3,461.4 |
-| 0.8B | llama.cpp Q4_0 | 424.9 | 119.3 | 552.0 | 1,699.3 | 1,495.4 |
-| 0.8B | llama.cpp Unsloth Q4_K_M | 521.6 | 95.7 | 456.7 | 1,711.9 | 1,512.5 |
-| 2B | **Native H128/Q4-G32-DOT4** | 1,060.4 | 49.0 | 440.2 | 1,791.5 | 1,728.2 |
-| 2B | ik_llama.cpp IQ4_K_R4 | 1,060.4 | 48.5 | 267.6 | 1,992.5 | 1,844.8 |
-| 2B | llama.cpp Q4_0 | 1,060.4 | 48.3 | 370.2 | 803.8 | 749.8 |
-| 4B | ik_llama.cpp IQ4_K_R4 | 2,369.0 | 21.2 | 115.8 | 794.6 | 707.7 |
-| 4B | **Native H128/Q4-G32-DOT4** | 2,369.0 | 21.2 | 189.0 | 740.3 | 670.3 |
-| 4B | llama.cpp Q4_0 | 2,369.0 | 20.8 | 144.0 | 310.0 | 286.6 |
+| Engine / checkpoint | File MB | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ik_llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 103.2 | 369.6 | 3,371.8 | 2,906.6 |
+| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 102.8 | 377.4 | 3,731.2 | 3,187.6 |
+| **Native Q4** | 466.16 | 466.12 | 102.2 | 568.8 | 3,232.8 | 3,022.9 |
+| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 467.68 | 456.72 | 101.4 | 378.6 | 3,722.2 | 3,314.8 |
+| ik_llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 99.8 | 374.6 | 3,371.6 | 2,886.6 |
+| llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 97.6 | 424.0 | 1,438.2 | 1,446.3 |
+| llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 96.0 | 480.3 | 1,474.3 | 1,329.7 |
+| llama.cpp Unsloth Q4_K_M | 532.52 | 521.56 | 87.0 | 416.7 | 1,642.9 | 1,491.9 |
 
-Native recorded the highest batch-16 decode median at all three model sizes.
-Among the equal-size formats, native recorded the highest single-request
-decode median at 0.8B and 2B. At 4B, native and ik_llama.cpp both rounded to
-21.2 tokens/s and their measured ranges overlapped.
-The three charted formats have the same tensor size within each model size.
-The ik_llama.cpp B=16 build includes the graph-capacity correction described in the
-[measurement report](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/readme-all-engines-2026-12-01-phase2.md).
+Native Q4 recorded the highest B=16 throughput. At B=1 its median was within
+1.1 tokens/s of the fastest GGUF result, and their measured ranges overlapped.
+The Q8 map promotes the same projection roles as Native Q4. The IQ4_NL
+GGUFs appear twice because both engines ran the identical files.
 
 <a id="quantization-quality"></a>
 
 ### 0.8B quantization quality
 
-Perplexity (PPL) measures how well the model predicts the reference text.
-KL measures how closely its predictions match the BF16 teacher, in nats.
-Lower is better for both. Scores cover 8,192 tokens from 16 English WikiText-2
-test windows. MB measures the on-disk tensor payload.
+The mixed screen covers 1,024 scored tokens in six documents. WikiText-2 covers
+8,192 in 16 test windows. PPL measures prediction of the reference tokens.
+KL is the mean divergence from the BF16 teacher to the candidate over the
+full next-token distribution, in nats. Lower values are better for both.
 
-| Scoring engine / checkpoint | Tensor MB | PPL ↓ | KL to BF16 ↓ |
-| --- | ---: | ---: | ---: |
-| llama.cpp BF16 reference | 1,505.8 | 14.38556 | 0 |
-| llama.cpp Unsloth Q4_K_M | 521.6 | 14.77209 | 0.034894 |
-| ik_llama.cpp IQ4_K_R4 | 424.9 | 15.77716 | 0.068812 |
-| **Native H128/Q4-G32-DOT4** | 424.9 | 15.80035 | 0.060208 |
-| llama.cpp Q4_0 | 424.9 | 18.03403 | 0.144830 |
-| ik_llama.cpp IQ4_KS_R4 | 401.4 | 15.86784 | 0.084944 |
+| Scoring engine / checkpoint | Tensor MB | Mixed PPL ↓ | Mixed KL ↓ | WikiText PPL ↓ | WikiText KL ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| llama.cpp BF16 teacher | 1,505.78 | 5.89177 | 0 | 14.38172 | 0 |
+| llama.cpp Unsloth Q4_K_M | 521.56 | 6.10838 | 0.028363 | 14.77262 | 0.034771 |
+| **Native Q4** | 466.12 | 6.08669 | 0.034897 | 14.79734 | 0.035432 |
+| llama.cpp IQ4_NL + Q8 map | 466.12 | 6.10998 | 0.044971 | 15.61687 | 0.055936 |
+| ik_llama.cpp IQ4_NL + Q8 map | 466.12 | 6.11301 | 0.044655 | 15.62530 | 0.056218 |
+| ik_llama.cpp IQ4_K_R4 + Q8 map | 466.12 | 6.17915 | 0.034593 | 15.15603 | 0.042369 |
+| ik_llama.cpp IQ4_NL + Q5_0 head | 456.72 | 6.14955 | 0.062789 | 15.66098 | 0.074538 |
+| llama.cpp IQ4_NL + Q5_0 head | 456.72 | 6.14993 | 0.062690 | 15.66872 | 0.074537 |
+| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 456.72 | 6.18186 | 0.051497 | 15.69717 | 0.061386 |
 
-The December 1 native build was checked on the same token fixtures. Its KL
-uses a local llama.cpp rerun of the same BF16 checkpoint (teacher PPL
-14.38172). The other rows use the frozen October BF16 reference.
-[Native verification](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/results/readme-refresh-2026-12-01/native-quality.json) · [Quality measurements](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/cpu.md#quality-and-size)
+Native Q4 had the lowest mixed PPL among these quantizations. Unsloth Q4_K_M
+had the lowest mixed KL. The four custom GGUF exports used BF16 source weights
+and no importance matrix. The mixed screen was also used for checkpoint
+selection. [Methods, run ranges and evidence](@ENGINE_URL@/blob/@ENGINE_REVISION@/docs/benchmarks/native-q4-2026-12-02.md)
 
 ## License
 
