@@ -1,0 +1,1378 @@
+{
+  "baseline_source": "ba8493b8d642ba45a97caf1fa3ea2cfd2fe84b19",
+  "optimized_source": "5a103fa48e780dbf9be33cce56b03779b616b58d",
+  "cpu": "AMD Ryzen 9 9955HX3D",
+  "toolchain": "16.2.1",
+  "cpus": "0-7",
+  "threads": 8,
+  "context_limit": 16384,
+  "unit": "tokens per second, total across requests for batch 16",
+  "timer": "prefill_tokens_per_second includes first full-vocabulary logits, decode excludes first token",
+  "protocol": "Sequential PowerShell runner with alternating case order, one warmup, seven B1 or five B16 measured runs, three on the two larger models; all measured samples included.",
+  "bench_script": "scripts/benchmark-inference-seq.ps1",
+  "bench_script_sha256": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2",
+  "ik_source": {
+    "url": "https://github.com/ikawrakow/ik_llama.cpp.git",
+    "branch": "main",
+    "revision": "aa4fb11b2090523c74e4caaed714b7eead6385d1",
+    "commit_time": "2026-12-01T12:29:15+02:00"
+  },
+  "ik_b16_patch_sha256": "24d15821ce236d671656d95a4d18d9424cdf47c9f4b3d15ff36ff30b43e6e211",
+  "ik_libs_sha256": {
+    "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/ik/src/libllama.so": "8b4f1ca6c11d3a5f6f9c2b592db44ffa4e89d8795f7818e4654cd59a90ca8040",
+    "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/ik/ggml/src/libggml.so": "c8c2465afb499b347bdbbeddb7c34d5b3dd5a3cd71772a530cb8db1a79bf76f2",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/ik/src/libllama.so": "c3fb25bb3fc8a95e29d2a0285f467acf584ff51fea3538000748bc4c5e20ee60",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/ik/ggml/src/libggml.so": "c8c2465afb499b347bdbbeddb7c34d5b3dd5a3cd71772a530cb8db1a79bf76f2"
+  },
+  "binaries": {
+    "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench": "FD94BBAF7A59FBBD4124D8867A23F75451DC60ED4B5AEC5D8174AA7307A7BA76",
+    "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench": "EAD681954D9827D83D5BDCC15ED01366C3A86E6BEF1902F1B03A1EEF0AC35662",
+    "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench": "A4094C6D107509184F346BD9109EC049F7A9B403D250B0E886D99A358A648EEB",
+    "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench": "A4094C6D107509184F346BD9109EC049F7A9B403D250B0E886D99A358A648EEB"
+  },
+  "inputs": {
+    "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h": {
+      "sha256": "6553A4855F7344070E2A835CD30FF04212304E081C89658FE71B78E77164955A",
+      "bytes": 466156736
+    },
+    "benchmarks/exp-08b-quality/hf-bf16/tokenizer.json": {
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+      "bytes": 12807982
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-512.csv": {
+      "sha256": "6BAA0783F9AD2ADEA59013C948CD15A0A465E870837BF9A60E57EB73EF39BD81",
+      "bytes": 2311
+    },
+    "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf": {
+      "sha256": "8BB01C203CC44DE7CAAD11B5347227F31B487B3CCEE7907D048B4C210C9D4072",
+      "bytes": 477085728
+    },
+    "benchmarks/exp-08b-quality/hf-bf16/tokenizer_config.json": {
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+      "bytes": 16709
+    },
+    "benchmarks/exp-08b-quality/hf-bf16/config.json": {
+      "sha256": "B90B86F35C8E6925EF74EE04D0E758F0A845C83A42089AD82BBAA948DE9B4204",
+      "bytes": 2907
+    },
+    "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv": {
+      "sha256": "BB1582BD818D65BA153C31116895C24FD69D9EDD822BB7C5FB8873055E6CD435",
+      "bytes": 18715
+    },
+    "models/qwen3.5-4b/tokenizer.json": {
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+      "bytes": 12807982
+    },
+    "models/qwen3.5-2b/model.q35h": {
+      "sha256": "1084C3A2751D3813A2AA686337F717E56291E6A1A79FF8BE1B6D1665D22892A3",
+      "bytes": 1060442880
+    },
+    "models/qwen3.5-4b/tokenizer_config.json": {
+      "sha256": "316230D6A809701F4DB5EA8F8FC862BC3A6F3229C937C174E674FF3CA0A64AC8",
+      "bytes": 16710
+    },
+    "models/qwen3.5-4b/model-mse16.q35h": {
+      "sha256": "7DB1DD7BE2E74444465F833D6B639D895FF09E0B8226FB06EB925A5729A85EAE",
+      "bytes": 2369080576
+    },
+    "models/qwen3.5-2b/tokenizer.json": {
+      "sha256": "5F9E4D4901A92B997E463C1F46055088B6CCA5CA61A6522D1B9F64C4BB81CB42",
+      "bytes": 12807982
+    },
+    "models/qwen3.5-4b/config.json": {
+      "sha256": "DDC63E1C717AFA86C865BB5E01313D89D72BB53B97AD4A8A03BA8510C0621670",
+      "bytes": 3161
+    },
+    "models/qwen3.5-2b/config.json": {
+      "sha256": "ED1C1723241F23F7F4E23430759CBD7DCFB4103CBDFE052BFE7626B57C2615B4",
+      "bytes": 2908
+    },
+    "models/qwen3.5-2b/tokenizer_config.json": {
+      "sha256": "49E2B6E395F959F077F1E992B338919C0D4A9732FC6E613995E06557F843500C",
+      "bytes": 16709
+    }
+  },
+  "matrices": {
+    "confirm-b1-p512": [
+      {
+        "name": "stock-b1-p512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "benchmarks/exp-08b-quality/hf-bf16",
+          "--cpu-q4-h128",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      },
+      {
+        "name": "final-b1-p512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "benchmarks/exp-08b-quality/hf-bf16",
+          "--cpu-q4-h128",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      },
+      {
+        "name": "ik-b1-p512",
+        "executable": "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "args": [
+          "--cpu-gguf",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+          "--ik-repack",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      }
+    ],
+    "confirm-b1-p4096": [
+      {
+        "name": "stock-b1-p4096",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "benchmarks/exp-08b-quality/hf-bf16",
+          "--cpu-q4-h128",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      },
+      {
+        "name": "final-b1-p4096",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "benchmarks/exp-08b-quality/hf-bf16",
+          "--cpu-q4-h128",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      },
+      {
+        "name": "ik-b1-p4096",
+        "executable": "benchmarks/readme-all-engines-2026-12-01/ik-stock/bin/ik-fixed-cpu-bench",
+        "args": [
+          "--cpu-gguf",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+          "--ik-repack",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      }
+    ],
+    "confirm-b16-p512": [
+      {
+        "name": "stock-b16-p512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "benchmarks/exp-08b-quality/hf-bf16",
+          "--cpu-q4-h128",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      },
+      {
+        "name": "final-b16-p512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "benchmarks/exp-08b-quality/hf-bf16",
+          "--cpu-q4-h128",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/smart41-damp030-body-h128-head.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      },
+      {
+        "name": "ik-b16-p512",
+        "executable": "benchmarks/readme-all-engines-2026-12-01/ik-b16-build/bin/ik-fixed-cpu-bench",
+        "args": [
+          "--cpu-gguf",
+          "/mnt/daten/qwen35-cpu/benchmarks/smart41-calibration-2026-12-02/size-comparators/ik-iq4-k-r4-smart41-map-custom.gguf",
+          "--ik-repack",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303,22461,4843,57900,13,1049,39388,264,5145,5614,716,539,4642,3629,426,13,22911,303,3114,220,16,24,21,16,11,852,995,27949,279,3516,4042,310,4128,264,855,383,279,16820,321,460,1384,20359,1518,279,809,314,279,12828,13,561,1957,888,5825,264,14938,76119,440,279,18023,33986,220,16,6830,12858,3807,303,5869,220,16,24,21,22,321,22819,383,13900,7633,1472,279,36497,42120,321,82751,7233,13,561,18802,8872,11,8552,3988,11177,303,3433,37116,11,557,11550,310,2353,279,47503,629,23542,11,321,1141,632,37335,290,54814,21059,48130,220,16,20,32635,383,279,16820,383,5589,220,17,16,11,1345,32022",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "16",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "128"
+        ]
+      }
+    ],
+    "larger": [
+      {
+        "name": "stock-2b-512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-2b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-2b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "final-2b-512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-2b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-2b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "stock-2b-4096",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-2b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-2b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "final-2b-4096",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-2b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-2b/model.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "stock-4b-512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-4b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-4b/model-mse16.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "final-4b-512",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-4b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-4b/model-mse16.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-512.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "stock-4b-4096",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/stock/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-4b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-4b/model-mse16.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      },
+      {
+        "name": "final-4b-4096",
+        "executable": "benchmarks/native-q4-tuning-2026-12-02/final/qwen35_cpu_bench",
+        "args": [
+          "--hf-model-dir",
+          "models/qwen3.5-4b",
+          "--cpu-q4-h128",
+          "models/qwen3.5-4b/model-mse16.q35h",
+          "--cpu-batch-full-logits",
+          "--prompt-tokens-file",
+          "docs/results/cpu-refresh-2026-10-22/prompt-4096.csv",
+          "--forced-output-tokens",
+          "303",
+          "--cpu-threads",
+          "8",
+          "--cpu-batch",
+          "1",
+          "--max-context",
+          "16384",
+          "--max-new-tokens",
+          "1"
+        ]
+      }
+    ]
+  },
+  "series": {
+    "confirm-b1-p512": [
+      {
+        "case": "stock-b1-p512",
+        "median": {
+          "prefill_tok_s": 3423.77931,
+          "prefill_ms": 149.54235,
+          "decode_tok_s": 116.31048,
+          "rss_bytes": 531279872.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3422.22918996,
+            3431.48062712,
+            3423.77930682,
+            3366.38036172,
+            3413.2333256,
+            3424.82677801,
+            3427.91430964
+          ],
+          "prefill_ms": [
+            149.610085,
+            149.206729,
+            149.542349,
+            152.092142,
+            150.004395,
+            149.496612,
+            149.36196
+          ],
+          "decode_tok_s": [
+            116.310482223,
+            115.200834886,
+            115.758324131,
+            116.412477273,
+            116.602158634,
+            114.660376934,
+            116.537015093
+          ],
+          "rss_bytes": [
+            531062784.0,
+            531070976.0,
+            531533824.0,
+            531361792.0,
+            531279872.0,
+            531468288.0,
+            531111936.0
+          ]
+        }
+      },
+      {
+        "case": "final-b1-p512",
+        "median": {
+          "prefill_tok_s": 3839.02509,
+          "prefill_ms": 133.36719,
+          "decode_tok_s": 116.18335,
+          "rss_bytes": 530493440.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3855.07127586,
+            3837.63206589,
+            3843.64003281,
+            3839.07439916,
+            3811.36628184,
+            3835.82857478,
+            3839.02508918
+          ],
+          "prefill_ms": [
+            132.812071,
+            133.415604,
+            133.207063,
+            133.36548,
+            134.335029,
+            133.478332,
+            133.367193
+          ],
+          "decode_tok_s": [
+            116.183352322,
+            116.290833966,
+            116.385246636,
+            116.196299532,
+            115.960379388,
+            115.803394231,
+            116.159328346
+          ],
+          "rss_bytes": [
+            530546688.0,
+            530493440.0,
+            530391040.0,
+            530427904.0,
+            530698240.0,
+            530800640.0,
+            530386944.0
+          ]
+        }
+      },
+      {
+        "case": "ik-b1-p512",
+        "median": {
+          "prefill_tok_s": 4040.99664,
+          "prefill_ms": 126.70142,
+          "decode_tok_s": 115.75062
+        },
+        "samples": {
+          "prefill_tok_s": [
+            4011.45052884,
+            4040.996637,
+            4019.30869617,
+            4044.39264392,
+            2805.82173156,
+            4053.84439643,
+            4042.15816224
+          ],
+          "prefill_ms": [
+            127.634629,
+            126.701417,
+            127.38509,
+            126.595028,
+            182.477737,
+            126.299865,
+            126.665009
+          ],
+          "decode_tok_s": [
+            115.770394349,
+            115.897852845,
+            115.681134299,
+            115.680967602,
+            115.750616274,
+            115.249886173,
+            115.853247032
+          ],
+          "rss_bytes": []
+        }
+      }
+    ],
+    "confirm-b1-p4096": [
+      {
+        "case": "stock-b1-p4096",
+        "median": {
+          "prefill_tok_s": 3072.80129,
+          "prefill_ms": 1332.98564,
+          "decode_tok_s": 101.35223,
+          "rss_bytes": 604635136.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3091.3405253,
+            3088.05685575,
+            3072.80128517,
+            3065.78945478,
+            3047.6483835,
+            3046.10635438,
+            3075.57655106
+          ],
+          "prefill_ms": [
+            1324.991526,
+            1326.400449,
+            1332.985644,
+            1336.034343,
+            1343.987063,
+            1344.667429,
+            1331.782816
+          ],
+          "decode_tok_s": [
+            101.352228585,
+            101.496055859,
+            100.48433489,
+            101.119972891,
+            101.452547488,
+            100.911042451,
+            101.405708123
+          ],
+          "rss_bytes": [
+            604553216.0,
+            604786688.0,
+            604696576.0,
+            604635136.0,
+            604635136.0,
+            604323840.0,
+            604938240.0
+          ]
+        }
+      },
+      {
+        "case": "final-b1-p4096",
+        "median": {
+          "prefill_tok_s": 3388.74297,
+          "prefill_ms": 1208.70778,
+          "decode_tok_s": 101.29087,
+          "rss_bytes": 604155904.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3428.17452937,
+            3419.94106987,
+            3402.46818913,
+            3386.47744122,
+            3352.51197997,
+            3369.8937849,
+            3388.7429708
+          ],
+          "prefill_ms": [
+            1194.80498,
+            1197.681456,
+            1203.831975,
+            1209.516399,
+            1221.770429,
+            1215.468576,
+            1208.707782
+          ],
+          "decode_tok_s": [
+            101.420438683,
+            100.781527176,
+            100.788061856,
+            101.050509962,
+            101.457245759,
+            101.290874432,
+            101.333843175
+          ],
+          "rss_bytes": [
+            603987968.0,
+            604041216.0,
+            604123136.0,
+            604454912.0,
+            604155904.0,
+            604266496.0,
+            604356608.0
+          ]
+        }
+      },
+      {
+        "case": "ik-b1-p4096",
+        "median": {
+          "prefill_tok_s": 3261.91815,
+          "prefill_ms": 1255.70288,
+          "decode_tok_s": 103.68603
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3305.20093589,
+            3270.88673918,
+            3266.36169316,
+            3237.88827358,
+            3254.86851368,
+            3240.61016965,
+            3261.91814563
+          ],
+          "prefill_ms": [
+            1239.258998,
+            1252.259808,
+            1253.994623,
+            1265.022031,
+            1258.42257,
+            1263.959497,
+            1255.702877
+          ],
+          "decode_tok_s": [
+            103.677889959,
+            103.778700397,
+            103.641144857,
+            103.73901339,
+            103.631356819,
+            103.686031141,
+            103.796955312
+          ],
+          "rss_bytes": []
+        }
+      }
+    ],
+    "confirm-b16-p512": [
+      {
+        "case": "stock-b16-p512",
+        "median": {
+          "prefill_tok_s": 3483.81444,
+          "prefill_ms": 2351.44556,
+          "decode_tok_s": 633.24755,
+          "rss_bytes": 1003610112.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3482.55572195,
+            3474.77286123,
+            3483.8144384,
+            3486.56294558,
+            3486.47478774
+          ],
+          "prefill_ms": [
+            2352.295456,
+            2357.564171,
+            2351.445562,
+            2349.591884,
+            2349.651295
+          ],
+          "decode_tok_s": [
+            632.485897612,
+            633.247554083,
+            632.973158232,
+            633.744066408,
+            633.874225312
+          ],
+          "rss_bytes": [
+            1003741184.0,
+            1003610112.0,
+            1003708416.0,
+            1003511808.0,
+            1003376640.0
+          ]
+        }
+      },
+      {
+        "case": "final-b16-p512",
+        "median": {
+          "prefill_tok_s": 3879.57942,
+          "prefill_ms": 2111.56909,
+          "decode_tok_s": 634.44384,
+          "rss_bytes": 1002942464.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            3856.35432266,
+            3879.57942137,
+            3874.27734678,
+            3889.04001803,
+            3891.99546306
+          ],
+          "prefill_ms": [
+            2124.28613,
+            2111.569093,
+            2114.458844,
+            2106.432426,
+            2104.832875
+          ],
+          "decode_tok_s": [
+            634.404999481,
+            631.741541488,
+            634.751749186,
+            635.485078271,
+            634.443838204
+          ],
+          "rss_bytes": [
+            1002967040.0,
+            1003016192.0,
+            1002942464.0,
+            1002733568.0,
+            1002827776.0
+          ]
+        }
+      },
+      {
+        "case": "ik-b16-p512",
+        "median": {
+          "prefill_tok_s": 2807.57379,
+          "prefill_ms": 2917.8218,
+          "decode_tok_s": 407.9866
+        },
+        "samples": {
+          "prefill_tok_s": [
+            2792.10928566,
+            2802.19073096,
+            2812.22263126,
+            2807.57378672,
+            2822.37585545
+          ],
+          "prefill_ms": [
+            2933.982578,
+            2923.426985,
+            2912.998391,
+            2917.8218,
+            2902.519161
+          ],
+          "decode_tok_s": [
+            407.420766493,
+            408.252339334,
+            407.366679174,
+            407.986599094,
+            409.738806076
+          ],
+          "rss_bytes": []
+        }
+      }
+    ],
+    "larger": [
+      {
+        "case": "stock-2b-512",
+        "median": {
+          "prefill_tok_s": 1759.13179,
+          "prefill_ms": 291.05267,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 1127837696.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            1751.99424423,
+            1759.1317871,
+            1767.16084112
+          ],
+          "prefill_ms": [
+            292.238403,
+            291.052668,
+            289.730277
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            1127448576.0,
+            1127837696.0,
+            1128173568.0
+          ]
+        }
+      },
+      {
+        "case": "final-2b-512",
+        "median": {
+          "prefill_tok_s": 1774.40709,
+          "prefill_ms": 288.54709,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 1127858176.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            1774.40709435,
+            1768.61689495,
+            1782.04660235
+          ],
+          "prefill_ms": [
+            288.547088,
+            289.49175,
+            287.310107
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            1127759872.0,
+            1127874560.0,
+            1127858176.0
+          ]
+        }
+      },
+      {
+        "case": "stock-2b-4096",
+        "median": {
+          "prefill_tok_s": 1697.41705,
+          "prefill_ms": 2413.07816,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 1201848320.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            1697.41704723,
+            1666.24208071,
+            1701.23037084
+          ],
+          "prefill_ms": [
+            2413.078157,
+            2458.226237,
+            2407.66922
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            1201848320.0,
+            1201770496.0,
+            1201852416.0
+          ]
+        }
+      },
+      {
+        "case": "final-2b-4096",
+        "median": {
+          "prefill_tok_s": 1705.89817,
+          "prefill_ms": 2401.08119,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 1201926144.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            1696.79770941,
+            1713.02335086,
+            1705.89816665
+          ],
+          "prefill_ms": [
+            2413.95894,
+            2391.094084,
+            2401.08119
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            1202069504.0,
+            1201926144.0,
+            1201922048.0
+          ]
+        }
+      },
+      {
+        "case": "stock-4b-512",
+        "median": {
+          "prefill_tok_s": 711.89615,
+          "prefill_ms": 719.20602,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 2497159168.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            711.896149646,
+            708.977425824,
+            713.828126357
+          ],
+          "prefill_ms": [
+            719.206025,
+            722.166858,
+            717.259493
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            2497536000.0,
+            2496647168.0,
+            2497159168.0
+          ]
+        }
+      },
+      {
+        "case": "final-4b-512",
+        "median": {
+          "prefill_tok_s": 716.92435,
+          "prefill_ms": 714.16182,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 2497064960.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            717.387397949,
+            716.924350959,
+            716.131305948
+          ],
+          "prefill_ms": [
+            713.700856,
+            714.161821,
+            714.952685
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            2497064960.0,
+            2496995328.0,
+            2497523712.0
+          ]
+        }
+      },
+      {
+        "case": "stock-4b-4096",
+        "median": {
+          "prefill_tok_s": 652.25458,
+          "prefill_ms": 6279.75661,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 2615431168.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            647.386732998,
+            652.254578798,
+            653.623868751
+          ],
+          "prefill_ms": [
+            6326.975502,
+            6279.756606,
+            6266.601016
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            2615623680.0,
+            2615431168.0,
+            2615021568.0
+          ]
+        }
+      },
+      {
+        "case": "final-4b-4096",
+        "median": {
+          "prefill_tok_s": 661.78754,
+          "prefill_ms": 6189.29756,
+          "decode_tok_s": 0.0,
+          "rss_bytes": 2615291904.0
+        },
+        "samples": {
+          "prefill_tok_s": [
+            658.720437015,
+            664.155109746,
+            661.787538833
+          ],
+          "prefill_ms": [
+            6218.115865,
+            6167.234039,
+            6189.297561
+          ],
+          "decode_tok_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rss_bytes": [
+            2615103488.0,
+            2615496704.0,
+            2615291904.0
+          ]
+        }
+      }
+    ]
+  },
+  "logit_parity": [
+    {
+      "prompt_tokens": 31,
+      "output_positions": 4,
+      "full_logit_dump_sha256": "c607757e9996fce2e952fdc3c00efcd7b87cc14e01611f6fe7072f6325911453"
+    },
+    {
+      "prompt_tokens": 33,
+      "output_positions": 4,
+      "full_logit_dump_sha256": "d186c37bb210bef36f8366735f32372b6f7f77846f655fc26f49bb47a969c64b"
+    },
+    {
+      "prompt_tokens": 131,
+      "output_positions": 4,
+      "full_logit_dump_sha256": "2721ee823a3427c10593c10694780bafb4ec6788cf373576c09e67f1810757b2"
+    },
+    {
+      "prompt_tokens": 512,
+      "output_positions": 4,
+      "full_logit_dump_sha256": "03ff17a11f5bb9457865f23b30f57ebc3f03ad398b7fbca34f7a0281844ad709"
+    },
+    {
+      "prompt_tokens": 4096,
+      "output_positions": 4,
+      "full_logit_dump_sha256": "5c30741b04cfcd9cd0d07760bc86c03f0ec5633a24a5667b641dfbb436a0ed64"
+    }
+  ],
+  "quality": {
+    "mixed": {
+      "tokens": 1024,
+      "ppl": 6.086690984000722,
+      "teacher_ppl": 5.891771872382299,
+      "kl": 0.03489681738886005,
+      "kl_p95": 0.12158964420180955,
+      "kl_p99": 0.2378832891364398
+    },
+    "wikitext": {
+      "tokens": 8192,
+      "ppl": 14.797339994501067,
+      "teacher_ppl": 14.381715752086984,
+      "kl": 0.035431775637392894,
+      "kl_p95": 0.09712781566673982,
+      "kl_p99": 0.19310815185846167
+    },
+    "per_position_csv_match_release": true,
+    "fixture_manifest": "docs/results/native-q4-2026-12-02/quality.json",
+    "native_eval_sha256": "30e4123c8e457c2d572dc03bfcfa8880521be040edd20ad2d772c158386d1693"
+  },
+  "telemetry": {
+    "b1-p512": {
+      "ac": [
+        "1"
+      ],
+      "power_profile": [
+        "balanced"
+      ],
+      "tctl_min_median_max_c": [
+        79.4,
+        86.2,
+        90.0
+      ]
+    },
+    "b1-p4096": {
+      "ac": [
+        "1"
+      ],
+      "power_profile": [
+        "balanced"
+      ],
+      "tctl_min_median_max_c": [
+        83.5,
+        98.6,
+        100.2
+      ]
+    },
+    "b16-p512": {
+      "ac": [
+        "1"
+      ],
+      "power_profile": [
+        "balanced"
+      ],
+      "tctl_min_median_max_c": [
+        94.5,
+        99.2,
+        100.8
+      ]
+    }
+  },
+  "raw_directory": "/mnt/daten/qwen35-cpu/benchmarks/native-q4-tuning-2026-12-02",
+  "larger_model_logit_sha256": {
+    "2b-512": "8893545ca4911392b37ee74456e350fff223d1caad0a9ac601606f2c50bf5081",
+    "2b-4096": "aa008b03e0660b6e378b6130ccefe51c3570e2df7064023e70bf8629848ea95a",
+    "4b-512": "61707d2c2f56f984af9145b61514f49c68c0e030830b1e8de22b9bd89ac5e368",
+    "4b-4096": "249c4e8de5f55bae08b596caca0b9fbbbe001f76ad90ea0b7b6019f519d2184a"
+  },
+  "validation": {
+    "ctest": "26/26",
+    "real_model": [
+      "cpu_batch_model_test",
+      "cpu_prefill_chunk_model_test",
+      "cpu_prefill_chunk_model_test --pages"
+    ]
+  },
+  "instrumented_operator_median_ms": {
+    "stock-b1-p512": {
+      "q4-matmul": 72.597,
+      "q8-matmul": 20.479,
+      "full attention wall": 7.261,
+      "linear attention wall": 15.304
+    },
+    "final-b1-p512": {
+      "q4-matmul": 69.622,
+      "q8-matmul": 17.226,
+      "full attention wall": 7.588,
+      "linear attention wall": 14.067
+    },
+    "stock-b1-p4096": {
+      "q4-matmul": 560.201,
+      "q8-matmul": 151.24,
+      "full attention wall": 284.573,
+      "linear attention wall": 121.896
+    },
+    "final-b1-p4096": {
+      "q4-matmul": 537.891,
+      "q8-matmul": 124.462,
+      "full attention wall": 274.113,
+      "linear attention wall": 108.604
+    }
+  },
+  "isolated_gate_packing_screen": [
+    {
+      "case": "stock-b1-p512",
+      "median": {
+        "prefill_tok_s": 3460.69324,
+        "prefill_ms": 147.94724,
+        "decode_tok_s": 0.0,
+        "rss_bytes": 529674240.0
+      },
+      "samples": {
+        "prefill_tok_s": [
+          3467.92243208,
+          3460.69324337,
+          3404.46153354
+        ],
+        "prefill_ms": [
+          147.638827,
+          147.947236,
+          150.39089
+        ],
+        "decode_tok_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rss_bytes": [
+          529674240.0,
+          530046976.0,
+          529539072.0
+        ]
+      }
+    },
+    {
+      "case": "gate-b1-p512",
+      "median": {
+        "prefill_tok_s": 3653.24808,
+        "prefill_ms": 140.14926,
+        "decode_tok_s": 0.0,
+        "rss_bytes": 529375232.0
+      },
+      "samples": {
+        "prefill_tok_s": [
+          3617.71725871,
+          3666.78506133,
+          3653.24807718
+        ],
+        "prefill_ms": [
+          141.525709,
+          139.631855,
+          140.149256
+        ],
+        "decode_tok_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rss_bytes": [
+          529285120.0,
+          529375232.0,
+          529686528.0
+        ]
+      }
+    },
+    {
+      "case": "stock-b1-p4096",
+      "median": {
+        "prefill_tok_s": 3092.71116,
+        "prefill_ms": 1324.40431,
+        "decode_tok_s": 0.0,
+        "rss_bytes": 603410432.0
+      },
+      "samples": {
+        "prefill_tok_s": [
+          3073.16450347,
+          3092.71115829,
+          3096.51501961
+        ],
+        "prefill_ms": [
+          1332.828098,
+          1324.404314,
+          1322.777372
+        ],
+        "decode_tok_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rss_bytes": [
+          603615232.0,
+          603410432.0,
+          603238400.0
+        ]
+      }
+    },
+    {
+      "case": "gate-b1-p4096",
+      "median": {
+        "prefill_tok_s": 3246.95311,
+        "prefill_ms": 1261.49034,
+        "decode_tok_s": 0.0,
+        "rss_bytes": 603197440.0
+      },
+      "samples": {
+        "prefill_tok_s": [
+          3246.95311085,
+          3239.61447145,
+          3248.63857358
+        ],
+        "prefill_ms": [
+          1261.490345,
+          1264.347976,
+          1260.835857
+        ],
+        "decode_tok_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rss_bytes": [
+          602988544.0,
+          603234304.0,
+          603197440.0
+        ]
+      }
+    }
+  ]
+}
