@@ -5,38 +5,37 @@ to GitHub. Hugging Face hosts the `.q35h`, tokenizer, model card, Apache-2.0 mod
 license, modification NOTICE, quantization provenance and SHA-256 manifest.
 GitHub Releases host small Windows/Linux executable archives and checksums.
 
-## Prepare and publish the model
+## Prepare and publish Native Q4
+
+Use the BF16 source directory, the reproduced Native Q4 artifact and its
+four packer sidecars. The packaging script verifies the weights, tokenizer,
+license, configuration, source shard and sidecars against the
+[calibration record](results/native-q4-2026-12-02/calibration.json).
+Use the original Apache-2.0 license from the model repository if the local BF16
+snapshot omits that file. Prepare the package from the engine commit that
+contains the release benchmarks and the model card.
 
 ```sh
-python scripts/prepare-hf-package.py --source models/qwen3.5-0.8b --artifact models/qwen3.5-0.8b/model-calibrated-large-full-bc.q35h --output dist/huggingface-bc256
+python scripts/prepare-hf-package.py --source "$BF16_DIR" --artifact "$NATIVE_Q4" \
+  --license-file "$MODEL_LICENSE" --output dist/huggingface-native-q4
 ```
 
-Preparation allows only the validated artifact hash. It copies a fixed file list,
-records BF16 shard hashes and refuses an existing output directory. Test the
-prepared directory directly with the release server before upload. The original
-BF16 source revision was not retained; source hashes are recorded instead of
-inventing a revision. The model card reports the measured 256-document calibrated
-quality and speed separately, with corpus limitations. Quantization provenance
-includes converter, calibration and covariance sidecars, plus corpus provenance. The format is unchanged.
-
-Authenticate locally, then upload the checked package:
+Run the packaged model in the native server. Create a staging branch from the
+current model repository tip, then upload the checked package in one commit.
 
 ```sh
-hf auth login
-python scripts/upload-hf-package.py --folder dist/huggingface-bc256 --repo danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4 --update
+python scripts/upload-hf-package.py --folder dist/huggingface-native-q4 \
+  --repo danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4 --revision "$STAGING_BRANCH" \
+  --update --message 'Publish Qwen3.5-0.8B Native Q4'
 ```
 
-The upload script requires `huggingface_hub`, validates the exact manifest and
-model card, and uploads its files in one commit. Without `--update` it creates
-a new public repository and refuses to reuse an existing one. With `--update`
-it requires an existing repository and checks its parent commit when uploading,
-so a concurrent update cannot be silently overwritten. Old artifacts remain
-accessible through their immutable revisions.
-Do not put access tokens in source files, command arguments or GitHub model vars.
-
-Record the returned model commit, replace `MODEL_COMMIT` in the README and set
-GitHub repository variables `HF_MODEL_REPO` and `HF_MODEL_REVISION`. The revision
-must be the immutable 40-character Hugging Face commit, not `main`.
+The upload uses the local Hugging Face login, verifies every checksum and checks
+the branch parent. Pin the returned model commit in the engine README,
+`configs/release-model.json` and GitHub's `HF_MODEL_REVISION` repository
+variable. Download it anonymously with the documented script. Push the merged
+engine to GitHub, verify the Linux and Windows jobs, then publish the matching
+release and fast-forward Hugging Face `main` to the tested commit. Earlier
+weights remain available by revision.
 
 ## CI and releases
 
@@ -107,13 +106,12 @@ the matching source checkout on GitHub.
 
 ## Current model publication
 
-The standard H128/Q4-G32-DOT4 checkpoint is published at immutable Hugging Face revision
-`f6cb5cf04a9094670f9041578a3f4e44b94a1395`, with model SHA256
-`013fbfaa03760e759181301ddaf964bb5c200c50c50617afe72557fd65bcbf0a`.
-The public package was downloaded through the documented checksum-verifying
-script and passed HTTP validation, greedy/seeded sampling, mixed batches and
-prefix parity. README and CI pin this revision. Model metadata is compact;
-full activation-input manifests remain local, outside the engine repository.
+The standard 0.8B checkpoint is **Native Q4**. Its immutable revision is
+recorded in [release-model.json](../configs/release-model.json). The complete
+file is 466,156,736 bytes and its SHA-256 is
+`6553a4855f7344070e2a835cd30ff04212304e081c89658fe71b78e77164955a`.
+The previous 424,964,864-byte checkpoint can be downloaded from
+[its pinned revision](https://huggingface.co/danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4/tree/f6cb5cf04a9094670f9041578a3f4e44b94a1395).
 
 ## Published qev decision model
 

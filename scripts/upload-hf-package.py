@@ -9,7 +9,11 @@ p = argparse.ArgumentParser()
 p.add_argument('--folder', type=Path, required=True)
 p.add_argument('--repo', required=True)
 p.add_argument('--update', action='store_true', help='Update an existing repository with an optimistic parent-commit check')
+p.add_argument('--revision', default='main', help='Existing target branch (requires --update for a branch other than main)')
+p.add_argument('--message', help='Hugging Face commit message')
 args = p.parse_args()
+if not args.update and args.revision != 'main':
+    p.error('--revision requires --update for a branch other than main')
 expected = {'model.q35h', 'config.json', 'tokenizer.json', 'tokenizer_config.json',
             'vocab.json', 'merges.txt', 'chat_template.jinja', 'LICENSE', 'NOTICE',
             'README.md', 'quantization.json'}
@@ -46,11 +50,11 @@ api = HfApi()
 api.whoami()  # Fail before creating a public repository if login is unavailable.
 parent = None
 if args.update:
-    parent = api.model_info(args.repo).sha
+    parent = api.model_info(args.repo, revision=args.revision).sha
 else:
     api.create_repo(args.repo, repo_type='model', private=False, exist_ok=False)
 commit = api.upload_folder(repo_id=args.repo, repo_type='model', folder_path=args.folder,
-                         parent_commit=parent,
-                         commit_message='Publish calibrated H128/Q4-G32-DOT4 model')
-print('Published:', commit.repo_url)
+                         revision=args.revision, parent_commit=parent,
+                         commit_message=args.message or 'Publish evaluated CPU model')
+print('Uploaded to branch', args.revision, 'at', commit.repo_url)
 print('Pin this model revision in README and CI:', commit.oid)
