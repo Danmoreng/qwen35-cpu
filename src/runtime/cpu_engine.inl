@@ -110,6 +110,7 @@ struct CpuEngine::Impl {
     std::unique_ptr<MtpState> mtp;
     int pending_token = -1;
     bool resident = false;
+    std::uint64_t turn = 0;
     std::size_t consumed = 0;
     std::chrono::steady_clock::time_point arrival = std::chrono::steady_clock::now();
   };
@@ -121,7 +122,7 @@ struct CpuEngine::Impl {
   std::string attention_kernel;
   CpuEngineStats stats;
   bool scheduling = false, prefer_decode = true;
-  CpuRequestId last_prefill = 0, last_decode = 0;
+  std::uint64_t next_turn = 0;
   std::vector<std::shared_ptr<const CpuPrefix>> prefixes;
   std::size_t prefix_bytes = 0;
   bool supports_mtp() const noexcept {

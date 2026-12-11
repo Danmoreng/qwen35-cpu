@@ -56,10 +56,15 @@ unconstrained requests retain the existing path.
 
 Set `max_queued_requests` nonzero and configure `max_resident_requests`,
 `max_decode_batch_size`, `max_buffered_tokens` and `max_context` before creation.
-Submit requests, then call `step(progressed, error)` repeatedly. One call performs
-at most one admission and one bounded prefill chunk or decode batch. It does not
-wait for a full batch. Drain tokens with `read_output()`; a slow reader pauses
-its own request when its output buffer fills. Cancellation is request-local.
+Submit requests, then call `step(progressed, error)` repeatedly. By default a
+step admits at most one request and runs one bounded prefill chunk or decode
+batch. Raising `max_prefill_requests` allows multiple admissions and a shared
+prefill for eligible short selected-logit requests. When both classes are
+ready, prefill and decode alternate. Within each class the longest-waiting
+ready request runs first. New arrivals join behind waiting requests, and
+only requests that ran move to the back. A slow reader pauses its own
+request when its output buffer fills. Drain tokens with `read_output()`.
+Cancellation is request-local.
 
 Completed results remain until `release()`. Release them promptly: the record
 limit includes terminal results. A serving terminal request frees its resident

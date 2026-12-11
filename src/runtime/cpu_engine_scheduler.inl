@@ -27,6 +27,7 @@ bool CpuEngine::step(bool &progressed, std::string &error) {
     ++admitted;
     ++resident;
     auto &s = *e.requests.at(queued);
+    s.turn = e.next_turn++;
     s.result.queue_ms = elapsed_ms(s.arrival);
     s.resident = true; // Also makes partial allocations eligible for cleanup.
     bool ok = false;
@@ -43,39 +44,36 @@ bool CpuEngine::step(bool &progressed, std::string &error) {
       return false;
     }
   }
-  std::vector<CpuRequestId> prefill, decode;
+  // Enqueue on admission and requeue only the rows we run. Newer request IDs
+  // must not keep an older runnable row waiting indefinitely for a wraparound.
+  std::vector<std::pair<std::uint64_t, CpuRequestId>> prefill, decode;
   for (const auto &[id, s] : e.requests) {
     if (!e.output_ready(*s))
       continue;
     if (s->result.status == CpuRequestStatus::prefill)
-      prefill.push_back(id);
+      prefill.emplace_back(s->turn, id);
     if (s->result.status == CpuRequestStatus::decode)
-      decode.push_back(id);
+      decode.emplace_back(s->turn, id);
   }
-  auto rotate = [](auto &ids, CpuRequestId last) {
-    std::sort(ids.begin(), ids.end());
-    std::rotate(ids.begin(), std::upper_bound(ids.begin(), ids.end(), last),
-                ids.end());
-  };
-  rotate(prefill, e.last_prefill);
-  rotate(decode, e.last_decode);
   if (prefill.empty() && decode.empty())
     return true;
   const bool do_decode =
       !decode.empty() && (prefill.empty() || e.prefer_decode);
+  auto &ready = do_decode ? decode : prefill;
+  std::sort(ready.begin(), ready.end());
   std::vector<CpuRequestId> work;
   if (do_decode) {
-    decode.resize(std::min(decode.size(), e.config.max_decode_batch_size));
-    work = std::move(decode);
-    e.last_decode = work.back();
+    const auto count = std::min(decode.size(), e.config.max_decode_batch_size);
+    work.reserve(count);
+    for (std::size_t i = 0; i < count; ++i)
+      work.push_back(decode[i].second);
   } else {
-    work.push_back(prefill.front());
+    work.push_back(prefill.front().second);
     if (e.config.max_prefill_requests > 1 && e.short_readout(*e.requests.at(work.front())))
-      for (auto id : std::span(prefill).subspan(1)) {
+      for (const auto &[turn, id] : std::span(prefill).subspan(1)) {
         if (work.size() == e.config.max_prefill_requests) break;
         if (e.short_readout(*e.requests.at(id))) work.push_back(id);
       }
-    e.last_prefill = work.back();
   }
   e.prefer_decode = !do_decode;
   progressed = true;
@@ -99,8 +97,11 @@ bool CpuEngine::step(bool &progressed, std::string &error) {
       s.result.error = error;
     }
   }
-  for (auto id : work)
-    e.retire(*e.requests.at(id));
+  for (auto id : work) {
+    auto &s = *e.requests.at(id);
+    s.turn = e.next_turn++;
+    e.retire(s);
+  }
   return ok;
 }
 

@@ -64,6 +64,34 @@ int main(int argc, char **argv) try {
   config.max_queued_requests = 8;
   config.max_decode_batch_size = 2;
   config.max_buffered_tokens = 2;
+  // With two resident slots, a stream of short requests used to keep the ID
+  // cursor moving forward forever. Exercise both prefill and single-row decode.
+  for (bool decode : {false, true}) {
+    auto cfg = config;
+    cfg.prefill_chunk_size = 4;
+    cfg.max_decode_batch_size = 1;
+    cfg.max_buffered_tokens = 4;
+    auto fair = CpuEngine::create(model, cfg, error);
+    check(bool(fair));
+    CpuRequestSpec request;
+    request.prompt_tokens.assign(decode ? 1 : 16, 1);
+    request.max_new_tokens = decode ? 4 : 1;
+    request.sampling.temperature = 0;
+    const auto first = fair->submit(request, error);
+    bool progressed;
+    check(first != 0 && fair->step(progressed, error) && progressed);
+    request.prompt_tokens = {2};
+    request.max_new_tokens = decode ? 2 : 1;
+    for (int i = 0; i < 6; ++i) {
+      check(fair->submit(request, error) != 0);
+      check(fair->step(progressed, error) && progressed);
+      if (decode) check(fair->step(progressed, error) && progressed);
+    }
+    CpuRequestResult result;
+    check(fair->result(first, result));
+    if (result.status != CpuRequestStatus::complete)
+      throw std::runtime_error(decode ? "Decode starved by arrivals" : "Prefill starved by arrivals");
+  }
   // Ragged prompts, interrupted chunks and one complete private prefix. Compare
   // unrounded logits before the HTTP layer applies a softmax and rounds them.
   if (model->supports_selected_logits()) {
