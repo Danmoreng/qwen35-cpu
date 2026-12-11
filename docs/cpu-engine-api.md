@@ -102,6 +102,12 @@ tokens successfully published, excluding a restored portion of an extension).
 and budget fallbacks. The HTTP server uses these mechanisms for automatic chat,
 raw-completion and qev prefix reuse.
 
+On an exact prompt hit, a one-token selected readout projects its own option
+IDs from the saved final hidden vector and invokes its callback. It needs no
+private KV or recurrent state. The hit still counts toward cached tokens,
+with zero state restoration time. Partial hits and requests that can continue
+decoding restore the full state.
+
 Set `shared_kv_pages = true` for immutable 256-token FP16 pages with copy-on-write
 at a partial tail. Recurrent and convolution state remain private to branches.
 `physical_kv_bytes` deduplicates KV page payload; it is not total process memory.

@@ -401,10 +401,14 @@ struct CpuEngine::Impl {
     return true;
   }
   bool activate(Sequence &s, std::string &error) {
-    if (!initialize(s, error)) return false;
-    if (s.spec.prefix) {
+    const auto count = s.spec.prefix ? s.spec.prefix->token_count() : 0;
+    // A selected readout ends after one forced token. On an exact hit advance()
+    // projects the saved hidden vector without appending to KV or DeltaNet.
+    const bool cached_readout = count && count == s.spec.prompt_tokens.size() &&
+                                !s.spec.selected_logit_tokens.empty() && s.spec.max_new_tokens == 1;
+    if (!cached_readout && !initialize(s, error)) return false;
+    if (s.spec.prefix && !cached_readout) {
       const auto start = std::chrono::steady_clock::now();
-      const auto count = s.spec.prefix->token_count();
       const auto &d = model->impl_->dims;
       const auto &prefix = *s.spec.prefix->impl_;
       if (!restore_cpu_prefix_state(prefix.snapshot, s.state, count, d)) {
@@ -418,6 +422,8 @@ struct CpuEngine::Impl {
         s.mtp->target_hidden = prefix.final_hidden;
       }
       s.result.prefix_restore_ms = elapsed_ms(start);
+    }
+    if (s.spec.prefix) {
       s.result.cached_prefix_tokens = count;
       ++stats.prefix_hits;
       stats.prefix_cached_tokens += count;

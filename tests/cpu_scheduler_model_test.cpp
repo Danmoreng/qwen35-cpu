@@ -95,6 +95,46 @@ int main(int argc, char **argv) try {
   // Ragged prompts, interrupted chunks and one complete private prefix. Compare
   // unrounded logits before the HTTP layer applies a softmax and rounds them.
   if (model->supports_selected_logits()) {
+    // One cold builder and two exact hits share the hidden vector, but each
+    // request must project its own ordered IDs and invoke its own callback.
+    {
+      auto cached = CpuEngine::create(model, config, error);
+      check(bool(cached));
+      CpuRequestSpec request;
+      request.prompt_tokens.assign(37, 1234);
+      request.trust_namespace = "selected-exact";
+      request.register_prefix_tokens = request.prompt_tokens.size();
+      request.max_new_tokens = 1;
+      request.selected_logits_callback = capture;
+      std::array<std::vector<float>, 3> logits;
+      std::array<CpuRequestId, 3> ids;
+      const std::array<std::vector<std::int32_t>, 3> selected{{
+          {123, 456, 789}, {789, 123, 789}, {456, 123}}};
+      for (std::size_t i = 0; i < ids.size(); ++i) {
+        request.selected_logit_tokens = selected[i];
+        request.forced_output_tokens = {selected[i].front()};
+        request.selected_logits_callback_context = &logits[i];
+        ids[i] = cached->submit(request, error);
+        check(ids[i] != 0);
+      }
+      for (std::size_t i = 0; i < ids.size(); ++i) {
+        bool progressed;
+        check(cached->step(progressed, error) && progressed);
+        CpuRequestResult result;
+        check(cached->result(ids[i], result) && result.status == CpuRequestStatus::complete);
+        check(result.output_tokens == std::vector<std::int32_t>{selected[i].front()});
+        check(result.committed_tokens == 37 && result.decode_forwards == 0);
+        check(result.prefill_tokens == (i ? 0U : 37U) && result.cached_prefix_tokens == (i ? 37U : 0U));
+        check(result.prefix_restore_ms == 0 && result.prefix_written_tokens == (i ? 0U : 37U));
+        check(logits[i].size() == selected[i].size());
+        check(cached->release(ids[i]));
+      }
+      check(logits[1] == std::vector<float>{logits[0][2], logits[0][0], logits[0][2]});
+      check(logits[2] == std::vector<float>{logits[0][1], logits[0][0]});
+      const auto stats = cached->stats();
+      check(stats.prefix_builds == 1 && stats.prefix_hits == 2 && stats.prefix_cached_tokens == 74);
+      check(stats.prefix_entries == 1 && stats.resident_requests == 0 && stats.queued_requests == 0);
+    }
     auto run = [&](int width, std::size_t chunk, const std::array<std::size_t, 4> &lengths) {
       auto cfg = config;
       cfg.max_prefill_requests = width;
