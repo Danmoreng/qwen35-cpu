@@ -53,11 +53,7 @@ std::size_t prefix_size_estimate(std::size_t count, bool mtp) const {
   const auto kv_element_bytes = prefix_uses_fp16() ? sizeof(std::uint16_t) : sizeof(float);
   for (const auto &layer : model->impl_->weights.layers)
     if (layer.is_linear)
-      bytes += (static_cast<std::size_t>(d.linear_kernel - 1) *
-                    d.linear_conv_channels +
-                static_cast<std::size_t>(d.linear_num_v_heads) *
-                    d.linear_head_k_dim * d.linear_head_v_dim) *
-               sizeof(float);
+      bytes += (d.conv_state_size() + d.recurrent_state_size()) * sizeof(float);
     else
       bytes += kv_tokens * kv_width * 2 * kv_element_bytes +
                (config.shared_kv_pages ? count * 2 * sizeof(const std::uint16_t *) : 0);

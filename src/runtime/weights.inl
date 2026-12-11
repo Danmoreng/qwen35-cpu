@@ -644,6 +644,13 @@ struct RuntimeDims {
   int linear_q_dim = 0;
   int linear_v_dim = 0;
   int linear_conv_channels = 0;
+
+  std::size_t conv_state_size() const noexcept {
+    return static_cast<std::size_t>(linear_kernel - 1) * linear_conv_channels;
+  }
+  std::size_t recurrent_state_size() const noexcept {
+    return static_cast<std::size_t>(linear_num_v_heads) * linear_head_k_dim * linear_head_v_dim;
+  }
 };
 
 struct FullAttentionState {
@@ -705,19 +712,15 @@ void capture_cpu_prefix_state(
         static_cast<std::ptrdiff_t>(cache_values));
     }
   }
-  snapshot.linear_states.resize(state.linear_states.size());
-  for (std::size_t layer = 0; layer < state.linear_states.size(); ++layer) {
-    snapshot.linear_states[layer].conv_state = state.linear_states[layer].conv_state;
-    snapshot.linear_states[layer].recurrent_state = state.linear_states[layer].recurrent_state;
-    snapshot.linear_states[layer].conv_ring_index = state.linear_states[layer].conv_ring_index;
-  }
+  snapshot.linear_states = state.linear_states;
 }
 
 [[nodiscard]] bool restore_cpu_prefix_state(
   const CpuPrefixCacheSnapshot & snapshot,
   ModelState & state,
   const std::size_t prefix_tokens,
-  const std::size_t kv_width) {
+  const RuntimeDims & dims) {
+  const auto kv_width = static_cast<std::size_t>(dims.n_kv_heads) * dims.head_dim;
   const std::size_t cache_values = prefix_tokens * kv_width;
   if (snapshot.full_states.size() != state.full_states.size() ||
       snapshot.linear_states.size() != state.linear_states.size()) {
@@ -755,17 +758,13 @@ void capture_cpu_prefix_state(
       std::copy_n(source.v_cache.data(), cache_values, destination.v_cache.data());
     }
   }
-  for (std::size_t layer = 0; layer < state.linear_states.size(); ++layer) {
-    const LinearAttentionState & source = snapshot.linear_states[layer];
-    LinearAttentionState & destination = state.linear_states[layer];
-    if (source.conv_state.size() != destination.conv_state.size() ||
-        source.recurrent_state.size() != destination.recurrent_state.size()) {
+  for (const auto &source : snapshot.linear_states) {
+    if (source.conv_state.size() != dims.conv_state_size() ||
+        source.recurrent_state.size() != dims.recurrent_state_size()) {
       return false;
     }
-    destination.conv_state = source.conv_state;
-    destination.recurrent_state = source.recurrent_state;
-    destination.conv_ring_index = source.conv_ring_index;
   }
+  state.linear_states = snapshot.linear_states;
   return true;
 }
 

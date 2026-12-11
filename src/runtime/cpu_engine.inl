@@ -371,11 +371,10 @@ struct CpuEngine::Impl {
     for (const auto &layer : model->impl_->weights.layers) {
       if (layer.is_linear) {
         auto &state = s.state.linear_states.emplace_back();
-        state.conv_state.resize(static_cast<std::size_t>(d.linear_kernel - 1) *
-                                d.linear_conv_channels);
-        state.recurrent_state.resize(
-            static_cast<std::size_t>(d.linear_num_v_heads) *
-            d.linear_head_k_dim * d.linear_head_v_dim);
+        // A prefix provides both buffers in full. Only cold starts need zeros.
+        if (s.spec.prefix) continue;
+        state.conv_state.resize(d.conv_state_size());
+        state.recurrent_state.resize(d.recurrent_state_size());
       } else {
         auto &state = s.state.full_states.emplace_back();
         const auto values =
@@ -408,8 +407,7 @@ struct CpuEngine::Impl {
       const auto count = s.spec.prefix->token_count();
       const auto &d = model->impl_->dims;
       const auto &prefix = *s.spec.prefix->impl_;
-      if (!restore_cpu_prefix_state(prefix.snapshot, s.state,
-                                    count, d.n_kv_heads * d.head_dim)) {
+      if (!restore_cpu_prefix_state(prefix.snapshot, s.state, count, d)) {
         error = "Invalid complete hybrid prefix snapshot.";
         return false;
       }
