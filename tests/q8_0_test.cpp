@@ -383,6 +383,32 @@ bool test_l2_normalize(const Q8_0Backend backend) {
   return ok;
 }
 
+bool test_matvec_tail_parity(const Q8_0Backend backend) {
+  // A worker can own 8 + 4 + 3 rows. Products 1, 2^-24, 2^-24, -1
+  // expose any change in FP32 addition order on the last three rows.
+  constexpr std::size_t rows = 15, blocks = 4, batch = 4;
+  constexpr std::uint16_t scales[blocks] = {0x3c00, 0x0c00, 0x0c00, 0x3c00};
+  std::array<Q8_0Block, blocks * rows> matrix{};
+  std::array<Q8_0Block, blocks * batch> vectors{};
+  for (std::size_t i = 0; i < matrix.size(); ++i) {
+    matrix[i].d = scales[i % blocks];
+    matrix[i].qs[0] = i % blocks == 3 ? -1 : 1;
+  }
+  for (std::size_t i = 0; i < vectors.size(); ++i) {
+    vectors[i].d = scales[i % blocks];
+    vectors[i].qs[0] = 1;
+  }
+  std::array<float, rows> single{};
+  std::array<float, rows * batch> batched{};
+  qwen35x::cpu::q8_0_matvec(matrix.data(), vectors.data(), single.data(), rows, blocks, backend);
+  qwen35x::cpu::q8_0_matmul(matrix.data(), vectors.data(), batched.data(),
+                            rows, batch, blocks, rows, backend);
+  for (std::size_t i = 0; i < batch; ++i)
+    if (!expect(std::memcmp(single.data(), batched.data() + i * rows, rows * sizeof(float)) == 0,
+                "matvec tails must match each batch row bitwise")) return false;
+  return true;
+}
+
 bool test_backend(const Q8_0Backend backend) {
   constexpr std::size_t blocks = 5;
   constexpr std::size_t rows = 4;
@@ -544,6 +570,7 @@ int main() {
       qwen35x::cpu::q8_0_resolve_backend(Q8_0Backend::avx2) == Q8_0Backend::avx2,
       "available AVX2 backend did not resolve to AVX2") && ok;
     ok = test_backend(Q8_0Backend::avx2) && ok;
+    ok = test_matvec_tail_parity(Q8_0Backend::avx2) && ok;
     ok = test_rope(Q8_0Backend::avx2) && ok;
     ok = test_causal_conv1d_silu(Q8_0Backend::avx2) && ok;
     ok = test_full_attention(Q8_0Backend::avx2) && ok;
@@ -560,6 +587,7 @@ int main() {
         Q8_0Backend::avx_vnni,
       "available AVX-VNNI backend did not resolve to AVX-VNNI") && ok;
     ok = test_backend(Q8_0Backend::avx_vnni) && ok;
+    ok = test_matvec_tail_parity(Q8_0Backend::avx_vnni) && ok;
     ok = test_rope(Q8_0Backend::avx_vnni) && ok;
     ok = test_causal_conv1d_silu(Q8_0Backend::avx_vnni) && ok;
     ok = test_full_attention(Q8_0Backend::avx_vnni) && ok;

@@ -1,6 +1,7 @@
 #include "qwen35x/compiler/compiler.h"
 #include "qwen35x/runtime/cpu_engine.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <iostream>
@@ -12,6 +13,7 @@ namespace {
 struct Logits {
   std::vector<float> values;
   std::size_t compared = 0;
+  std::size_t row = 0;
 };
 bool capture(void *context, std::size_t, std::int32_t, const float *values,
              std::size_t count, std::string &error) {
@@ -25,13 +27,25 @@ bool capture(void *context, std::size_t, std::int32_t, const float *values,
   logits.values.insert(logits.values.end(), values, values + count);
   return true;
 }
-bool compare(void *context, std::size_t, std::int32_t, const float *values,
+bool compare(void *context, std::size_t step, std::int32_t, const float *values,
              std::size_t count, std::string &error) {
   auto &logits = *static_cast<Logits *>(context);
-  if (logits.compared + count > logits.values.size() ||
-      std::memcmp(values, logits.values.data() + logits.compared,
-                  count * sizeof(float)) != 0) {
-    error = "Batched logits differ from single-request logits";
+  if (logits.compared + count > logits.values.size()) {
+    error = "Unexpected extra batch logits";
+    return false;
+  }
+  const float *expected = logits.values.data() + logits.compared;
+  if (std::memcmp(values, expected, count * sizeof(float)) != 0) {
+    std::size_t first = 0;
+    float max_delta = 0;
+    while (first < count && std::memcmp(values + first, expected + first, sizeof(float)) == 0)
+      ++first;
+    for (std::size_t i = first; i < count; ++i)
+      max_delta = std::max(max_delta, std::abs(values[i] - expected[i]));
+    error = "Batched logits differ from single-request logits at row " +
+            std::to_string(logits.row) + ", step " + std::to_string(step) +
+            ", first differing ID " + std::to_string(first) +
+            ", max absolute error " + std::to_string(max_delta);
     return false;
   }
   logits.compared += count;
@@ -71,6 +85,7 @@ int main(int argc, char **argv) try {
   std::vector<CpuRequestSpec> specs(32);
   const std::size_t lengths[] = {7, 31, 65, 127, 128, 129};
   for (std::size_t r = 0; r < specs.size(); ++r) {
+    reference[r].row = r;
     auto &spec = specs[r];
     spec.prompt_tokens.assign(lengths[r % 6], 1 + static_cast<int>(r));
     spec.forced_output_tokens = {19, 13, 198, 18};
@@ -130,6 +145,7 @@ int main(int argc, char **argv) try {
     req.sampling.repetition_penalty = r % 2 ? 1.0f : 1.15f;
     req.sampling.seed = 123 + r;
     reference[r] = {};
+    reference[r].row = r;
     req.logits_callback = capture;
     auto id = engine->submit(req, error);
     check(id != 0);

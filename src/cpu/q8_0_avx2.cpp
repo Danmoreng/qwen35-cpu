@@ -355,10 +355,10 @@ void q8_0_matvec_avx2(
       output + row);
   }
   for (; row < row_count; ++row) {
-    output[row] = dot_avx2_impl(
-      matrix + row * blocks_per_row,
-      vector,
-      blocks_per_row);
+    // Keep block order identical to the tiled rows and batched matmul even
+    // when the executor gives a worker an uneven row count.
+    output[row] = dot_row_major_avx2_impl(
+      matrix + row * blocks_per_row, vector, nullptr, nullptr, row, 0, 1, blocks_per_row);
   }
 }
 

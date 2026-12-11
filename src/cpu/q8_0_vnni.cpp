@@ -192,8 +192,9 @@ void q8_0_matvec_avx_vnni(
       output + row);
   }
   for (; row < row_count; ++row) {
-    output[row] = dot_vnni_impl(
-      matrix + row * blocks_per_row, vector, blocks_per_row);
+    // Match the accumulation order of full tiles and batched matmul.
+    output[row] = dot_row_major_vnni_impl(
+      matrix + row * blocks_per_row, vector, nullptr, nullptr, row, 0, blocks_per_row);
   }
 }
 
