@@ -44,6 +44,12 @@ projections and the vocabulary head. Remove terminal requests before the next
 batch. Full-logit callbacks and non-greedy sampling retain the full-head path.
 The optimized greedy reduction applies to eligible batches.
 
+Logit callbacks see the raw scores before masking, penalties and temperature
+scaling. The sampler then reuses that row. For top-k values from 1 through 64,
+it keeps the best candidates and one extra score to detect ties at the cutoff.
+Ties within the selected scores or at the boundary use the original full
+selection to preserve candidate order for seeded sampling.
+
 `CpuRequestSpec::sampling_constraint` optionally retains a request-local
 `CpuSamplingConstraint`. Its `apply()` masks raw logits before penalties and
 sampling; `accept()` advances the constraint after each selected token. Both run

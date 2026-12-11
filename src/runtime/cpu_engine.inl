@@ -458,25 +458,25 @@ struct CpuEngine::Impl {
     s.spec.prefix.reset();
     s.resident = false;
   }
-  bool select(Sequence &s, int greedy_token, std::string &error) {
+  bool select(Sequence &s, int greedy_token, std::span<float> logits, std::string &error) {
     const auto index = s.result.output_tokens.size();
     if(s.spec.selected_logits_callback &&
        !s.spec.selected_logits_callback(s.spec.selected_logits_callback_context,index,
-         s.spec.forced_output_tokens[index],s.logits.data(),s.logits.size(),error))return false;
+         s.spec.forced_output_tokens[index],logits.data(),logits.size(),error))return false;
     if (s.spec.logits_callback &&
         !s.spec.logits_callback(s.spec.logits_callback_context, index,
                                 s.spec.forced_output_tokens.empty()
                                     ? -1
                                     : s.spec.forced_output_tokens[index],
-                                s.logits.data(), s.logits.size(), error))
+                                logits.data(), logits.size(), error))
       return false;
     if (s.spec.sampling_constraint &&
-        !s.spec.sampling_constraint->apply(s.logits.data(), s.logits.size(), error)) return false;
+        !s.spec.sampling_constraint->apply(logits.data(), logits.size(), error)) return false;
     int token = greedy_token;
     if (!s.spec.forced_output_tokens.empty())
       token = s.spec.forced_output_tokens[index];
     else if (token < 0 &&
-             !sample_token_from_logits(s.logits, s.spec.sampling, s.counts,
+             !sample_token_from_logits(logits, s.spec.sampling, s.counts,
                                        s.rng, token, error))
       return false;
     if (token < 0 || token >= model->impl_->dims.vocab_size) {
@@ -504,6 +504,13 @@ struct CpuEngine::Impl {
                             ? CpuRequestStatus::complete
                             : CpuRequestStatus::decode;
     return true;
+  }
+  bool select_batch_row(Sequence &s, std::size_t row, std::string &error) {
+    if (!batch.greedy_tokens.empty())
+      return select(s, batch.greedy_tokens[row], {}, error);
+    // Each verification or decode row is consumed exactly once, in order.
+    const auto vocab = static_cast<std::size_t>(model->impl_->dims.vocab_size);
+    return select(s, -1, std::span(batch.logits).subspan(row * vocab, vocab), error);
   }
   bool draft_mtp(Sequence &s, std::size_t room, detail::DraftProposal &proposal,
                  std::string &error) {
@@ -582,17 +589,11 @@ struct CpuEngine::Impl {
     if (!forward_batch(std::span(rows).first(width), error, std::span(input).first(width)))
       return false;
     const auto position = s.result.committed_tokens;
-    const auto vocab = model->impl_->dims.vocab_size;
     ++stats.draft_rounds;
     stats.proposed_tokens += proposal.count;
     std::size_t accepted = 0, used = 0;
     while (used < width) {
-      int token = -1;
-      if (batch.greedy_tokens.empty()) {
-        const auto first = batch.logits.begin() + used * vocab;
-        s.logits.assign(first, first + vocab);
-      } else token = batch.greedy_tokens[used];
-      if (!select(s, token, error)) return false;
+      if (!select_batch_row(s, used, error)) return false;
       ++used;
       if (used == width || s.pending_token != input[used]) break;
       ++accepted;
@@ -689,7 +690,7 @@ struct CpuEngine::Impl {
       s.result.prefill_tokens += part.count;
       if (s.result.committed_tokens == s.spec.prompt_tokens.size()) {
         if (!compute_selected_logits_from_embedding(context.get(), weights.embed_tokens, part.hidden,
-              s.spec.selected_logit_tokens, s.logits, error) || !select(s, -1, error)) return false;
+              s.spec.selected_logit_tokens, s.logits, error) || !select(s, -1, s.logits, error)) return false;
       }
       if (s.result.committed_tokens == s.spec.register_prefix_tokens) publish_prefix(s, std::move(part.hidden));
       s.result.prefill_ms += elapsed_ms(start) / ids.size();
@@ -804,7 +805,7 @@ struct CpuEngine::Impl {
       s.result.decode_ms += elapsed_ms(start);
     }
     if (ok && predict)
-      ok = select(s, sampling.next_token, error);
+      ok = select(s, sampling.next_token, s.logits, error);
     if (!ok) {
       s.result.status = CpuRequestStatus::failed;
       s.result.error = error;
@@ -1019,8 +1020,6 @@ bool CpuEngine::advance_batch(std::span<const CpuRequestId> ids,
   }
   ++impl_->stats.batch_ticks;
   impl_->stats.batch_rows += rows.size();
-  const auto vocab =
-      static_cast<std::size_t>(impl_->model->impl_->dims.vocab_size);
   for (std::size_t r = 0; r < rows.size(); ++r) {
     auto &s = *rows[r];
     std::string local_error;
@@ -1042,12 +1041,7 @@ bool CpuEngine::advance_batch(std::span<const CpuRequestId> ids,
     ++s.result.decode_forwards;
     // Attribution only, not a substitute for common wall-clock throughput.
     s.result.decode_ms += ms / rows.size();
-    const bool greedy = !impl_->batch.greedy_tokens.empty();
-    if (!greedy)
-      s.logits.assign(impl_->batch.logits.data() + r * vocab,
-                      impl_->batch.logits.data() + (r + 1) * vocab);
-    if (!impl_->select(s, greedy ? impl_->batch.greedy_tokens[r] : -1,
-                       local_error)) {
+    if (!impl_->select_batch_row(s, r, local_error)) {
       s.result.status = CpuRequestStatus::failed;
       s.result.error = local_error;
       if (error.empty())

@@ -12,13 +12,13 @@ ctest --test-dir build --output-on-failure
 ```
 
 On Windows, use `scripts/build.ps1` followed by the same CTest command.
-The default server build registers 18 C++ tests. If Python and NumPy are
-available at configure time, CTest also registers `evaluation_scripts` and
-`calibration_basis`. Use `ctest --test-dir build -N` to inspect the actual set.
+CTest registers additional checks when Python and NumPy are available at
+configure time. Use `ctest --test-dir build -N` to inspect the actual set.
 
 Coverage includes Q4/DOT4/H128/Q8 and K-quant kernels, tiled attention,
 DeltaNet, artifact/GGUF readers, mixed-precision and head execution, KV pages,
-and the System One protocol. Q8 and head tests exercise retained runtime and
+the tokenizer cache, sampling candidate order and the System One protocol.
+Q8 and head tests exercise retained runtime and
 packer features, including options used by decision calibration; they are not
 disposable benchmark output. The GGML-derived K-quant fixtures have their own
 [provenance](../tests/fixtures/k-quants/README.md).
@@ -63,12 +63,15 @@ bitwise-logit comparison logic. They do not replace inference in a real browser.
 ## Model-backed checks
 
 The normal native build also produces `cpu_scheduler_model_test`,
-`cpu_prefix_model_test`, `cpu_batch_model_test` and `cpu_prefill_chunk_model_test`.
+`cpu_prefix_model_test`, `cpu_batch_model_test`, `cpu_draft_model_test` and
+`cpu_prefill_chunk_model_test`.
 They require matching model config/tokenizer files and a packed checkpoint.
 For model-backed checks:
 
 ```sh
 ./build/cpu_scheduler_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h --pages
+./build/cpu_prefix_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h
+./build/cpu_draft_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h
 ./build/cpu_batch_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h
 ./build/cpu_batch_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h --avx2
 ./build/cpu_prefill_chunk_model_test models/qwen3.5-0.8b models/qwen3.5-0.8b/model.q35h
@@ -81,7 +84,10 @@ python tests/server_api_test.py --help
 
 The batch model check compares full-vocabulary logits with an unfused MLP
 reference for single requests. It covers batches of 4–32 requests, including
-incomplete four-token groups. The optional `--avx2` run requires an AVX2 backend.
+incomplete four-token groups. A mixed batch also checks raw logits and seeded
+tokens against individual requests with different sampling settings. The
+optional `--avx2` run requires an AVX2 backend. The scheduler check exercises
+prefill and decode progress under continuous arrivals of short requests.
 
 The prefill-chunk model check requires the same optional model files. It compares
 full-vocabulary logits at chunk 128 against chunks 32/64/512/1024, including registered

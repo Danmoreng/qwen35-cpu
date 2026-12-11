@@ -117,6 +117,47 @@ int main(int argc, char **argv) try {
     }
     std::cout << "B=" << count << ": full-vocabulary logits match bitwise\n";
   }
+  // Mixed rows must consume only their own scores and RNG. Compare both raw
+  // callbacks and selected tokens, including unbounded top-p and the heap cutoff.
+  std::vector<CpuRequestId> ids;
+  std::vector<std::vector<std::int32_t>> expected;
+  for (int k : {0, 20, 64, 65, 1}) {
+    const auto r = ids.size();
+    auto req = specs[r];
+    req.forced_output_tokens.clear();
+    req.sampling.top_k = k;
+    req.sampling.temperature = k == 1 ? 0.0f : 0.7f;
+    req.sampling.repetition_penalty = r % 2 ? 1.0f : 1.15f;
+    req.sampling.seed = 123 + r;
+    reference[r] = {};
+    req.logits_callback = capture;
+    auto id = engine->submit(req, error);
+    check(id != 0);
+    CpuRequestResult result;
+    do {
+      check(engine->advance(id, error) && engine->result(id, result));
+    } while (result.status != CpuRequestStatus::complete);
+    expected.push_back(result.output_tokens);
+    check(engine->release(id));
+    req.logits_callback = compare;
+    id = engine->submit(req, error);
+    check(id != 0);
+    do {
+      check(engine->advance(id, error) && engine->result(id, result));
+    } while (result.status == CpuRequestStatus::prefill);
+    check(result.status == CpuRequestStatus::decode);
+    ids.push_back(id);
+  }
+  for (std::size_t step = 1; step < expected.front().size(); ++step)
+    check(engine->advance_batch(ids, error));
+  for (std::size_t r = 0; r < ids.size(); ++r) {
+    CpuRequestResult result;
+    check(engine->result(ids[r], result));
+    check(result.status == CpuRequestStatus::complete && result.output_tokens == expected[r]);
+    check(reference[r].compared == reference[r].values.size());
+    check(engine->release(ids[r]));
+  }
+  std::cout << "Mixed sampling rows match single-request logits and outputs\n";
   return 0;
 } catch (const std::exception &error) {
   std::cerr << error.what() << '\n';

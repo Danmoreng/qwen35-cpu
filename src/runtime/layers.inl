@@ -516,7 +516,7 @@ bool compute_selected_logits_from_embedding(CpuExecutionContext *context,
   return true;
 }
 
-int argmax_index(const std::vector<float> & values) {
+int argmax_index(std::span<const float> values) {
   int best_idx = 0;
   float best_value = -std::numeric_limits<float>::infinity();
   for (int i = 0; i < static_cast<int>(values.size()); ++i) {
@@ -529,7 +529,7 @@ int argmax_index(const std::vector<float> & values) {
 }
 
 void apply_repetition_penalty_inplace(
-  std::vector<float> & logits,
+  std::span<float> logits,
   const std::vector<int> & token_counts,
   const float repetition_penalty) {
   if (repetition_penalty <= 1.0f) {
@@ -548,14 +548,15 @@ void apply_repetition_penalty_inplace(
   }
 }
 
+// The logits row is scratch. Raw-logit callbacks have already consumed it.
 bool sample_token_from_logits(
-  const std::vector<float> & raw_logits,
+  std::span<float> logits,
   const SamplingOptions & sampling,
   const std::vector<int> & token_counts,
   std::mt19937 & rng,
   int & out_token,
   std::string & error_message) {
-  if (raw_logits.empty()) {
+  if (logits.empty()) {
     error_message = "Sampling logits are empty.";
     return false;
   }
@@ -578,14 +579,14 @@ bool sample_token_from_logits(
 
   if (sampling.temperature <= 1.0e-6f) {
     if (sampling.repetition_penalty <= 1.0f) {
-      out_token = argmax_index(raw_logits);
+      out_token = argmax_index(logits);
       return true;
     }
     int best_idx = 0;
     float best_value = -std::numeric_limits<float>::infinity();
-    const std::size_t count = std::min(raw_logits.size(), token_counts.size());
-    for (std::size_t index = 0; index < raw_logits.size(); ++index) {
-      float value = raw_logits[index];
+    const std::size_t count = std::min(logits.size(), token_counts.size());
+    for (std::size_t index = 0; index < logits.size(); ++index) {
+      float value = logits[index];
       if (index < count && token_counts[index] > 0) {
         value = value > 0.0f
           ? value / sampling.repetition_penalty
@@ -600,7 +601,6 @@ bool sample_token_from_logits(
     return true;
   }
 
-  std::vector<float> logits = raw_logits;
   apply_repetition_penalty_inplace(logits, token_counts, sampling.repetition_penalty);
 
   const float inv_temp = 1.0f / sampling.temperature;
@@ -608,23 +608,7 @@ bool sample_token_from_logits(
     v *= inv_temp;
   }
 
-  std::vector<int> candidate_ids(logits.size());
-  std::iota(candidate_ids.begin(), candidate_ids.end(), 0);
-  if (sampling.top_k > 0 && sampling.top_k < static_cast<int>(candidate_ids.size())) {
-    const std::size_t keep = static_cast<std::size_t>(sampling.top_k);
-    std::nth_element(
-      candidate_ids.begin(),
-      candidate_ids.begin() + static_cast<std::ptrdiff_t>(keep),
-      candidate_ids.end(),
-      [&](const int a, const int b) {
-        return logits[static_cast<std::size_t>(a)] > logits[static_cast<std::size_t>(b)];
-      });
-    candidate_ids.resize(keep);
-  }
-
-  std::sort(candidate_ids.begin(), candidate_ids.end(), [&](const int a, const int b) {
-    return logits[static_cast<std::size_t>(a)] > logits[static_cast<std::size_t>(b)];
-  });
+  auto candidate_ids = detail::sampling_candidates(logits, sampling.top_k);
 
   if (candidate_ids.empty()) {
     error_message = "Sampling candidates are empty after top_k filtering.";

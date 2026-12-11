@@ -1,6 +1,7 @@
 #include "qwen35x/cpu/q4_g16.h"
 #include "attention_partition.h"
 #include "prefill_chunk.h"
+#include "sampling_candidates.h"
 #include "token_draft.h"
 #include "vision_image.h"
 #include "../cpu/bf16_avx2.h"
