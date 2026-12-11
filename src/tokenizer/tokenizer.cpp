@@ -5,6 +5,7 @@
 #include <climits>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <limits>
 #include <sstream>
 #include <memory>
@@ -834,19 +835,8 @@ void QwenTokenizer::split_text_for_bpe(const std::string & text, std::vector<std
   }
 }
 
-bool QwenTokenizer::apply_bpe(const std::string & transformed_piece, std::vector<std::string> & out_tokens) const {
-  auto cache_it = bpe_cache_.find(transformed_piece);
-  if (cache_it != bpe_cache_.end()) {
-    out_tokens = cache_it->second;
-    return true;
-  }
-
+std::vector<std::string> QwenTokenizer::apply_bpe(const std::string & transformed_piece) const {
   const auto spans = decode_utf8_with_spans(transformed_piece);
-  if (spans.empty()) {
-    out_tokens.clear();
-    return true;
-  }
-
   std::vector<std::string> symbols;
   symbols.reserve(spans.size());
   for (const auto & span : spans) {
@@ -886,9 +876,7 @@ bool QwenTokenizer::apply_bpe(const std::string & transformed_piece, std::vector
     symbols.swap(merged);
   }
 
-  out_tokens = symbols;
-  bpe_cache_.emplace(transformed_piece, out_tokens);
-  return true;
+  return symbols;
 }
 
 bool QwenTokenizer::encode_text_segment(
@@ -910,27 +898,38 @@ bool QwenTokenizer::encode_text_segment(
   if (length < 0) { error_message = utf8proc_errmsg(length); return false; }
   split_text_for_bpe(std::string(reinterpret_cast<const char *>(buffer), static_cast<std::size_t>(length)), pieces);
 
-  std::vector<std::string> bpe_parts;
+  // A byte produces at most one ID before merging. Direct mapping bounds the
+  // retained key and ID payload to 4096 * 64 * (1 + 4) bytes per tokenizer.
+  constexpr std::size_t cache_slots = 4096;
+  constexpr std::size_t max_piece_bytes = 64;
   for (const auto & piece : pieces) {
+    BpeEntry * entry = nullptr;
+    if (piece.size() <= max_piece_bytes) {
+      if (bpe_cache_.empty()) bpe_cache_.resize(cache_slots);
+      entry = &bpe_cache_[std::hash<std::string>{}(piece) % cache_slots];
+      if (entry->piece == piece) {
+        out_tokens.insert(out_tokens.end(), entry->ids.begin(), entry->ids.end());
+        continue;
+      }
+    }
+
     std::string transformed;
     transformed.reserve(piece.size() * 2);
     for (const unsigned char b : piece) {
       transformed += byte_to_unicode_[b];
     }
 
-    bpe_parts.clear();
-    if (!apply_bpe(transformed, bpe_parts)) {
-      error_message = "BPE failed while encoding text.";
-      return false;
-    }
-
-    for (const auto & bpe_token : bpe_parts) {
+    const auto first = out_tokens.size();
+    for (const auto & bpe_token : apply_bpe(transformed)) {
       const auto it = vocab_.find(bpe_token);
       if (it == vocab_.end()) {
         error_message = "Tokenizer vocab is missing merged token: '" + bpe_token + "'";
         return false;
       }
       out_tokens.push_back(it->second);
+    }
+    if (entry) {
+      *entry = BpeEntry{piece, {out_tokens.begin() + first, out_tokens.end()}};
     }
   }
 

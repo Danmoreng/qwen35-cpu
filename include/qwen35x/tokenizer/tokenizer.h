@@ -37,7 +37,7 @@ private:
     const std::string & text,
     std::vector<std::int32_t> & out_tokens,
     std::string & error_message) const;
-  bool apply_bpe(const std::string & transformed_piece, std::vector<std::string> & out_tokens) const;
+  std::vector<std::string> apply_bpe(const std::string & transformed_piece) const;
   void split_text_for_bpe(const std::string & text, std::vector<std::string> & out_pieces) const;
   std::vector<Utf8Span> decode_utf8_with_spans(const std::string & text) const;
 
@@ -71,7 +71,11 @@ private:
   std::unordered_map<std::string, std::int32_t> vocab_;
   std::vector<std::string> id_to_token_;
   std::unordered_map<std::pair<std::string, std::string>, int, StringPairHash> merge_ranks_;
-  mutable std::unordered_map<std::string, std::vector<std::string>> bpe_cache_;
+  struct BpeEntry {
+    std::string piece;
+    std::vector<std::int32_t> ids;
+  };
+  mutable std::vector<BpeEntry> bpe_cache_;
 
   std::unordered_map<std::string, std::int32_t> added_tokens_;
   std::unordered_map<std::int32_t, std::string> added_token_id_to_content_;
