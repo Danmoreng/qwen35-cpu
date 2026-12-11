@@ -150,6 +150,10 @@ endif ()
 
 add_executable(qwen35_cpu src/main.cpp)
 target_link_libraries(qwen35_cpu PRIVATE qwen35x_core)
+if(MSVC)
+  # Let the Windows runtime convert the Unicode command line to UTF-8 argv.
+  target_sources(qwen35_cpu PRIVATE src/cli-utf8.manifest)
+endif()
 option(QWEN35_BUILD_SERVER "Build the native HTTP server" ON)
 if (QWEN35_BUILD_SERVER)
   include(FetchContent)

@@ -100,6 +100,16 @@ with tempfile.TemporaryFile(mode='w+b') as log:
             assert status == 200, answer
             assert answer['choices'] == wanted['choices'], (answer, wanted)
         cli = args.server.resolve().with_name('qwen35_cpu' + args.server.suffix)
+        # A narrow Windows argv can corrupt text before the tokenizer sees it.
+        with tempfile.TemporaryDirectory() as directory:
+            text = 'Grüße aus Köln, Café, e\u0301, 例子 😃'
+            prompt = Path(directory) / 'prompt.txt'
+            prompt.write_text(text, encoding='utf-8')
+            direct, file_ids = (Path(directory) / name for name in ('direct.ids', 'file.ids'))
+            common = [str(cli), '--model-dir', str(args.model_dir.resolve())]
+            subprocess.run([*common, '--prompt', text, '--tokenize-out', str(direct)], check=True)
+            subprocess.run([*common, '--prompt-file', str(prompt), '--tokenize-out', str(file_ids)], check=True)
+            assert direct.read_bytes() == file_ids.read_bytes() and direct.stat().st_size
         weights = args.weights or args.model_dir / 'model.q35h'
         output = subprocess.check_output([str(cli), '--model-dir', str(args.model_dir.resolve()),
             '--weights', str(weights.resolve()), '--prompt', request['prompt'],
