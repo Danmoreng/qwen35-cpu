@@ -122,7 +122,7 @@ def fit(root, out, use_compact=True):
                          + importance.tobytes())
         outputs.append(dict(name=name, columns=len(importance), samples=count, basis=basis,
                             sha256=sha(path), zero_energy_channels=int(np.count_nonzero(importance == 0))))
-    (out/'manifest.json').write_text(json.dumps(dict(version=1, recipe='activation-weighted-mse16',
+    (out/'manifest.json').write_text(json.dumps(dict(version=1, docs=len(manifest['documents']), recipe='activation-weighted-mse16',
         basis='R=H128 D/sqrt(128); transformed actual teacher inputs; identity tied head', sign_seed=SEED,
         calibration_manifest_sha256=sha(root/'manifest.json'), inputs=inputs, tensors=outputs), indent=2)+'\n')
 

@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import struct
 import numpy as np
-from threadpoolctl import threadpool_limits
 from evaluation_common import sha
 
 spec = importlib.util.spec_from_file_location('diagonal', Path(__file__).with_name('fit-dot4-quant.py'))
@@ -14,9 +13,20 @@ diagonal = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(diagonal)
 
 
+def fitting_manifest(source, damping):
+    # Qev records one capture per request. Other collectors record documents.
+    # Projection sample counts measure token positions and can differ by tensor.
+    records = source.get('captures', source.get('documents'))
+    if not isinstance(records, list) or not records:
+        raise ValueError('Expected a non-empty capture or document list')
+    return dict(version=1, docs=len(records), recipe='g32-error-compensation-block128', damping=damping,
+                limitation='Teacher inputs capture covariance within each block. Layers are fitted independently.')
+
+
 def fit(root, out, damping):
     compact = root / 'block-statistics.json'
     manifest = json.loads((compact if compact.exists() else root / 'manifest.json').read_text())
+    result = fitting_manifest(manifest, damping)
     statistics = {}
     inputs = []
     if compact.exists():
@@ -69,13 +79,14 @@ def fit(root, out, damping):
         path.write_bytes(struct.pack('<8sQQIQ', b'Q35COV1\0', len(h) * 128,
                          diagonal.SEED if basis else 0, basis, count) + values.tobytes())
         outputs.append(dict(name=name, samples=count, blocks=len(h), sha256=sha(path)))
-    (out / 'manifest.json').write_text(json.dumps(dict(version=1,
-        recipe='g32-error-compensation-block128', damping=damping,
-        limitation='Cross-block covariance omitted; teacher inputs, not sequential layer recalibration.',
-        source_manifest_sha256=sha(compact if compact.exists() else root / 'manifest.json'), inputs=inputs, tensors=outputs), indent=2) + '\n')
+    result.update(source_manifest_sha256=sha(compact if compact.exists() else root / 'manifest.json'),
+                  inputs=inputs, tensors=outputs)
+    (out / 'manifest.json').write_text(json.dumps(result, indent=2) + '\n')
 
 
 if __name__ == '__main__':
+    from threadpoolctl import threadpool_limits
+
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('root', type=Path)
     p.add_argument('--out', type=Path, required=True)

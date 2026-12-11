@@ -42,6 +42,8 @@ def main():
     p.add_argument('--model-dir', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--seed', type=int, default=20261021)
+    p.add_argument('--native-q4', action='store_true',
+                   help='Append 256 German and tool-routing requests for the 466 MB Qev checkpoint')
     args = p.parse_args()
     rng = random.Random(args.seed)
     args.out.mkdir(parents=True, exist_ok=False)
@@ -156,24 +158,38 @@ def main():
         order.extend([groups['banking'][i], groups['boolq'][2*i], groups['paws'][i],
                       groups['injection'][i], groups['policy'][i], groups['spatial'][i],
                       groups['preference'][i], groups['boolq'][2*i+1]])
+    base_count = len(order)
+    if args.native_q4:
+        import qev_supplement
+        supplement, counts = qev_supplement.generate(adapter, tok)
+        for row in supplement:
+            state = row['state']
+            key = state.strip().lower()
+            if key in seen_states or key in eval_states or shingles(state) & blocked:
+                raise ValueError(f'Overlapping supplement input {row["source_id"]}')
+            seen_states.add(key)
+        order.extend(supplement)
+        expected.update(counts)
     tokens_dir = args.out / 'tokens'
     tokens_dir.mkdir()
     jobs, records = [], []
     for i, row in enumerate(order):
-        ident = f'cal-{i:04d}'
+        ident = f'cal-{i:04d}' if i < base_count else f'aux-{i - base_count:04d}'
         path = tokens_dir / (ident + '.txt')
         path.write_text(','.join(map(str, row['tokens'])))
         jobs.append(ident + '\t' + str(path.resolve()) + '\n')
         records.append(dict(row, id=ident, token_count=len(row['tokens'])))
-    (args.out / 'requests.json').write_text(json.dumps(records, ensure_ascii=False))
-    (args.out / 'jobs.tsv').write_text(''.join(jobs))
+    (args.out / 'requests.json').write_text(json.dumps(records, ensure_ascii=False), encoding='utf-8')
+    (args.out / 'jobs.tsv').write_text(''.join(jobs), encoding='utf-8')
     cfg = json.loads((args.model_dir / 'qev_config.json').read_text())
     (args.out / 'letters.txt').write_text(','.join(map(str, cfg['letter_token_ids'])))
     info = dict(seed=args.seed, independent_train_inputs=True, evaluation_labels_used=False,
-                groups=expected, requests=1024, tokens=sum(len(x['tokens']) for x in order),
+                groups=expected, requests=len(order), tokens=sum(len(x['tokens']) for x in order),
                 first_256_tokens=sum(len(x['tokens']) for x in order[:256]),
                 overlap_screen='normalized exact state and shared 16-word state shingles',
                 rejected=dict(rejected), source_files={p.name:adapter.sha(p) for p in args.sources.iterdir() if p.is_file()})
+    if args.native_q4:
+        info['supplement_seed'] = qev_supplement.SEED
     (args.out / 'manifest.json').write_text(json.dumps(info, indent=2)+'\n')
     print(json.dumps(info, indent=2))
 

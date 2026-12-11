@@ -11,6 +11,12 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+The optional Qev calibration check uses the tokenizer from either Qev runtime
+directory, NumPy, `tokenizers==0.23.3` and `decider-ai==1.9.0`. Set
+`QEV_MODEL_DIR` to that directory before running `calibration_basis`. The test
+verifies all 256 synthetic prompts against the ordered token hashes used to
+calibrate Qev Native Q4. It does not need the training datasets or weights.
+
 On Windows, use `scripts/build.ps1` followed by the same CTest command.
 CTest registers additional checks when Python and NumPy are available at
 configure time. Use `ctest --test-dir build -N` to inspect the actual set.

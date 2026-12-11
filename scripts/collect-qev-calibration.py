@@ -16,7 +16,6 @@ import subprocess
 import sys
 import uuid
 import numpy as np
-from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).parent))
 from evaluation_common import sha
@@ -41,6 +40,9 @@ def save_moments(folder, moments, metadata):
 
 
 def save_diagonal(folder, sums, counts, basis, source):
+    requests = source.get('requests')
+    if type(requests) is not int or requests <= 0:
+        raise ValueError('Expected a positive Qev request count')
     folder.mkdir(parents=True, exist_ok=False)
     tensors = []
     for name in sorted(sums):
@@ -55,11 +57,13 @@ def save_diagonal(folder, sums, counts, basis, source):
         path = folder / (name+'.cal')
         path.write_bytes(struct.pack('<8sQQIQ', b'Q35CAL1\0', len(values), seed, basis[name], counts[name]) + values.tobytes())
         tensors.append(dict(name=name, columns=len(values), samples=counts[name], basis=basis[name], sha256=sha(path)))
-    (folder/'manifest.json').write_text(json.dumps(dict(version=1, recipe='activation-weighted-mse16',
+    (folder/'manifest.json').write_text(json.dumps(dict(version=1, docs=requests, recipe='activation-weighted-mse16',
         sign_seed=diagonal.SEED, source=source, tensors=tensors), indent=2)+'\n')
 
 
 def main():
+    from threadpoolctl import threadpool_limits
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepared', type=Path, required=True)
     parser.add_argument('--teacher', type=Path, required=True)
