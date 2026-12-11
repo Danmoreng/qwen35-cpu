@@ -367,15 +367,24 @@ boundary when every token through it matches. The server reports restored
 tokens summed across evaluated rows in `cache.read_tokens`. See the
 [resident QEV cache measurements](benchmarks/qev-exact-prefix.md).
 
-With the calibrated [qev-0.8b model](https://huggingface.co/danmoreng/qev-0.8b-H128-Q4-G32-DOT4),
-the same executable also serves **`POST /v1/systemone`**. A supported
+The native server supports two calibrated decision checkpoints. Choose
+[Qev Native Q4 (466 MB)](https://huggingface.co/danmoreng/qev-0.8b-Native-Q4)
+with the command below. Omitting `--variant native-q4` downloads the original
+[425 MB Qev Q4](https://huggingface.co/danmoreng/qev-0.8b-H128-Q4-G32-DOT4).
+Use a new directory for each download. The script pins the model revision
+and verifies the weights and runtime assets.
+[Quality and latency comparison](benchmarks/qev-native-q4-2026-12-12.md).
+
+Both use **`POST /v1/systemone`**. A supported
 `qev_config.json` in the model directory enables the route and validates the
 255 label IDs and the publisher's temperatures. The model ID becomes
-`qev-0.8b-H128-Q4-G32-DOT4`. A directory without that configuration retains
+`qev-0.8b-H128-Q4-G32-DOT4` for both. Use the SHA-256 of `model.q35h` in
+`SHA256SUMS` to identify a specific checkpoint. A directory without that configuration retains
 the original completion behavior and rejects decision requests.
 
 ```sh
-qwen35_cpu_server --model-dir models/qev --threads 8 --decision-encoding per_question
+python scripts/download-qev-model.py --variant native-q4 --output models/qev-native
+qwen35_cpu_server --model-dir models/qev-native --threads 8 --decision-encoding per_question
 curl http://127.0.0.1:8080/v1/systemone -H 'Content-Type: application/json' -d '{
   "state": {"ticket": "My card was charged twice. Please refund the duplicate."},
   "encoding": "per_question",

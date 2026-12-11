@@ -1,0 +1,195 @@
+{
+  "cpu": "AMD Ryzen 9 9955HX3D",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "timestamp": "2026-12-11T23:10:31.7131198Z",
+  "affinity_mask": "0x5555",
+  "engine": "8f60486a67f988772275ca6433f3f67a47c34adc",
+  "server_sha256": "00a44112e332ef5952133fbbff68789abefd33f64841b9358c3ca57fe0a07d39",
+  "adapter_sha256": "bb90f377962a7d682000929ef80046caa4597612fb570892ede3ed6d9e3113b1",
+  "harness_sha256": "4fb8a8c55a904c5bcc4b16f79eb8f9109844806a51eedb02b8120cd19dad3df2",
+  "requests_sha256": "d95a56f7244286388f72293da15955279e74ce404915f9d10a6e7ab66806e3a6",
+  "source_revision": "6334efd2d556cad22a3040049efb2887a60e7fb2",
+  "calls": 130,
+  "warmups": 1,
+  "measured_runs": 3,
+  "order": "original/native, native/original, original/native, native/original",
+  "command": "scripts/benchmark-inference-seq.ps1 -Matrix benchmarks/qev-native-466/matrix.json -OutputDir benchmarks/qev-native-466/speed -Runs 3 -WarmupRuns 1 -Affinity 21845",
+  "cases": {
+    "original": {
+      "weights_sha256": "e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts\\benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "build-review-native/qwen35_cpu_server.exe",
+        "--model-dir",
+        "models\\qev-fc805be",
+        "--weights",
+        "models\\qev-fc805be\\model.q35h",
+        "--request",
+        "benchmarks/qev-review-20261211/decisions.jsonl",
+        "--jsonl-panel",
+        "--threads",
+        "8",
+        "--concurrency",
+        "1",
+        "--prefix-cache",
+        "off",
+        "--decision-head",
+        "auto",
+        "--prefill-chunk",
+        "128",
+        "--profile-json",
+        "<profile.json>"
+      ],
+      "runs": [
+        {
+          "run": 0,
+          "warmup": true,
+          "profile_sha256": "f9731585e05d445a82563baa07aefb93a5ba1443b25dc182d05ce42880a1e34b",
+          "p50_ms": 447.51219999943714,
+          "p95_ms": 646.4560000003985,
+          "decisions_s": 2.256228064614509
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "profile_sha256": "f708d75778fcb310c5e1521ee5908905b30358b773ecd219c7dec7e25ecacc9c",
+          "p50_ms": 465.89174999917304,
+          "p95_ms": 744.45999999989,
+          "decisions_s": 2.099431416803203
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "profile_sha256": "00a9e91a63e673a0d4c051eeb2e48e70dd7bbfc6c1b36bf7df0451db4935743c",
+          "p50_ms": 426.51945000034175,
+          "p95_ms": 515.0271000002249,
+          "decisions_s": 2.560149178711009
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "profile_sha256": "a6188bf4fe78d19cc0a252d1830fcd07da96e2790bd947867fc0e1b1606c86f8",
+          "p50_ms": 448.3808000004501,
+          "p95_ms": 525.3606000005675,
+          "decisions_s": 2.3498360032281638
+        }
+      ],
+      "median": {
+        "p50_ms": 448.3808000004501,
+        "p95_ms": 525.3606000005675,
+        "decisions_s": 2.3498360032281638
+      },
+      "accuracy": {
+        "routing-de": {
+          "correct": 30,
+          "count": 64,
+          "brier": 0.6807488915625
+        },
+        "ticket-de": {
+          "correct": 32,
+          "count": 50,
+          "brier": 0.408031125
+        },
+        "ticket-en": {
+          "correct": 15,
+          "count": 16,
+          "brier": 0.14548551375
+        }
+      }
+    },
+    "native": {
+      "weights_sha256": "e2c5ebf64b16ab943af1398e394cc429dd02c91fe3e0e6f1125f94d0230fa75c",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts\\benchmark-systemone-http.py",
+        "--backend",
+        "native",
+        "--server",
+        "build-review-native/qwen35_cpu_server.exe",
+        "--model-dir",
+        "models\\qev-fc805be",
+        "--weights",
+        "benchmarks/qev-native-466/qev-native-q4.q35h",
+        "--request",
+        "benchmarks/qev-review-20261211/decisions.jsonl",
+        "--jsonl-panel",
+        "--threads",
+        "8",
+        "--concurrency",
+        "1",
+        "--prefix-cache",
+        "off",
+        "--decision-head",
+        "auto",
+        "--prefill-chunk",
+        "128",
+        "--profile-json",
+        "<profile.json>"
+      ],
+      "runs": [
+        {
+          "run": 0,
+          "warmup": true,
+          "profile_sha256": "a487c5c2862fc7b16cf0cc6c77815df7534a9ea4a61a4e81abe4ed2c87335b22",
+          "p50_ms": 345.6237999998848,
+          "p95_ms": 495.05799999860756,
+          "decisions_s": 2.88103936269665
+        },
+        {
+          "run": 1,
+          "warmup": false,
+          "profile_sha256": "3e970f4eba70df08f6203b1f825de6daaf29b785f90dd131648ea56c372f421b",
+          "p50_ms": 326.41904999945837,
+          "p95_ms": 400.94110000063665,
+          "decisions_s": 3.2100597385450818
+        },
+        {
+          "run": 2,
+          "warmup": false,
+          "profile_sha256": "a1ae7bc938e14cad073daeb200acab9d858eb446d5e7500efb7b29d18c06699e",
+          "p50_ms": 334.210200000598,
+          "p95_ms": 498.9564000006794,
+          "decisions_s": 2.9887555589962873
+        },
+        {
+          "run": 3,
+          "warmup": false,
+          "profile_sha256": "c57c9d31571d152bd226cceeeff2abbcf16a9182a2a5c08311b1f3e72fa3919c",
+          "p50_ms": 336.8492999998125,
+          "p95_ms": 422.7178000001004,
+          "decisions_s": 3.0069987131734064
+        }
+      ],
+      "median": {
+        "p50_ms": 334.210200000598,
+        "p95_ms": 422.7178000001004,
+        "decisions_s": 3.0069987131734064
+      },
+      "accuracy": {
+        "routing-de": {
+          "correct": 30,
+          "count": 64,
+          "brier": 0.68873225453125
+        },
+        "ticket-de": {
+          "correct": 40,
+          "count": 50,
+          "brier": 0.3435429862
+        },
+        "ticket-en": {
+          "correct": 14,
+          "count": 16,
+          "brier": 0.15355116375
+        }
+      }
+    }
+  }
+}

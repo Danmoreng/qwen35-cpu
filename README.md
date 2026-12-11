@@ -13,7 +13,7 @@ or AVX-512 kernels at runtime on supported CPUs.
 - **Local chat and tools.** Connect a chat client through OpenAI-compatible Chat Completions or Anthropic Messages for streaming text, constrained JSON and tool calls. Current source also supports OpenAI Responses and offline JSONL batches. [API and supported fields](docs/server.md)
 - **Concurrent requests.** The C++ engine batches decode across active requests. Exact-prefix caching reuses work when requests share a system prompt or conversation history. [Embedding and scheduling](docs/cpu-engine-api.md)
 - **Larger models and fine-tunes.** Pack 2B or 4B text weights in H128/Q4-G32-DOT4 format. The 4B profile supports optional multi-token prediction (MTP) for speculative decoding. Fine-tunes can expose classification or decision endpoints. [Packing guide](docs/quantization.md) · [4B agent benchmarks](docs/benchmarks/qwen35-4b-pi-agent.md) · [Fine-tune guide](docs/finetunes.md)
-- **Browser decisions.** Try the separate qev-0.8b fine-tune running on your own CPU via WebAssembly. [Live playground](https://huggingface.co/spaces/danmoreng/qev-0.8b-cpu-playground)
+- **Decisions.** Rank options, route tickets or assign scores with the [466 MB Qev Native Q4 model](https://huggingface.co/danmoreng/qev-0.8b-Native-Q4) and the [System One API](docs/server.md#qev-decision-api). [Compare both Qev checkpoints](docs/benchmarks/qev-native-q4-2026-12-12.md) or try the separate [WebAssembly playground](https://huggingface.co/spaces/danmoreng/qev-0.8b-cpu-playground).
 
 ## Download and run
 

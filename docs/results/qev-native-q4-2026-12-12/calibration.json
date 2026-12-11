@@ -1,0 +1,240 @@
+{
+  "format": "q35h",
+  "recipe": "H128/Q4-G32-DOT4",
+  "quantizer": "IQ4_NL",
+  "importance_note": "The historical activation-weighted-mse16 label in the calibration sidecar names the diagonal importance estimator. The packer applies those weights to IQ4_NL.",
+  "base_model": "labqoat/qev-0.8b",
+  "source_revision": "6334efd2d556cad22a3040049efb2887a60e7fb2",
+  "source_safetensors_sha256": "d33a719c0eedc34a530879e3840ddf0a0769b5060a987aed24e84e1170b8beb5",
+  "runtime_files_sha256": {
+    "config.json": "d9ab6f1698a46bbf04895d171fa0666816745e0d7209b9493d44d3df0caa1b5f",
+    "tokenizer.json": "466f27fefa1f44a7bb82cb1b42163c761e01dc6f7f51fc4f3d0a499a5a9b4249",
+    "tokenizer_config.json": "e611fbccc7c29ef3b1cafb1cb7ea548d189968632901d678fd62be68c47885de",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "qev_config.json": "5260608d19e1d02c7a59d7ee0351ab4a5d57cf40154132e3122eb9b147f6adb7",
+    "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+  },
+  "artifact_sha256": "e2c5ebf64b16ab943af1398e394cc429dd02c91fe3e0e6f1125f94d0230fa75c",
+  "artifact_bytes": 466156736,
+  "text_only": true,
+  "inventory": {
+    "tensor_bytes": 466124032,
+    "fp32": 133,
+    "Q8_0": 48,
+    "IQ4_NL_H128": 67,
+    "q8_by_projection": {
+      "linear_attn.in_proj_ba": 18,
+      "linear_attn.out_proj": 18,
+      "self_attn.qkv_proj": 6,
+      "self_attn.o_proj": 6
+    }
+  },
+  "calibration_requests": 1280,
+  "calibration_tokens": 283406,
+  "original_inputs": {
+    "seed": 20261021,
+    "independent_train_inputs": true,
+    "evaluation_labels_used": false,
+    "groups": {
+      "banking": 128,
+      "boolq": 256,
+      "paws": 128,
+      "injection": 128,
+      "policy": 128,
+      "spatial": 128,
+      "preference": 128
+    },
+    "requests": 1024,
+    "tokens": 252138,
+    "first_256_tokens": 63800,
+    "overlap_screen": "normalized exact state and shared 16-word state shingles",
+    "rejected": {
+      "boolq/duplicate": 2,
+      "preference/evaluation_overlap": 3,
+      "preference/over_2048_tokens": 3
+    },
+    "source_files": {
+      "banking-categories.json": "53261da888122daf2d120d925458631d9619e15d82e56052e7a42e535ce32b63",
+      "banking-train.csv": "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b",
+      "deepset--prompt-injections.parquet": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+      "google--boolq.parquet": "4f028e992c0bd4df30b9f056f4946b64f5c23028034ff0ed5ea467d8538cc623",
+      "google-research-datasets--paws.parquet": "8dc9ad3e5f30ad9a86b290fe236d528ef23a5751fec9a35d99cbacf68ba277cf",
+      "ultrafeedback-train.parquet": "0f951ca4502001d31f3e4c70716ae51d20e4ce4f847d12b6a6695a40d4d353a8"
+    },
+    "licenses_by_group": {
+      "banking": "CC-BY-4.0",
+      "boolq": "CC-BY-SA-3.0",
+      "paws": "Apache-2.0",
+      "injection": "Apache-2.0",
+      "policy": "CC0-1.0 (locally generated)",
+      "spatial": "CC0-1.0 (locally generated)",
+      "preference": "MIT"
+    },
+    "ordered_digest_list_sha256": "46d61946018b1d0743f732bd2b639c842ec5c3fadc4c72ba76b26a8fdc12654c"
+  },
+  "additional_inputs": {
+    "seed": 20261211,
+    "independent_train_inputs": true,
+    "evaluation_labels_used": false,
+    "groups": {
+      "guest_de": 64,
+      "capacity_de": 32,
+      "courses_de": 32,
+      "tools_de": 64,
+      "tools_en": 64
+    },
+    "requests": 256,
+    "tokens": 31268,
+    "max_tokens": 206,
+    "licenses_by_group": {
+      "guest_de": "CC0-1.0 (locally generated)",
+      "capacity_de": "CC0-1.0 (locally generated)",
+      "tools_de": "CC0-1.0 (locally generated)",
+      "courses_de": "CC0-1.0 (locally generated)",
+      "tools_en": "CC0-1.0 (locally generated)"
+    },
+    "ordered_digest_list_sha256": "e5a0f732fc692cbdb1a97c25066865e89c41451f4d6eac58587e533605501af0"
+  },
+  "training_sources": [
+    {
+      "provider": "Hugging Face",
+      "repository": "google/boolq",
+      "revision": "35b264d03638db9f4ce671b711558bf7ff0f80d5"
+    },
+    {
+      "provider": "Hugging Face",
+      "repository": "google-research-datasets/paws",
+      "revision": "161ece9501cf0a11f3e48bd356eaa82de46d6a09"
+    },
+    {
+      "provider": "Hugging Face",
+      "repository": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd"
+    },
+    {
+      "provider": "Hugging Face",
+      "repository": "HuggingFaceH4/ultrafeedback_binarized",
+      "revision": "3949bf5f8c17c394422ccfab0c31ea9c20bdeb85"
+    },
+    {
+      "provider": "GitHub",
+      "repository": "PolyAI-LDN/task-specific-datasets",
+      "revision": "57ec275d8078af65b7731c2a98be812d844a6d6b",
+      "purpose": "Banking77 train.csv and categories.json"
+    }
+  ],
+  "overlap_check": {
+    "digest": "SHA-256 of each complete token sequence as comma-separated ASCII decimal integers, no spaces or trailing newline",
+    "exact_prompt_overlaps": {
+      "train/supplement": 0,
+      "train/jev": 0,
+      "train/when2call": 0,
+      "train/local": 0,
+      "supplement/jev": 0,
+      "supplement/when2call": 0,
+      "supplement/local": 0
+    },
+    "state_checks": [
+      {
+        "inputs": 130,
+        "distinct_states": 130,
+        "source_name": "local",
+        "train": {
+          "exact_token_states": 0,
+          "normalized_states": 0,
+          "shared_16_word_shingles": 0
+        },
+        "supplement": {
+          "exact_token_states": 0,
+          "normalized_states": 0,
+          "shared_16_word_shingles": 0
+        }
+      },
+      {
+        "inputs": 3652,
+        "distinct_states": 3629,
+        "source_name": "when2call",
+        "train": {
+          "exact_token_states": 0,
+          "normalized_states": 0,
+          "shared_16_word_shingles": 0
+        },
+        "supplement": {
+          "exact_token_states": 0,
+          "normalized_states": 0,
+          "shared_16_word_shingles": 0
+        }
+      },
+      {
+        "inputs": 10168,
+        "distinct_states": 10074,
+        "source_name": "jev",
+        "train": {
+          "exact_token_states": 0,
+          "normalized_states": 0,
+          "shared_16_word_shingles": 0
+        },
+        "supplement": {
+          "exact_token_states": 0,
+          "normalized_states": 0,
+          "shared_16_word_shingles": 0
+        }
+      }
+    ]
+  },
+  "teacher": {
+    "implementation": "Offline PyTorch Qev text forward with BF16 source weights expanded to FP32",
+    "torch": "2.10.0+cu128",
+    "device": "cuda",
+    "tf32": false,
+    "precision": "FP32",
+    "moments": "FP64, complete per-block second moment, H128 body, identity answer-only head",
+    "batch": 16,
+    "max_batch_tokens": 4096,
+    "sampling": "MT19937-64 reservoir, seed 1234",
+    "sample_cap": 256,
+    "body_samples": 192508,
+    "head_samples": 1280,
+    "script_sha256": "b2aa8b1434cba352dd8fdb4bfa56e7eedca011d6177d8a02396590e2a19acf45",
+    "projections": 187,
+    "parity_check": {
+      "reference": "Transformers Qwen3_5TextModel FP32 on CPU, revision 5cf79514dcc6231f5a53c74def7d6847c5aea78c",
+      "items": 2,
+      "option_logits": 510,
+      "top_matches": 2,
+      "max_abs_logit_difference": 1.2398e-05
+    }
+  },
+  "fitting": {
+    "head": "H128, tied, answer position only",
+    "damping": 0.03,
+    "head_damping": 0.003,
+    "refinement": "scales",
+    "script_sha256": "ee773db4e526e9641e881c6f96f98d53b5e717f0e2ce1efd36eade8bde4d55b1",
+    "tables": 374,
+    "ordered_table_hashes_sha256": "9def8fe7976f15c56a9d63b253340404bcf7a5d6f875a4f9b82fbb1ef8d6fce4",
+    "capture_manifest_sha256": "83e0d38aae38a7264feb318b291d1e5e118ecab192b8ea289befd5cd1acb0dab"
+  },
+  "packer": {
+    "engine_revision": "8f60486a67f988772275ca6433f3f67a47c34adc",
+    "binary_sha256": "17bccbd0e4a26d4f9d98d25df8b716a785ff880fce2da8c180234f0f9f8dec45",
+    "flags": [
+      "--quantizer",
+      "iq4nl",
+      "--covariance-refinement",
+      "scales",
+      "--head-basis",
+      "h128",
+      "--q8-gates",
+      "--q8-match",
+      "linear_attn.out_proj,self_attn.o_proj,self_attn.qkv_proj"
+    ]
+  },
+  "packer_sidecar_sha256": {
+    "quantization": "207741f866b961cf1e417ece11fc24c3b382247573f5ad0710e3266c0ea4fe54",
+    "calibration": "b1b5c52a38a156f8da3e9c8b0e33d7dbb191dc246ac965f36501b822b28b5872",
+    "covariance": "0f79f64ac1a81a44115ce7dfe9839e3d38e0d95cc500e3dea7028c66cc202c27",
+    "precision": "f96ddbb4ead7e7b031831f9d84e055270bdb80d3e0025f9e85d525aa5b3edcfb"
+  }
+}

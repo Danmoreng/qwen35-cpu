@@ -22,6 +22,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 
 ## Benchmarks and model cards
 
+- [Qev Native Q4](benchmarks/qev-native-q4-2026-12-12.md) compares the 466 MB and 425 MB checkpoints on ticket and tool routing, abstention and serial HTTP requests.
 - [qev CPU serving profiles and AVX2 kernel trials](benchmarks/decision-tuning-9955hx3d.md) covers short decisions, concurrent routing and two DOT4 prototypes.
 - [Native Q4 prefill on the Ryzen 9 9955HX3D](benchmarks/native-q4-prefill-2026-12-02.md) compares the optimized build with the release and ik_llama.cpp, including decode and logit parity.
 - [Native Q4 on the Ryzen 9 9955HX3D](benchmarks/native-q4-2026-12-02.md) compares the 466 MB release with similar-size GGUFs and Unsloth Q4_K_M across three engines.

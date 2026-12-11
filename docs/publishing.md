@@ -39,7 +39,27 @@ weights remain available by revision.
 
 ## CI and releases
 
-### qev decision package
+### Qev Native Q4 decision package
+
+The [466 MB checkpoint](benchmarks/qev-native-q4-2026-12-12.md) has its own
+repository and checksum. Use the original Qev BF16 model and six text runtime
+files in `$QEV_DIR` with the evaluated artifact and four adjacent packer sidecars.
+The [calibration record](results/qev-native-q4-2026-12-12/calibration.json)
+pins their hashes, including the license file.
+
+```sh
+python scripts/prepare-qev-hf-package.py --variant native-q4 --source "$QEV_DIR" \
+  --artifact "$QEV_NATIVE_Q4" --license-file "$MODEL_LICENSE" --output dist/qev-native
+```
+
+Test the prepared directory with the native server before uploading it to
+`danmoreng/qev-0.8b-Native-Q4`. Use `scripts/upload-hf-package.py` with
+`--update` for an existing repository. The uploader checks each Qev model
+against its own destination. Pin the verified revision in
+`scripts/qev_releases.py`. Check a fresh download using
+`scripts/download-qev-model.py --variant native-q4`.
+
+### Original 425 MB Qev decision package
 
 The qev fine-tune has its own repository and fixed evaluated artifact. Prepare it
 with `scripts/prepare-qev-hf-package.py`, passing its source directory,

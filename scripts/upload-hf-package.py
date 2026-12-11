@@ -5,6 +5,8 @@ import hashlib
 from pathlib import Path
 from huggingface_hub import HfApi, ModelCard
 
+from qev_releases import RELEASES, validate_candidate
+
 p = argparse.ArgumentParser()
 p.add_argument('--folder', type=Path, required=True)
 p.add_argument('--repo', required=True)
@@ -23,9 +25,9 @@ if (args.folder / 'qev_config.json').is_file():
     expected.add('qev_config.json')
     import json
     provenance = json.loads((args.folder / 'quantization.json').read_text())
-    if provenance.get('base_model') != 'labqoat/qev-0.8b' or provenance.get('artifact_sha256') != \
-        'e7d61e7b191de6c2afb8663e8a1f8c5f4d52315e9492db7a690708d744f8dc69':
-        raise ValueError('Unexpected qev release candidate')
+    validate_candidate(args.repo, provenance)
+elif any(args.repo.lower() == release.repository.lower() for release in RELEASES.values()):
+    raise ValueError('The selected Qev repository requires a decision package')
 if {x.name for x in args.folder.iterdir()} != expected | {'SHA256SUMS'}:
     raise ValueError('Package contains unexpected or missing files')
 manifest = {}
