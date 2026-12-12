@@ -1,0 +1,61 @@
+#include "server_batch_tuning.h"
+#include <iostream>
+
+using namespace qwen35x::server;
+
+int main() try {
+  require(resolve_profile("auto", false) == "latency" && resolve_profile("auto", true) == "decision",
+          "Automatic profile does not match model");
+  for (const auto *invalid : {"unknown", "decision"}) {
+    bool rejected = false;
+    try { resolve_profile(invalid, false); } catch (const std::runtime_error &) { rejected = true; }
+    require(rejected, "Invalid profile accepted");
+  }
+  auto topo = topology::rank(4, "model", {{{0, 1}, 0}, {{2, 3}, 0}}, {});
+  const auto choices = thread_choices(topo, 4, 0);
+  require(choices.front().placement.cpus == std::vector<unsigned>{0, 2} &&
+          choices.back().placement.cpus.size() == 4, "Physical placement must precede SMT");
+  const auto manual = thread_choices(topo, 4, 3);
+  require(manual.size() == 1 && manual.front().placement.cpus.empty() && manual.front().threads == 3,
+          "Explicit thread count must keep OS placement");
+  const ProbeWorkload chat{{}, false, 48, 5};
+  auto request = chat.request(0, chat.prompt);
+  require(request.sampling.temperature == 1 && request.sampling.top_p == 1 && !request.sampling.top_k &&
+          request.sampling.seed < 0 && request.sampling.repetition_penalty == 1 &&
+          request.prompt_tokens.size() == 48 && request.max_new_tokens == 5, "Incorrect chat workload");
+  const std::int32_t ids[] = {101, 102, 103, 104};
+  const ProbeWorkload qev{ids, true, 74, 1};
+  request = qev.request(1, qev.prompt);
+  require(request.selected_logit_tokens.size() == 3 && request.selected_logits_callback &&
+          request.forced_output_tokens.size() == 1 && request.prompt_tokens.size() == 74, "Incorrect Qev workload");
+
+  BatchTuning actual, original;
+  require(!actual.cacheable(false), "A skipped sweep has no calibration");
+  actual.probes.push_back({{"phase", "width"}});
+  require(!actual.cacheable(true) && actual.cacheable(false), "Unmeasured thread choice cached");
+  original.choice = choices.front();
+  original.width = 2;
+  original.prefill_requests = 2;
+  original.prefill_chunk = 128;
+  original.probes.push_back({{"phase", "threads"}});
+  require(original.cacheable(true), "Completed thread calibration was discarded");
+  auto saved = original.selection();
+  require(restore_selection(actual, saved, choices, 4, 0, true, true) &&
+          original.selection() == actual.selection(), "Valid cache was rejected");
+  require(!restore_selection(actual, saved, choices, 1, 0, true, true), "Exceeded current memory budget");
+  require(!restore_selection(actual, saved, manual, 4, 0, true, true), "Changed thread override");
+  require(!restore_selection(actual, saved, choices, 4, 1, true, true), "Changed width override");
+  actual = BatchTuning{};
+  require(!restore_selection(actual, saved, choices, 4, 0, false, false), "Changed prefill override");
+  saved["placement"]["cpus"] = {0, 8};
+  require(!restore_selection(actual, saved, choices, 4, 0, true, true), "Disallowed CPU in cache");
+  for (const auto &bad : {Json(3), Json(1.5), Json("two"), Json(-1), Json(nullptr)}) {
+    saved = original.selection();
+    saved["batch_width"] = bad;
+    require(!restore_selection(actual, saved, choices, 4, 0, true, true), "Invalid cached batch width");
+  }
+  return 0;
+} catch (const std::exception &error) {
+  std::cerr << error.what() << '\n';
+  return 1;
+}

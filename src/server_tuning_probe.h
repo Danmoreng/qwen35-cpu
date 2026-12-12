@@ -1,0 +1,131 @@
+#pragma once
+#include "server_cpu_topology.h"
+#include <array>
+#include <chrono>
+#include <optional>
+
+namespace qwen35x::server {
+struct ThreadChoice {
+  int threads;
+  CpuPlacement placement;
+};
+
+inline bool bind_workers(CpuEngine &engine, const CpuPlacement &placement) {
+  return placement.cpus.empty() || engine.initialize_workers([](const void *context) noexcept {
+    return bind_current_cpu_set(static_cast<const CpuPlacement *>(context)->cpus);
+  }, &placement);
+}
+
+// A thread count alone is ambiguous on a machine with SMT or multiple LLCs.
+// Keep a scheduler-managed candidate and a smaller alternative for machines
+// with just one cache domain or an externally restricted affinity mask.
+inline std::vector<ThreadChoice> thread_choices(const CpuTopology &topology, unsigned cap, int fixed) {
+  if (fixed) return {{fixed, {"system", {}}}};
+  std::vector<ThreadChoice> choices;
+  for (const auto &p : topology.candidates) {
+    if (p.name == "logical") continue;
+    if (choices.size() == 5) break;
+    choices.push_back({static_cast<int>(p.cpus.size()), p});
+  }
+  const int count = static_cast<int>(std::min(cap, topology.physical ? topology.physical : 8u));
+  if (count > 2) choices.push_back({count / 2, {"system", {}}});
+  choices.push_back({count, {"system", {}}});
+  // An all-SMT executor can spend most of a short calibration waiting at
+  // barriers. Try it last, after giving physical and OS placement a chance.
+  for (const auto &p : topology.candidates)
+    if (p.name == "logical") choices.push_back({static_cast<int>(p.cpus.size()), p});
+  if (!topology.physical && cap > static_cast<unsigned>(count))
+    choices.push_back({static_cast<int>(cap), {"system", {}}});
+  return choices;
+}
+
+using TuneClock = std::chrono::steady_clock;
+struct ProbeWorkload {
+  std::span<const std::int32_t> options;
+  bool selected;
+  std::size_t prompt, outputs;
+  CpuRequestSpec request(std::size_t row, std::size_t length) const {
+    CpuRequestSpec spec;
+    constexpr std::array<int, 8> sample{785, 2747, 315, 279, 3170, 1495, 374, 220};
+    for (std::size_t i = 0; i < length; ++i) spec.prompt_tokens.push_back(sample[(i + row) % sample.size()]);
+    spec.max_new_tokens = outputs;
+    // Match /v1/chat/completions, including its unrestricted sampling path.
+    spec.sampling = SamplingOptions{1.0F, 1.0F, 0, 1.0F, -1};
+    if (!options.empty()) {
+      spec.forced_output_tokens = {options.front()};
+      if (selected) {
+        spec.selected_logit_tokens.assign(options.begin(), options.begin() + std::min<std::size_t>(3, options.size()));
+        spec.selected_logits_callback = [](void *, std::size_t, std::int32_t, const float *, std::size_t,
+                                           std::string &) { return true; };
+      }
+    }
+    return spec;
+  }
+};
+
+struct ProbeResult {
+  double rate;
+  Json record;
+};
+
+// Measure one complete request group through the same admission, prefill,
+// sampling and decode scheduler as the server. Never time a partial window.
+inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuModel> &model,
+    CpuEngineConfig cfg, const ThreadChoice &choice, const ProbeWorkload &work,
+    std::size_t width, TuneClock::time_point deadline) {
+  if (TuneClock::now() >= deadline) return std::nullopt;
+  CpuAffinity owner(choice.placement.cpus);
+  if (!owner.applied()) return std::nullopt;
+  cfg.threads = choice.threads;
+  std::string error;
+  auto engine = CpuEngine::create(model, cfg, error);
+  // Large pools can exceed OS thread quotas even when a smaller one works.
+  // The chosen serving configuration is checked separately at startup.
+  if (!engine || !bind_workers(*engine, choice.placement)) return std::nullopt;
+  std::vector<CpuRequestSpec> requests;
+  for (std::size_t row = 0; row < width; ++row) requests.push_back(work.request(row, work.prompt));
+  std::array<double, 3> samples{};
+  CpuEngineStats warm;
+  for (int pass = -1; pass < 3; ++pass) {
+    const auto start = TuneClock::now();
+    if (start >= deadline) return std::nullopt;
+    std::vector<CpuRequestId> ids;
+    for (const auto &spec : requests) {
+      auto id = engine->submit(spec, error);
+      if (!id) throw std::runtime_error(error);
+      ids.push_back(id);
+    }
+    std::size_t remaining = ids.size();
+    while (remaining) {
+      // The soft deadline can overrun by one non-interruptible scheduler step.
+      if (TuneClock::now() >= deadline) return std::nullopt;
+      bool progressed = false;
+      if (!engine->step(progressed, error)) throw std::runtime_error(error);
+      if (!progressed) throw std::runtime_error("Tuning scheduler stalled");
+      for (auto &id : ids) {
+        if (!id) continue;
+        CpuRequestResult result;
+        if (!engine->result(id, result)) throw std::runtime_error("Missing tuning result");
+        if (result.status == CpuRequestStatus::failed) throw std::runtime_error(result.error);
+        if (result.status != CpuRequestStatus::complete) continue;
+        if (result.generated_tokens != work.outputs || !engine->release(id))
+          throw std::runtime_error("Incomplete tuning request");
+        id = 0;
+        --remaining;
+      }
+    }
+    const auto seconds = std::chrono::duration<double>(TuneClock::now() - start).count();
+    if (pass < 0) warm = engine->stats();
+    else samples[pass] = width * work.outputs / std::max(seconds, 1e-9);
+  }
+  std::sort(samples.begin(), samples.end());
+  const auto stats = engine->stats();
+  return ProbeResult{samples[1], {{"threads", choice.threads}, {"placement", choice.placement.name},
+      {"width", width}, {"prompt_tokens", work.prompt}, {"outputs", work.outputs},
+      {"prefill_requests", cfg.max_prefill_requests}, {"chunk", cfg.prefill_chunk_size},
+      {"positions_per_second", samples[1]}, {"min_positions_per_second", samples.front()},
+      {"max_positions_per_second", samples.back()}, {"median_group_ms", width * work.outputs * 1000.0 / samples[1]},
+      {"shared_prefill_ticks", stats.shared_prefill_ticks - warm.shared_prefill_ticks},
+      {"batch_ticks", stats.batch_ticks - warm.batch_ticks}}};
+}
+} // namespace qwen35x::server

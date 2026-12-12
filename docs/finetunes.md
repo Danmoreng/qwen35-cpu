@@ -113,7 +113,7 @@ full projection for comparison. Multi-token candidates need sequence scoring.
 
 ## Shared prefill for short decisions
 
-`--prefill-requests N` (1–8, default 1) lets the scheduler combine already
+`--prefill-requests N` (1–8, default 1 except for [automatic Qev tuning](server.md#automatic-cpu-selection)) lets the scheduler combine already
 available selected-readout requests with at most 128 uncached tokens remaining
 each. It adds no deliberate waiting period. It batches input projections for attention and the MLP projections across
 request chunks. Attention, convolution and DeltaNet still read and update each

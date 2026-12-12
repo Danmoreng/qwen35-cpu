@@ -442,7 +442,7 @@ class Service {
   }
 public:
   Service(const CpuLoadOptions &load, CpuEngineConfig &config, bool auto_decision_head, bool automatic_prefix,
-          std::size_t fixed_width, bool tune_chunk, const server::VisionOptions &vision)
+          std::size_t fixed_width, const server::TuningOptions &tune, const server::VisionOptions &vision)
       : max_context_(config.max_context), automatic_prefix_(automatic_prefix),
         prefix_budget_(config.max_prefix_bytes), mtp_enabled_(!load.mtp_weights_path.empty()) {
     std::string error;
@@ -477,14 +477,30 @@ public:
     if (decision_) model_name = "qev-0.8b-H128-Q4-G32-DOT4";
     selected_decision_head_ = auto_decision_head && model->supports_selected_logits();
     if (decision_) std::cout << "System One readout: " << (selected_decision_head_ ? "selected" : "full") << '\n';
-    tuning_ = server::tune_batches(model, config, fixed_width, decision_ ? std::span<const std::int32_t>(decision_->ids) : std::span<const std::int32_t>{}, selected_decision_head_, tune_chunk);
+    tuning_ = server::tune_batches(model, config, load, tune, fixed_width,
+        decision_ ? std::span<const std::int32_t>(decision_->ids) : std::span<const std::int32_t>{},
+        selected_decision_head_);
     engine_ = CpuEngine::create(model, config, error);
     if (!engine_) throw std::runtime_error(error);
+    if (!server::bind_workers(*engine_, tuning_.choice.placement)) {
+      // Discard a partially bound executor. Keep the chosen thread count.
+      engine_.reset();
+      tuning_.placement_failed = true;
+      tuning_.choice.placement = {"system", {}};
+      engine_ = CpuEngine::create(model, config, error);
+      if (!engine_) throw std::runtime_error(error);
+    }
     cache_snapshot_ = cache_stats();
 #ifdef QWEN35_BUILD_SERVER_VISION
     if (encoder_) image_worker_ = std::jthread([this](std::stop_token stop) { encode_images(stop); });
 #endif
-    worker_ = std::thread([this] { run(); });
+    std::promise<bool> started;
+    auto ready = started.get_future();
+    worker_ = std::thread([this, started = std::move(started)]() mutable {
+      started.set_value(server::bind_current_cpu_set(tuning_.choice.placement.cpus));
+      run();
+    });
+    if (!ready.get()) tuning_.placement_failed = true;
   }
   ~Service() {
 #ifdef QWEN35_BUILD_SERVER_VISION
@@ -536,7 +552,8 @@ int main(int argc, char **argv) try {
   std::string host = "127.0.0.1";
   std::string decision_encoding = "joint";
   server::VisionOptions vision;
-  bool auto_decision_head = true, automatic_prefix = true, tune_chunk = false;
+  bool auto_decision_head = true, automatic_prefix = true;
+  server::TuningOptions tune;
   int port = 8080;
   for (int i = 1; i < argc; ++i) {
     const std::string key = argv[i];
@@ -548,10 +565,12 @@ int main(int argc, char **argv) try {
         "[--vision-sidecar FILE] [--vision-threads N] [--vision-weights expand-q8|stored] (vision build)\n"
         "[--prefill-requests 1..8] [--decision-head auto|full] [--prefill-chunk auto|N] (auto probes short qev decisions; default adaptive)\n"
         "[--prefix-cache auto|off] [--prefix-cache-mib 256]\n"
+        "[--tune-profile auto|latency|throughput|decision] [--tune-budget-ms 6000] [--tune-cache off|DIR] [--retune]\n"
         "GET /health, GET /v1/models, GET /v1/cache, POST /v1/responses (stored response subresources available)\n"
         "POST /v1/completions, POST /v1/chat/completions, POST /v1/classify, POST /v1/systemone\nPOST /v1/messages, POST /v1/messages/count_tokens\n";
       return 0;
     }
+    if (key == "--retune") { tune.refresh = true; continue; }
     if (++i == argc) throw std::runtime_error("Missing value: " + key);
     const std::string value = argv[i];
     auto number = [&]() {
@@ -564,6 +583,9 @@ int main(int argc, char **argv) try {
     else if (key == "--mtp-weights") load.mtp_weights_path = value;
     else if (key == "--mtp-depth") config.mtp_max_tokens = number();
     else if (key == "--threads") config.threads = value == "auto" ? 0 : number();
+    else if (key == "--tune-profile") tune.profile = value;
+    else if (key == "--tune-budget-ms") tune.budget_ms = number();
+    else if (key == "--tune-cache") tune.cache_dir = value == "off" ? "" : value;
     else if (key == "--vision-sidecar") vision.sidecar = value;
     else if (key == "--vision-threads") {
       vision.threads = number();
@@ -595,14 +617,19 @@ int main(int argc, char **argv) try {
       if (value != "auto" && value != "full") throw std::runtime_error("Invalid decision head");
       auto_decision_head = value == "auto";
     }
-    else if (key == "--prefill-requests") config.max_prefill_requests = number();
+    else if (key == "--prefill-requests") {
+      tune.fixed_prefill = true;
+      config.max_prefill_requests = number();
+      if (config.max_prefill_requests > 8) throw std::runtime_error("Prefill requests must be <=8");
+    }
     else if (key == "--prefill-chunk") {
-      tune_chunk = value == "auto";
-      config.prefill_chunk_size = tune_chunk ? 0 : number();
+      tune.tune_chunk = value == "auto";
+      config.prefill_chunk_size = tune.tune_chunk ? 0 : number();
       if (config.prefill_chunk_size > 2048) throw std::runtime_error("Prefill chunk must be <=2048");
     }
     else if (key == "--max-context") config.max_context = number();
     else if (key == "--residents") {
+      tune.fixed_residents = true;
       config.max_resident_requests = number();
       if (config.max_resident_requests > 64) throw std::runtime_error("Residents must be <=64");
       config.max_decode_batch_size = config.max_resident_requests;
@@ -615,7 +642,7 @@ int main(int argc, char **argv) try {
     throw std::runtime_error("Set QWEN35_API_KEY before binding a non-loopback interface");
   if (batch_width > config.max_resident_requests) throw std::runtime_error("--batch-width exceeds --residents");
   server::load_chat_template(load.model_dir);
-  Service service(load, config, auto_decision_head, automatic_prefix, batch_width, tune_chunk, vision);
+  Service service(load, config, auto_decision_head, automatic_prefix, batch_width, tune, vision);
   BatchService batches(service, batch_db, config.max_context, service.batch_tuning().width, decision_encoding);
   server::ResponseStore responses;
   httplib::Server http;

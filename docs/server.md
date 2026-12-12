@@ -170,9 +170,59 @@ The local limits are 4 MiB and 4096 rows per input file, 256 KiB per line, 32 Mi
 
 ### Automatic CPU selection
 
-The default `--threads auto --batch-width auto` probes the loaded model before listening. It measures short greedy decode batches, or prompt processing with the selected decision readout on qev when enabled. The server tests a shortlist of thread counts and widths up to the resident limit, 16 rows and a memory-headroom estimate. Linux uses process affinity and available cgroup v2 CPU quotas. Windows uses process affinity when available. Each candidate receives a warmup and three measurement windows. The probe selects by median throughput, first comparing thread counts and then widths with those threads. Output length, prompt length, sampling mode and concurrent load can change the best setting.
+With the default `--threads auto --batch-width auto`, the server calibrates the
+loaded model before listening. It submits synthetic requests together through
+the serving scheduler. The probes include admission, prompt processing and
+sampling. They never use client data.
 
-`GET /v1/batch-config` reports detected CPU capacity, chosen inference threads, simultaneous batch rows and the measured candidates. Use `--threads N --batch-width N` to skip the thread and width probes. The width must fit `--residents`. The server shares one inference executor across batch and interactive work.
+| `--tune-profile` | Thread selection workload |
+|---|---|
+| `auto` (default) | `decision` for Qev, `latency` otherwise |
+| `latency` | One chat with 48 prompt tokens and five outputs using the standard unrestricted sampler, or one short decision on Qev |
+| `throughput` | Two concurrent requests when the width and memory limits permit, using short decisions on Qev |
+| `decision` | One 173-token ticket using the configured Qev readout. Requires a Qev model |
+
+Prompt and output lengths shrink for small contexts. Offline batch width is
+selected separately, with powers of two up to 16 and the resident limit.
+Qev uses 74-token prompts for the width comparison so eligible requests can
+share prefill. Each completed candidate has one warmup and three measured
+windows. A challenger needs over 3% higher median throughput to displace the
+current choice. The `positions_per_second` field counts generated positions
+per second including prefill, or decisions per second on Qev.
+
+The default `--tune-budget-ms 6000` is a soft startup budget for calibration.
+An in-flight scheduler step can finish after the deadline. The server drops
+incomplete samples, limits slow candidates and reserves time for later probes.
+Small budgets can leave some choices untested. Without a completed comparison
+the server keeps its initial placement and a single offline row.
+
+Windows and Linux consider allowed physical cores, shared L3 caches, core
+classes where available, OS placement and SMT. Linux also checks cgroup v2
+quotas. Only the inference owner and its workers use the chosen CPU set.
+Windows leaves placement to the OS for multiple processor groups or explicit
+CPU sets. A numeric `--threads N` keeps OS placement. Adding `--batch-width N`
+skips both searches. The width must fit `--residents`.
+
+The server estimates memory from free RAM after loading weights. It reserves
+the prefix budget, shared scratch space and headroom, then estimates FP16 KV
+pages, recurrent state, RoPE tables and output buffers for independent full
+contexts. It uses this estimate to limit automatic resident count (default
+ceiling 16) and offline width. Explicit resident and batch settings take
+precedence. If even one full context may exceed the estimate, the automatic
+limit is one and calibration is skipped. This is a startup estimate, with
+no guarantee against later memory pressure.
+
+The server caches completed measurements under `%LOCALAPPDATA%/qwen35-cpu/tuning`
+on Windows and `$XDG_CACHE_HOME/qwen35-cpu/tuning` (default
+`~/.cache/qwen35-cpu/tuning`) on Linux. It checks executable and model file
+identities, topology, CPU allowance, current memory limits and configuration
+before reuse. Use `--tune-cache DIR` to select a directory, `--tune-cache off`
+for a fresh run without storage, or `--retune` to refresh a saved choice.
+Unreadable or stale entries trigger fresh calibration.
+
+`GET /v1/batch-config` reports the profile, placement, memory plan, effective
+settings, cache status and probes. On a cache hit, `elapsed_ms` covers the
+current lookup while probe results and budget flags describe the saved run.
 
 ## Streaming and stops
 
@@ -450,9 +500,10 @@ The selected schedule applies to that server instance. Omitting the flag uses
 the adaptive 64/128-token schedule. A numeric value from 1 to 2048 directly
 sets the chunk size.
 
-Multiple decision requests share one inference executor. The default processes
-one request's chunk per scheduler step. `--prefill-requests N` lets eligible
-selected-readout requests share matrix operations during prefill. Cache hits
+Multiple decision requests share one inference executor. With automatic batch
+width and a selected head, Qev tests sharing prefill for up to four ready
+requests. A fixed batch width leaves this at one by default. Set
+`--prefill-requests N` (1–8) to override sharing independently. Cache hits
 and the number of simultaneously ready requests affect how often this happens.
 See the [decision tuning measurements](benchmarks/decision-tuning-9955hx3d.md)
 for the single-request and concurrent profiles on the Ryzen 9 9955HX3D.

@@ -245,6 +245,20 @@ python tests/responses_sdk_test.py --base-url http://127.0.0.1:8080/v1
 
 Checks cover greedy chat parity, constrained sampling, typed SSE, function calls and results, input counting, history pagination, stored item references, deletion, background cancellation, replay, context truncation and rejection of unsupported capabilities.
 
+## Server tuning
+
+The server build registers model-free CTest coverage for topology, memory
+limits, cache handling and tuning policy. The optional HTTP check requires
+Python 3, a local Qwen3.5-0.8B Native Q4 directory and loopback access. Supply
+the optional Qev Native Q4 directory to also check shared decision prefill.
+
+```sh
+python tests/server_tuning_smoke.py --server build/qwen35_cpu_server --model-dir models/qwen3.5-0.8b --qev-model-dir models/qev-native
+```
+
+The test uses a temporary tuning cache and checks profile changes, cache reuse,
+manual overrides, seeded output parity and concurrent decisions.
+
 ## Batches SDK
 
 ```sh
