@@ -17,6 +17,10 @@ public:
   load(const ModelProfile &profile, const CpuLoadOptions &options,
        std::string &error);
   ~CpuModel();
+  // Read-only sizing inputs for admission planning after weights are loaded.
+  const ModelProfile &profile() const noexcept;
+  cpu::Q8_0Backend backend() const noexcept;
+  bool has_mtp_weights() const noexcept;
   const char* weight_format() const noexcept;
   const char* head_weight_format() const noexcept;
   // Whether the loaded output matrix supports the restricted option readout.
@@ -202,6 +206,9 @@ public:
   ~CpuEngine();
   CpuEngine(const CpuEngine &) = delete;
   CpuEngine &operator=(const CpuEngine &) = delete;
+  // Synchronously initialize each persistent executor worker once, excluding
+  // the calling thread. Discard the engine if any worker fails initialization.
+  bool initialize_workers(bool (*initialize)(const void *) noexcept, const void *context);
   // Synchronous Qwen3.5-0.8B image prefill probe with fresh KV and recurrent
   // state. The prompt includes one placeholder per projected row. Returns the
   // selected vocabulary logits at the final prompt position.

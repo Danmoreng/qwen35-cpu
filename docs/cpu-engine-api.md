@@ -5,6 +5,12 @@ single-owner `CpuEngine`. Independent engines may share a loaded model. Each
 engine owns one executor and scratch workspace; its methods are called serially.
 Callbacks run synchronously and must not reenter the engine.
 
+`CpuModel::profile()`, `backend()` and `has_mtp_weights()` expose the loaded
+layout and runtime capabilities for resource planning. After creation,
+`CpuEngine::initialize_workers()` can run a non-throwing callback concurrently
+on each persistent executor worker. Configure the owner thread separately.
+If initialization fails, discard that engine to avoid partially applied settings.
+
 ```cpp
 std::string error;
 qwen35x::CpuLoadOptions load;

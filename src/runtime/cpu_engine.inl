@@ -9,6 +9,9 @@ struct CpuModel::Impl {
 };
 CpuModel::CpuModel(std::shared_ptr<const Impl> impl) : impl_(std::move(impl)) {}
 CpuModel::~CpuModel() = default;
+const ModelProfile &CpuModel::profile() const noexcept { return impl_->profile; }
+cpu::Q8_0Backend CpuModel::backend() const noexcept { return impl_->backend; }
+bool CpuModel::has_mtp_weights() const noexcept { return impl_->mtp != nullptr; }
 bool CpuModel::supports_selected_logits() const noexcept {
   const auto &head = impl_->weights.embed_tokens;
   return head.is_q4_0() && head.q4_dot4 && !head.packed_q4_0_blocks.empty() &&
@@ -820,6 +823,23 @@ struct CpuEngine::Impl {
 
 CpuEngine::CpuEngine(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
 CpuEngine::~CpuEngine() = default;
+bool CpuEngine::initialize_workers(bool (*initialize)(const void *) noexcept, const void *context) {
+  if (!initialize) return false;
+  struct Init {
+    bool (*apply)(const void *) noexcept;
+    const void *context;
+    std::atomic<bool> ok{true};
+  } init{initialize, context};
+  auto &executor = *impl_->context->executor;
+  // The execution context uses a one-row threshold and static partitions.
+  // Exactly one row per participant, with row zero on the owner thread.
+  const auto status = executor.parallel_for_rows(executor.thread_count(),
+      [](void *p, std::size_t first, std::size_t) noexcept {
+        auto &job = *static_cast<Init *>(p);
+        if (first && !job.apply(job.context)) job.ok.store(false, std::memory_order_relaxed);
+      }, &init);
+  return status == cpu::CpuExecutorStatus::ok && init.ok.load(std::memory_order_relaxed);
+}
 std::unique_ptr<CpuEngine>
 CpuEngine::create(std::shared_ptr<const CpuModel> model,
                   const CpuEngineConfig &config, std::string &error) {
