@@ -22,9 +22,34 @@ void check(const std::vector<float> &scores, std::size_t k) {
     throw std::runtime_error("Candidate order differs at size " + std::to_string(scores.size()) +
                              ", k=" + std::to_string(k));
 }
+
+void check_full_distribution() {
+  const float masked = -std::numeric_limits<float>::infinity();
+  const auto check_draw = [](std::vector<float> scores, double draw, int expected) {
+    if (qwen35x::detail::sample_full_distribution(scores, draw) != expected)
+      throw std::runtime_error("Incorrect full-distribution draw");
+  };
+  check_draw({}, 0.0, -1);
+  check_draw({masked, masked}, 0.0, -1);
+  check_draw({masked, 1000, -1000, masked}, 0.0, 1);
+  check_draw({masked, 1000, -1000, masked}, 1.0, 1);
+  check_draw({masked, 4, masked, 4, masked}, 0.499, 1);
+  check_draw({masked, 4, masked, 4, masked}, 0.5, 3);
+
+  // The token probabilities in vocabulary order are 1/4, 0, 1/2 and 1/4.
+  for (int i = 0; i < 100; ++i)
+    check_draw({0, masked, std::log(2.0f), 0}, (i + 0.5) / 100, i < 25 ? 0 : i < 75 ? 2 : 3);
+
+  // A long tail of small weights must contribute even after a dominant token.
+  std::vector<float> scores(248320, -18.0f);
+  scores.front() = 0;
+  if (qwen35x::detail::sample_full_distribution(scores, 0.999) <= 0)
+    throw std::runtime_error("Lost probability mass in the vocabulary tail");
+}
 } // namespace
 
 int main() try {
+  check_full_distribution();
   std::mt19937 rng(123);
   const auto masked = -std::numeric_limits<float>::infinity();
   for (int n : {1, 2, 20, 21, 22, 65, 66, 257, 4096}) {

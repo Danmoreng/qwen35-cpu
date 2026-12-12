@@ -1,11 +1,38 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <numeric>
 #include <span>
 #include <vector>
 
 namespace qwen35x::detail {
+
+// For unrestricted, unseeded sampling the categorical draw can use vocabulary
+// order. Reuse the adjusted logits row for unnormalized softmax weights.
+inline int sample_full_distribution(std::span<float> scores, double draw) {
+  float maximum = -std::numeric_limits<float>::infinity();
+  for (float score : scores) maximum = std::max(maximum, score);
+  if (!std::isfinite(maximum)) return -1;
+
+  double total = 0;
+  for (float &score : scores) {
+    score = std::exp(score - maximum);
+    total += score;
+  }
+  if (!(total > 0)) return -1;
+
+  // Half-open intervals skip zero weights even at a draw of zero. Keep a
+  // rounded upper endpoint inside the distribution, ahead of any masked tail.
+  const double target = std::min(draw * total, std::nextafter(total, 0.0));
+  double cumulative = 0;
+  for (std::size_t i = 0; i < scores.size(); ++i) {
+    cumulative += scores[i];
+    if (target < cumulative) return static_cast<int>(i);
+  }
+  return -1;
+}
 
 // Scores must already include constraints, repetition penalties and temperature.
 // The original full selection also defines the ordering of ties for seeded draws.

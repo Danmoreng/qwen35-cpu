@@ -604,8 +604,19 @@ bool sample_token_from_logits(
   apply_repetition_penalty_inplace(logits, token_counts, sampling.repetition_penalty);
 
   const float inv_temp = 1.0f / sampling.temperature;
-  for (float & v : logits) {
-    v *= inv_temp;
+  if (inv_temp != 1.0f) {
+    for (float &v : logits) v *= inv_temp;
+  }
+
+  // Explicit seeds depend on the original descending candidate order.
+  if (sampling.seed < 0 && sampling.top_k == 0 && sampling.top_p == 1.0f) {
+    std::uniform_real_distribution<double> draw(0.0, 1.0);
+    out_token = detail::sample_full_distribution(logits, draw(rng));
+    if (out_token < 0) {
+      error_message = "Sampling requires finite logits for at least one unmasked token.";
+      return false;
+    }
+    return true;
   }
 
   auto candidate_ids = detail::sampling_candidates(logits, sampling.top_k);
