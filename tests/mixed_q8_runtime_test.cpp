@@ -42,7 +42,13 @@ bool normalized_gate_projection_matches() {
   std::string error;
   auto context = make_cpu_execution_context(2, error);
   if (!context) { std::cerr << error << '\n'; return false; }
-  for (std::size_t count : {32U, 33U, 36U, 31U}) {
+  TensorData packed_q8;
+  packed_q8.shape = {gate_rows, cols};
+  packed_q8.q8_0_backend = w.q8_0_backend;
+  packed_q8.packed_q8_0_weights.resize(gate_rows / 8 * blocks);
+  cpu::q8_dot4_pack_rows_8(w.q8_gate_blocks.data(), packed_q8.packed_q8_0_weights.data(),
+                           gate_rows, blocks);
+  auto check = [&](const TensorData &projection, std::size_t count, bool fused) {
     std::vector<float> input(count * cols), addend(input.size());
     for (std::size_t i = 0; i < input.size(); ++i) {
       input[i] = std::sin(static_cast<float>(i) * 0.113F) * 3.0F;
@@ -53,23 +59,51 @@ bool normalized_gate_projection_matches() {
       if (residual_norm) cpu::add_f32(input.data(), addend.data(), sum.data(), sum.size());
       cpu::rms_norm_f32(residual_norm ? sum.data() : input.data(), norm.data.data(),
                         normalized.data(), count, cols, eps, 1.0F);
-      if (!matmul_2d_quantized_batch(context.get(), w, normalized, count, expected, error)) {
+      if (!matmul_2d_quantized_batch(context.get(), projection, normalized, count, expected, error)) {
         std::cerr << error << '\n'; return false;
       }
+      context->quantized_batch.clear();
       std::vector<float> scratch, actual, residual(input.size());
-      if (!project_prefill_norm(context.get(), w, input, norm, eps, count, cols, scratch,
+      if (!project_prefill_norm(context.get(), projection, input, norm, eps, count, cols, scratch,
                                 actual, error, residual_norm ? &addend : nullptr,
                                 residual_norm ? &residual : nullptr)) {
         std::cerr << error << '\n'; return false;
       }
-      if (actual.size() != count * stride || expected.size() != actual.size() ||
+      // The materialized path can produce identical answers while silently
+      // discarding fusion for every complete tile when there is a tail.
+      if (scratch.empty() != fused ||
+          (fused && projection.q8_gate_rows &&
+           context->quantized_batch.size() != (count % cpu::q8_0_packed_vectors) * blocks)) {
+        std::cerr << "Unexpected prefill preparation path, tokens=" << count << '\n';
+        return false;
+      }
+      if (actual.size() != count * static_cast<std::size_t>(projection.shape[0]) ||
+          expected.size() != actual.size() ||
           std::memcmp(actual.data(), expected.data(), actual.size() * sizeof(float)) != 0 ||
           (residual_norm && std::memcmp(residual.data(), sum.data(), sum.size() * sizeof(float)) != 0)) {
-        std::cerr << "Normalized mixed gate mismatch, tokens=" << count
+        std::cerr << "Normalized projection mismatch, tokens=" << count
                   << ", residual=" << residual_norm << '\n';
         return false;
       }
     }
+    return true;
+  };
+  for (auto backend : {cpu::Q8_0Backend::auto_select, cpu::Q8_0Backend::avx_vnni,
+                       cpu::Q8_0Backend::avx2}) {
+    if (!cpu::q8_0_backend_available(backend)) continue;
+    w.q8_0_backend = backend;
+    for (std::size_t count : {31U, 32U, 33U, 34U, 35U, 36U, 125U, 126U, 127U}) {
+      if (!check(w, count, count >= 32 && cpu::q8_0_backend_uses_avx_vnni(backend))) return false;
+    }
+  }
+  w.q8_0_backend = cpu::Q8_0Backend::auto_select;
+  w.shape[0] = body_rows;
+  w.q8_gate_rows = 0;
+  for (std::size_t count : {7U, 8U, 9U, 10U, 11U, 33U, 34U, 35U}) {
+    if (!check(w, count, count >= 8)) return false;
+    if (cpu::q8_dot4_backend_supported(packed_q8.q8_0_backend) &&
+        !check(packed_q8, count, count >= 32 && cpu::q8_0_backend_uses_avx512(packed_q8.q8_0_backend)))
+      return false;
   }
   return true;
 }

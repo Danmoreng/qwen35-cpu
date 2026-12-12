@@ -28,7 +28,7 @@ bool project_prefill_norm(CpuExecutionContext *context, const TensorData &projec
   const bool packed_q8 = projection.is_packed_q8_0() && !projection.q8_gate_rows &&
     width == 1024 && count >= 32 && cpu::q8_0_backend_uses_avx512(projection.q8_0_backend);
   const bool fuse = context->executor && context->executor->thread_count() > 1 &&
-    count >= 2 * vectors && count % vectors == 0 && width <= NormPrepareInput::max_columns &&
+    count >= 2 * vectors && width <= NormPrepareInput::max_columns &&
     projection.g16_tiles.empty() && projection.gguf_parts.empty() && (packed_h128 || packed_q8);
   if (fuse) {
     const NormPrepareInput norm{weight.data.data(), eps,
@@ -745,8 +745,7 @@ bool run_forward_cpu_q8_batch(CpuExecutionContext *cpu_context,
   // x still holds the rounded residual needed after that layer's attention.
   const bool fuse_next_residual = hidden == 1024 && weights.embed_tokens.q4_nl &&
     cpu::q8_0_backend_uses_avx512(weights.embed_tokens.q8_0_backend) && batch_size >= 32 &&
-    batch_size % cpu::q8_0_packed_vectors == 0 && cpu_context->executor &&
-    cpu_context->executor->thread_count() > 1;
+    cpu_context->executor && cpu_context->executor->thread_count() > 1;
   for (int layer_index = 0; layer_index < dims.n_layers; ++layer_index) {
     const LayerWeights & layer = weights.layers[static_cast<std::size_t>(layer_index)];
     const auto attention_start = std::chrono::steady_clock::now();

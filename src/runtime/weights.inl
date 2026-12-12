@@ -216,6 +216,17 @@ struct NormPrepareInput {
   float eps;
   const float *addend = nullptr;
   float *residual = nullptr;
+
+  void prepare(const float *input, std::size_t first, std::size_t count,
+               std::size_t columns, float *normalized) const noexcept {
+    const auto offset = first * columns;
+    const float *rows = input + offset;
+    if (addend) {
+      cpu::add_f32(rows, addend + offset, residual + offset, count * columns);
+      rows = residual + offset;
+    }
+    cpu::rms_norm_f32(rows, weight, normalized, count, columns, eps, 1.0F);
+  }
 };
 
 // Only the 0.8B layout has been validated for the fused four-token gate path.
@@ -279,15 +290,7 @@ void prepare_normalized_h128_tiles(const Q4H128PreparePackedJob &job,
   constexpr auto max_columns = WithQ8Gate ? fused_q8_gate_columns : NormPrepareInput::max_columns;
   alignas(64) float normalized[vectors * max_columns];
   for (std::size_t tile = tile_begin; tile < tile_end; ++tile) {
-    const auto offset = tile * vectors * job.columns;
-    const float *rows = job.input + offset;
-    if (job.norm->addend) {
-      float *residual = job.norm->residual + offset;
-      cpu::add_f32(rows, job.norm->addend + offset, residual, vectors * job.columns);
-      rows = residual;
-    }
-    cpu::rms_norm_f32(rows, job.norm->weight, normalized, vectors, job.columns,
-                      job.norm->eps, 1.0F);
+    job.norm->prepare(job.input, tile * vectors, vectors, job.columns, normalized);
     if constexpr (WithQ8Gate) {
       alignas(64) cpu::Q8_0Block activations[vectors * fused_q8_gate_columns / cpu::q8_0_values_per_block];
       const auto stride = static_cast<std::size_t>(job.q8_gate->shape[0]);
@@ -446,15 +449,7 @@ void run_q8_prepare_packed_tiles(
   if (job.norm) {
     alignas(64) float normalized[vectors * NormPrepareInput::max_columns];
     for (std::size_t tile = tile_begin; tile < tile_end; ++tile) {
-      const auto offset = tile * vectors * job.columns;
-      const float * rows = job.input + offset;
-      if (job.norm->addend) {
-        float * residual = job.norm->residual + offset;
-        cpu::add_f32(rows, job.norm->addend + offset, residual, vectors * job.columns);
-        rows = residual;
-      }
-      cpu::rms_norm_f32(rows, job.norm->weight, normalized, vectors, job.columns,
-                        job.norm->eps, 1.0F);
+      job.norm->prepare(job.input, tile * vectors, vectors, job.columns, normalized);
       cpu::q8_0_quantize_vectors_4(
         normalized, job.output + tile * job.blocks_per_vector,
         vectors, job.blocks_per_vector, job.backend);
@@ -1681,10 +1676,11 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
       cpu::q4_dot4_has_x1_tile(batch_size, w.q8_0_backend);
     const std::size_t packed_vector_count = small_dot4 ? 0 :
       batch_size - (batch_size % cpu::q8_0_packed_vectors);
-    // project_prefill_norm requests fused gates only on complete four-token tiles.
+    // Complete tiles compute their gates in the packing workers. The last
+    // one to three rows share normalized inputs with the Q4 tail below.
     const bool pack_q8_gate = norm && w.q8_gate_rows != 0;
     if (pack_q8_gate) {
-      if (cols != fused_q8_gate_columns || packed_vector_count != batch_size ||
+      if (cols != fused_q8_gate_columns ||
           !fuse_h128_packed_q4 || !cpu_context->executor ||
           packed_vector_count < 2 * cpu::q8_0_packed_vectors) {
         error_message = "Invalid fused recurrent Q8 gate geometry.";
@@ -1771,11 +1767,21 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
       auto & prepared = cpu_context->prepared_q4_input;
       prepared.resize(tail_vector_count * blocks_per_row);
       auto & tail_hidden = cpu_context->q4_h128_transform_scratch;
-      if (gate_up) tail_hidden.resize(cols);
+      float * tail_output = out.data() + packed_vector_count * output_stride;
+      if (norm) {
+        tail_hidden.resize(tail_vector_count * cols);
+        norm->prepare(inputs.data(), packed_vector_count, tail_vector_count, cols, tail_hidden.data());
+        if (pack_q8_gate && !run_q8_gate_tail(cpu_context, w, tail_hidden.data(),
+                                              tail_vector_count, tail_output, error_message)) return false;
+      } else if (gate_up) {
+        tail_hidden.resize(cols);
+      }
       for (std::size_t token = 0; token < tail_vector_count; ++token) {
         const auto row = packed_vector_count + token;
         const float * input;
-        if (gate_up) {
+        if (norm) {
+          input = tail_hidden.data() + token * cols;
+        } else if (gate_up) {
           const float * gate = gate_up + row * 2 * cols;
           cpu::silu_mul_f32(gate, gate + cols, tail_hidden.data(), cols, w.q8_0_backend);
           input = tail_hidden.data();
@@ -1788,7 +1794,6 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
         }
       }
       probe.prepared();
-      float * tail_output = out.data() + packed_vector_count * output_stride;
       if ((small_dot4 || cpu_context->merge_tail_jobs) && cpu_context->executor && tail_vector_count > 1) {
         PackedQ4TailJob job{w.packed_q4_0_blocks.data(), prepared.data(), tail_output,
           blocks_per_row, output_stride, tail_vector_count, w.q8_0_backend, w.q4_dot4, w.q4_nl};
@@ -1892,12 +1897,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
         const auto row = packed_vector_count + token;
         const float * input = inputs.data() + row * cols;
         if (norm) {
-          if (norm->addend) {
-            float * residual = norm->residual + row * cols;
-            cpu::add_f32(input, norm->addend + row * cols, residual, cols);
-            input = residual;
-          }
-          cpu::rms_norm_f32(input, norm->weight, tail_hidden.data(), 1, cols, norm->eps, 1.0F);
+          norm->prepare(inputs.data(), row, 1, cols, tail_hidden.data());
           input = tail_hidden.data();
         } else if (gate_up) {
           const float * gate = gate_up + row * 2 * cols;
