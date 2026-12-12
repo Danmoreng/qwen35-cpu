@@ -181,6 +181,30 @@ void matmul_x1_impl(const Q4_0BlockX8 *matrix, const Q8_0BlockX1 *vectors,
   }
 }
 
+// MSVC leaves the token loop in the 32x4 kernel indexed through the stack.
+// Fix the indices for those tiles only. Keep the existing loops for wider
+// tiles and for compilers that already unroll the four-token case.
+#if defined(_MSC_VER) && !defined(__clang__)
+template <unsigned Width, unsigned N, class Fn>
+PREFILL_INLINE void panel_indices(Fn fn) noexcept {
+  if constexpr (Width == 4) {
+    static_assert(N == 2 || N == 4);
+    fn(0);
+    fn(1);
+    if constexpr (N == 4) {
+      fn(2);
+      fn(3);
+    }
+  } else {
+    for (unsigned i = 0; i < N; ++i) fn(i);
+  }
+}
+#define FOR_PANEL_INDEX(width, n, i, ...) \
+  panel_indices<width, n>([&](unsigned i) [[msvc::forceinline]] __VA_ARGS__)
+#else
+#define FOR_PANEL_INDEX(width, n, i, ...) for (unsigned i = 0; i < n; ++i) __VA_ARGS__
+#endif
+
 template <bool NL>
 PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0BlockX4 *vectors,
                                         float *output, std::size_t count,
@@ -216,28 +240,30 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
       float *out_base = output + token * stride;
       __m512 accumulators[pairs][tokens];
       if (k0 == 0) {
-        for (unsigned pair = 0; pair < pairs; ++pair)
+        FOR_PANEL_INDEX(tokens, pairs, pair, {
           for (unsigned t = 0; t < tokens; ++t)
             accumulators[pair][t] = _mm512_setzero_ps();
+        });
       } else {
-        for (unsigned pair = 0; pair < pairs; ++pair)
+        FOR_PANEL_INDEX(tokens, pairs, pair, {
           for (unsigned t = 0; t < tokens; ++t)
             accumulators[pair][t] = _mm512_loadu_ps(out_base + t * stride + pair * 16);
+        });
       }
       for (std::size_t bk = 0; bk < kb; ++bk) {
         const std::size_t block = k0 + bk;
         __m512i dots[pairs][tokens];
-        for (unsigned t = 0; t < tokens; ++t) {
+        FOR_PANEL_INDEX(tokens, tokens, t, {
           const auto &activation = vec_base[(t / 4) * blocks + block];
           const auto correction = _mm512_set1_epi32(-zero_point * static_cast<int>(activation.sums[t % 4]));
           for (unsigned pair = 0; pair < pairs; ++pair) dots[pair][t] = correction;
-        }
+        });
         for (unsigned part = 0; part < 4; ++part) {
           const auto wlo0 = panel_lo[bk][part][0];
           const auto whi0 = panel_hi[bk][part][0];
           const auto wlo1 = panel_lo[bk][part][1];
           const auto whi1 = panel_hi[bk][part][1];
-          for (unsigned t = 0; t < tokens; ++t) {
+          FOR_PANEL_INDEX(tokens, tokens, t, {
             const auto &activation = vec_base[(t / 4) * blocks + block];
             const auto *bytes = activation.qs + (t % 4) * 32 + 8 * part;
             const auto low = broadcast4(bytes);
@@ -246,7 +272,7 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
             dots[0][t] = _mm512_dpbusd_epi32(dots[0][t], whi0, high);
             dots[1][t] = _mm512_dpbusd_epi32(dots[1][t], wlo1, low);
             dots[1][t] = _mm512_dpbusd_epi32(dots[1][t], whi1, high);
-          }
+          });
         }
         for (unsigned pair = 0; pair < pairs; ++pair) {
           const auto weight_scales = panel_scales[bk][pair];
@@ -258,9 +284,10 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
           }
         }
       }
-      for (unsigned pair = 0; pair < pairs; ++pair)
+      FOR_PANEL_INDEX(tokens, pairs, pair, {
         for (unsigned t = 0; t < tokens; ++t)
           _mm512_storeu_ps(out_base + t * stride + pair * 16, accumulators[pair][t]);
+      });
     }
   }
 }
@@ -440,14 +467,22 @@ template <unsigned tokens>
 Q8_PREFILL_INLINE void q8_tile_32_rows(const Q8_0WeightX8 * matrix, const Q8_0BlockX4 * vectors,
                                     float * output, std::size_t blocks, std::size_t stride) noexcept {
   constexpr unsigned pairs = 2;
+#if defined(_MSC_VER) && !defined(__clang__)
+  // Aggregate zero-initialization emits memset and anchors the sums in memory.
+  __m512 accumulators[pairs][tokens];
+  FOR_PANEL_INDEX(tokens, tokens, t, {
+    accumulators[0][t] = accumulators[1][t] = _mm512_setzero_ps();
+  });
+#else
   __m512 accumulators[pairs][tokens]{};
+#endif
   for (std::size_t block = 0; block < blocks; ++block) {
     __m512i dots[pairs][tokens];
-    for (unsigned t = 0; t < tokens; ++t) {
+    FOR_PANEL_INDEX(tokens, tokens, t, {
       const auto & activation = vectors[(t / 4) * blocks + block];
       const auto correction = _mm512_set1_epi32(-128 * static_cast<int>(activation.sums[t % 4]));
       for (unsigned pair = 0; pair < pairs; ++pair) dots[pair][t] = correction;
-    }
+    });
     const auto * r0 = matrix + block;
     const auto * r1 = matrix + 2 * blocks + block;
     for (unsigned part = 0; part < 8; ++part) {
@@ -460,7 +495,7 @@ Q8_PREFILL_INLINE void q8_tile_32_rows(const Q8_0WeightX8 * matrix, const Q8_0Bl
         dots[1][t] = _mm512_dpbusd_epi32(dots[1][t], w1, a4);
       }
     }
-    for (unsigned pair = 0; pair < pairs; ++pair) {
+    FOR_PANEL_INDEX(tokens, pairs, pair, {
       const auto * rows = matrix + (2 * pair) * blocks + block;
       const auto low = _mm_loadu_si128(reinterpret_cast<const __m128i *>(rows[0].d));
       const auto high = _mm_loadu_si128(reinterpret_cast<const __m128i *>(rows[blocks].d));
@@ -472,12 +507,14 @@ Q8_PREFILL_INLINE void q8_tile_32_rows(const Q8_0WeightX8 * matrix, const Q8_0Bl
         accumulators[pair][t] = _mm512_fmadd_ps(_mm512_cvtepi32_ps(dots[pair][t]),
                                                 scale, accumulators[pair][t]);
       }
-    }
+    });
   }
-  for (unsigned pair = 0; pair < pairs; ++pair)
+  FOR_PANEL_INDEX(tokens, pairs, pair, {
     for (unsigned t = 0; t < tokens; ++t)
       _mm512_storeu_ps(output + t * stride + pair * 16, accumulators[pair][t]);
+  });
 }
+#undef FOR_PANEL_INDEX
 #undef Q8_PREFILL_INLINE
 } // namespace
 

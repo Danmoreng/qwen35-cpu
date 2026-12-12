@@ -156,8 +156,13 @@ int main() {
             }
           }
           // Packed Q8_0 DOT4 bitwise parity across VNNI backends (including extreme -128/+127).
-          if (blocks <= 4 && rows <= 40 &&
-              (tokens == 4 || tokens == 8 || tokens == 16 || tokens == 20 || tokens == 32 || tokens == 68)) {
+          const bool small_q8 = blocks <= 4 && rows <= 40 &&
+              (tokens == 4 || tokens == 8 || tokens == 16 || tokens == 20 || tokens == 32 || tokens == 68);
+          // Exercise the 32x4 kernel at its dispatch boundary and across
+          // repeated row tiles, including a final eight-row tail.
+          const bool wide_q8 = (blocks == 32 || blocks == 64) && (rows == 64 || rows == 72) &&
+              (tokens == 64 || tokens == 128);
+          if (small_q8 || wide_q8) {
             std::vector<Q8_0Block> q8_rows(rows * blocks);
             for (auto & b : q8_rows) {
               const std::uint16_t scales[] = {0, 0x3c00, 0xbc00, 0x2810};
