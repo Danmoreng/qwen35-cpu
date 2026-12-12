@@ -17,16 +17,20 @@ or AVX-512 kernels at runtime on supported CPUs.
 
 ## Download and run
 
-Download and extract the [v0.4.0 Windows x64 or Linux x64 release](https://github.com/Danmoreng/qwen35-cpu/releases/tag/v0.4.0).
+Download and extract the [latest Windows x64 or Linux x64 release](https://github.com/Danmoreng/qwen35-cpu/releases/latest).
 From the extracted directory, fetch the pinned [0.8B Native Q4 model](https://huggingface.co/danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4)
 and start the server. The downloader verifies each file. Linux binaries require
 glibc 2.35 or newer.
+
+Starting with v0.5.0, the server [tunes CPU placement and concurrency](docs/server.md#automatic-cpu-selection)
+on first launch and saves the result locally. Use `--retune` to repeat calibration
+or `--threads N` to set the thread count manually.
 
 **Linux**
 
 ```sh
 bash ./download-model.sh danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4 cf942cf357deac8ae012b5936edf9c25e007c0ee
-./qwen35_cpu_server --model-dir models/qwen3.5-0.8b --threads 8
+./qwen35_cpu_server --model-dir models/qwen3.5-0.8b
 ```
 
 Send a chat request from a second terminal.
@@ -41,7 +45,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 ```powershell
 ./download-model.ps1 -Repo danmoreng/Qwen3.5-0.8B-H128-Q4-G32-DOT4 -Revision cf942cf357deac8ae012b5936edf9c25e007c0ee
-./qwen35_cpu_server.exe --model-dir models/qwen3.5-0.8b --threads 8
+./qwen35_cpu_server.exe --model-dir models/qwen3.5-0.8b
 ```
 
 Send a chat request from a second PowerShell window.
