@@ -24,6 +24,10 @@ def server(binary, model, weights, head=None, expected_auto_head='selected', thr
                '--threads', str(threads), '--port', str(port), '--residents', '16']
     if head: command += ['--decision-head', head]
     if head and prefill_chunk and prefill_chunk != '0': command += ['--prefill-chunk', str(prefill_chunk)]
+    if head == 'auto' and prefill_chunk == 'auto':
+        # This test requires all four chunk probes, even on a two-thread CI
+        # runner. Normal startup may stop early and reuse a previous result.
+        command += ['--tune-budget-ms', '30000', '--tune-cache', 'off']
     with tempfile.TemporaryFile() as log:
         child = subprocess.Popen(command, stdout=log, stderr=log,
                                  env={**os.environ, 'QWEN35_API_KEY': ''})
@@ -45,7 +49,7 @@ def server(binary, model, weights, head=None, expected_auto_head='selected', thr
                     rates = {(p['prompt_tokens'], p['chunk']): p['decisions_per_second']
                              for p in tuning['chunk_probes']}
                     if expected == 'selected':
-                        assert set(rates) == {(74, 0), (74, 128), (128, 0), (128, 128)}
+                        assert set(rates) == {(74, 0), (74, 128), (128, 0), (128, 128)}, tuning
                         assert all(rate > 0 for rate in rates.values())
                         faster = all(rates[n, 128] > 1.03 * rates[n, 0] for n in (74, 128))
                         assert tuning['prefill_chunk'] == (128 if faster else 0)
