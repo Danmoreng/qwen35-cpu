@@ -268,11 +268,21 @@ DOT4_INLINE void quad_matvec_32(const Q4_0BlockX8 *matrix, const Q8_0BlockX1 *ve
 }
 #endif
 
-template <bool NL, typename Block, std::size_t... Token>
+template <bool NL, bool Stream = false, typename Block, std::size_t... Token>
 DOT4_INLINE void tile(const Q4_0BlockX8 * matrix, const Block * vectors, float * output,
                      std::size_t blocks, std::size_t stride, std::index_sequence<Token...>) noexcept {
   __m256 accumulators[sizeof...(Token)] = {((void)Token, _mm256_setzero_ps())...};
   for (std::size_t block = 0; block < blocks; ++block) {
+#if DOT4_WIDE
+    if constexpr (Stream) {
+      // Four 144-byte blocks span nine cache lines. The caller guarantees
+      // another full tile follows, so the lookahead stays in the matrix.
+      const auto *ahead = reinterpret_cast<const char *>(matrix + block + 4);
+      _mm_prefetch(ahead, _MM_HINT_NTA);
+      _mm_prefetch(ahead + 64, _MM_HINT_NTA);
+      if ((block & 3) == 0) _mm_prefetch(ahead + 128, _MM_HINT_NTA);
+    }
+#endif
 #if DOT4_AVX2
     if constexpr (!NL && sizeof...(Token) == 4) {
       __m256i pairs[sizeof...(Token)] = {((void)Token, _mm256_setzero_si256())...};
@@ -306,10 +316,15 @@ DOT4_INLINE void tile(const Q4_0BlockX8 * matrix, const Block * vectors, float *
   }
   (_mm256_storeu_ps(output + Token * stride, accumulators[Token]), ...);
 }
-template <bool NL>
+template <bool NL, bool Stream = false>
 void matvec_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, float * output,
                  std::size_t rows, std::size_t blocks) noexcept {
   std::size_t r = 0;
+  if constexpr (Stream) {
+    if (blocks >= 4)
+      for (; r + 1 < rows / 8; ++r)
+        tile<NL, true>(matrix + r * blocks, vector, output + r * 8, blocks, 8, std::make_index_sequence<1>{});
+  }
 #if DOT4_AVX2
   if constexpr (!NL) {
     for (; r + 4 <= rows / 8; r += 4)
@@ -363,7 +378,7 @@ void matmul_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, float 
 #endif
 }
 
-template <bool NL>
+template <bool NL, bool Stream = false>
 Q4_0ArgmaxResult argmax_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector,
     const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
   Q4_0ArgmaxResult best{-std::numeric_limits<float>::infinity(), offset};
@@ -385,8 +400,11 @@ Q4_0ArgmaxResult argmax_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vec
 #endif
   alignas(32) float values[8];
   for (; r < rows / 8; ++r) {
-    tile<NL>(matrix + r * blocks, vector, values, blocks, 8, std::make_index_sequence<1>{});
-#if !DOT4_AVX2 && !DOT4_WIDE
+    if (Stream && blocks >= 4 && r + 1 < rows / 8)
+      tile<NL, true>(matrix + r * blocks, vector, values, blocks, 8, std::make_index_sequence<1>{});
+    else
+      tile<NL>(matrix + r * blocks, vector, values, blocks, 8, std::make_index_sequence<1>{});
+#if !DOT4_AVX2
     // A repetition penalty can only lower a logit. Skip the scalar scan if
     // even the unpenalized tile cannot beat the first maximum seen so far.
     const auto better = _mm256_cmp_ps(
@@ -428,6 +446,16 @@ Q4_0ArgmaxResult DOT4_NL_FN(argmax)(const Q4_0BlockX8 * matrix, const Q8_0BlockX
     const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
   return argmax_impl<true>(matrix, vector, counts, penalty, offset, rows, blocks);
 }
+#if DOT4_WIDE
+void DOT4_NL_FN(matvec_stream)(const Q4_0BlockX8 *matrix, const Q8_0BlockX1 *vector, float *output,
+                               std::size_t rows, std::size_t blocks) noexcept {
+  matvec_impl<true, true>(matrix, vector, output, rows, blocks);
+}
+Q4_0ArgmaxResult DOT4_NL_FN(argmax_stream)(const Q4_0BlockX8 *matrix, const Q8_0BlockX1 *vector,
+    const int *counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks) noexcept {
+  return argmax_impl<true, true>(matrix, vector, counts, penalty, offset, rows, blocks);
+}
+#endif
 #if !DOT4_AVX2
 namespace {
 template <std::size_t Token, typename Block>

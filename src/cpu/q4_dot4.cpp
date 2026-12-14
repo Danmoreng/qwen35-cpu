@@ -149,6 +149,23 @@ Q4_0ArgmaxResult q4_dot4_argmax(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * 
   }
   return best;
 }
+void q4_nl_dot4_matvec_stream(const Q4_0BlockX8 *matrix, const Q8_0BlockX1 *vector, float *output,
+                              std::size_t rows, std::size_t blocks, Q8_0Backend backend) noexcept {
+#if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
+  if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni)
+    return detail::q4_nl_dot4_matvec_stream_evex(matrix, vector, output, rows, blocks);
+#endif
+  q4_nl_dot4_matvec(matrix, vector, output, rows, blocks, backend);
+}
+Q4_0ArgmaxResult q4_nl_dot4_argmax_stream(const Q4_0BlockX8 *matrix, const Q8_0BlockX1 *vector,
+    const int *counts, float penalty, std::size_t offset, std::size_t rows,
+    std::size_t blocks, Q8_0Backend backend) noexcept {
+#if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
+  if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni)
+    return detail::q4_nl_dot4_argmax_stream_evex(matrix, vector, counts, penalty, offset, rows, blocks);
+#endif
+  return q4_nl_dot4_argmax(matrix, vector, counts, penalty, offset, rows, blocks, backend);
+}
 void q4_nl_dot4_matvec(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, float * output, std::size_t rows, std::size_t blocks, Q8_0Backend backend) noexcept {
 #if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
   if (q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni) return detail::q4_nl_dot4_matvec_evex(matrix, vector, output, rows, blocks);
@@ -186,6 +203,19 @@ void q4_nl_dot4_matmul(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors, 
 #endif
   for (std::size_t t = 0; t < count; ++t) for (std::size_t r = 0; r < rows; ++r)
     output[t*stride+r] = scalar_row<true>(matrix, vectors+(t/4)*blocks, t%4, r, blocks);
+}
+bool q4_nl_dot4_has_compact_panel(std::size_t count, std::size_t blocks, Q8_0Backend backend) noexcept {
+  return count >= 32 && count <= 128 && blocks > 16 &&
+         q8_0_resolve_backend(backend) == Q8_0Backend::avx512_vnni;
+}
+void q4_nl_dot4_matmul_compact(const Q4_0BlockX8 *matrix, const Q8_0BlockX4 *vectors, float *output,
+                               std::size_t rows, std::size_t count, std::size_t blocks,
+                               std::size_t stride, Q8_0Backend backend) noexcept {
+#if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU
+  if (q4_nl_dot4_has_compact_panel(count, blocks, backend))
+    return detail::q4_nl_dot4_matmul_compact_avx512(matrix, vectors, output, rows, count, blocks, stride);
+#endif
+  q4_nl_dot4_matmul(matrix, vectors, output, rows, count, blocks, stride, backend);
 }
 Q4_0ArgmaxResult q4_nl_dot4_argmax(const Q4_0BlockX8 * matrix, const Q8_0BlockX1 * vector, const int * counts, float penalty, std::size_t offset, std::size_t rows, std::size_t blocks, Q8_0Backend backend) noexcept {
 #if QWEN35X_Q8_0_HAS_AVX512_VNNI_TU

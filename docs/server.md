@@ -221,6 +221,17 @@ thread probes and `budget_exhausted` in `/v1/batch-config`. Use the same
 budget on subsequent starts to reuse the result. After a power mode change,
 pass `--retune` once for each profile you use.
 
+The CPU engine also compares Q4 kernels during normal inference. For large
+DOT4 heads, single-request greedy decode tries static row partitions and
+dynamic groups of 128 rows. The latter also streams nonlinear Q4 weights
+on AVX-512 VNNI. It measures the second token in each pair to capture the
+effect on subsequent projections. Prefill compares direct and buffered
+partial sums separately for up to twelve eligible panel shapes on that ISA.
+Each comparison discards a warmup per path and keeps the alternative if its
+median over nine samples is more than 1% faster. Decisions last for the
+engine lifetime. No extra tokens are evaluated. The benchmark operation
+CSV reports the active head and panel paths in `q4_policy`.
+
 The default `--tune-budget-ms 6000` is a soft startup budget for calibration.
 An in-flight scheduler step can finish after the deadline. The server drops
 incomplete samples, limits slow candidates and reserves time for later probes.

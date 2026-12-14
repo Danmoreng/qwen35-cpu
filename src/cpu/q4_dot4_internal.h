@@ -35,10 +35,13 @@ void q4_dot4_matmul_x1_avx512(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *,
 void q4_dot4_matmul_avx512(const Q4_0BlockX8 *, const Q8_0BlockX4 *, float *, std::size_t, std::size_t, std::size_t, std::size_t) noexcept;
 Q4_0ArgmaxResult q4_dot4_argmax_evex(const Q4_0BlockX8 *, const Q8_0BlockX1 *, const int *, float, std::size_t, std::size_t, std::size_t) noexcept;
 void q4_nl_dot4_matvec_evex(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *, std::size_t, std::size_t) noexcept;
+void q4_nl_dot4_matvec_stream_evex(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *, std::size_t, std::size_t) noexcept;
+Q4_0ArgmaxResult q4_nl_dot4_argmax_stream_evex(const Q4_0BlockX8 *, const Q8_0BlockX1 *, const int *, float, std::size_t, std::size_t, std::size_t) noexcept;
 void q4_nl_dot4_matmul_evex(const Q4_0BlockX8 *, const Q8_0BlockX4 *, float *, std::size_t, std::size_t, std::size_t, std::size_t) noexcept;
 void q4_nl_dot4_matmul_x1_avx512(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *, std::size_t,
                                  std::size_t, std::size_t, std::size_t) noexcept;
 void q4_nl_dot4_matmul_avx512(const Q4_0BlockX8 *, const Q8_0BlockX4 *, float *, std::size_t, std::size_t, std::size_t, std::size_t) noexcept;
+void q4_nl_dot4_matmul_compact_avx512(const Q4_0BlockX8 *, const Q8_0BlockX4 *, float *, std::size_t, std::size_t, std::size_t, std::size_t) noexcept;
 Q4_0ArgmaxResult q4_nl_dot4_argmax_evex(const Q4_0BlockX8 *, const Q8_0BlockX1 *, const int *, float, std::size_t, std::size_t, std::size_t) noexcept;
 void q8_dot4_matvec_evex(const Q8_0WeightX8 *, const Q8_0BlockX1 *, float *, std::size_t, std::size_t) noexcept;
 void q8_dot4_matmul_evex(const Q8_0WeightX8 *, const Q8_0BlockX4 *, float *, std::size_t, std::size_t, std::size_t, std::size_t) noexcept;

@@ -123,6 +123,12 @@ int main() {
               std::cerr << "IQ4_NL DOT4 prefill mismatch\n";
               return 8;
             }
+            if (tokens >= 32 && rows >= 32) {
+              std::fill(actual.begin(), actual.end(), -123.0F);
+              q4_nl_dot4_matmul_compact(dot4.data(), batch.data(), actual.data(), rows, tokens,
+                                        blocks, stride, backend);
+              if (!same_outputs(actual.data(), nl_expected.data(), actual.size(), true)) return 16;
+            }
             if (tokens == 8) {
               std::vector<Q8_0BlockX1> separate(5 * blocks);
               for (std::size_t t = 0; t < 5; ++t)
@@ -149,6 +155,13 @@ int main() {
               return 10;
             }
             const auto nl_best = q4_nl_dot4_argmax(dot4.data(), vector.data(), counts.data(), 1.05F, 7, rows, blocks, backend);
+            std::fill(actual.begin(), actual.end(), -123.0F);
+            q4_nl_dot4_matvec_stream(dot4.data(), vector.data(), actual.data(), rows, blocks, backend);
+            if (!same_outputs(actual.data(), nl_expected.data(), rows, true)) return 17;
+            const auto stream_best = q4_nl_dot4_argmax_stream(
+              dot4.data(), vector.data(), counts.data(), 1.05F, 7, rows, blocks, backend);
+            if (stream_best.index != nl_best.index ||
+                std::memcmp(&stream_best.value, &nl_best.value, sizeof(float))) return 18;
             if (nl_best.index != nl_expected_best.index ||
                 std::memcmp(&nl_best.value, &nl_expected_best.value, sizeof(float)) != 0) {
               std::cerr << "IQ4_NL DOT4 argmax mismatch\n";

@@ -35,7 +35,61 @@ struct CpuPrefillWorkspace {
   } full;
 };
 
+// Compare two equivalent paths on real calls. Discard one warmup per path,
+// reverse the order in adjacent pairs, then stop reading the clock entirely.
+struct Q4Choice {
+  static constexpr unsigned samples = 9;
+  std::array<double, samples> times[2]{};
+  unsigned calls = 0;
+  bool selected = false;
+
+  bool settled() const { return calls >= 2 * (samples + 1); }
+  bool alternate() const { return settled() ? selected : ((calls ^ (calls >> 1)) & 1) != 0; }
+  void observe(double elapsed) {
+    if (settled()) return;
+    if (calls >= 2) times[alternate()][calls / 2 - 1] = elapsed;
+    ++calls;
+    if (settled()) {
+      for (auto &t : times) std::sort(t.begin(), t.end());
+      selected = times[1][samples / 2] < times[0][samples / 2] * 0.99;
+    }
+  }
+
+  template<class Run>
+  auto measure(Run run) {
+    if (settled()) return run(selected);
+    const auto start = std::chrono::steady_clock::now();
+    auto result = run(alternate());
+    observe(std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+    return result;
+  }
+};
+
+struct Q4PanelChoice {
+  std::size_t stride = 0, blocks = 0, vectors = 0;
+  Q4Choice choice;
+};
+
 struct CpuExecutionContext {
+  Q4Choice greedy_choice;
+  bool stream_decode = false;
+  bool measure_next_token = false;
+
+  void observe_greedy_step(double ms) {
+    if (greedy_choice.settled()) return;
+    if (measure_next_token) greedy_choice.observe(ms);
+    measure_next_token = !measure_next_token;
+  }
+  // Bound session state even when a client varies its prompt length.
+  std::array<Q4PanelChoice, 12> panels{};
+
+  Q4Choice *panel_choice(std::size_t stride, std::size_t blocks, std::size_t vectors) {
+    for (auto &p : panels) {
+      if (!p.stride) p = {stride, blocks, vectors, {}};
+      if (p.stride == stride && p.blocks == blocks && p.vectors == vectors) return &p.choice;
+    }
+    return nullptr;
+  }
   std::vector<CpuDecodeStage> *decode_stages = nullptr;
   std::vector<CpuPrefillStage> *stages = nullptr;
   bool tiled_attention = false, attention_gqa = false, automatic_attention = false;
@@ -67,7 +121,6 @@ struct CpuExecutionContext {
   std::vector<cpu::KQuantActivation> k_input, k_q8_input;
 };
 
-// A null sink avoids clock reads and allocations in production runs.
 std::unique_ptr<CpuExecutionContext> make_cpu_execution_context(int threads, std::string &error,
     std::size_t spin_count = 1024U * 128U * 50U) {
   auto context=std::make_unique<CpuExecutionContext>();
@@ -175,6 +228,7 @@ struct PackedQ4PrefillJob {
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
   bool dot4 = false;
   bool nl = false;
+  bool compact = false;
 };
 
 struct PackedQ4MatvecJob {
@@ -187,6 +241,7 @@ struct PackedQ4MatvecJob {
   bool nl = false;
   const TensorData *gate = nullptr;
   const cpu::Q8_0Block *gate_input = nullptr;
+  bool stream = false;
 };
 
 struct PackedQ4ArgmaxJob {
@@ -201,6 +256,7 @@ struct PackedQ4ArgmaxJob {
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
   bool dot4 = false;
   bool nl = false;
+  std::atomic<std::size_t> *next = nullptr;
 };
 
 struct Q4H128TransformJob {
@@ -366,7 +422,7 @@ void run_packed_q4_prefill_tiles(
   const std::size_t tile_begin,
   const std::size_t tile_end) noexcept {
   auto & job = *static_cast<PackedQ4PrefillJob *>(opaque_context);
-  const auto fn = job.nl ? cpu::q4_nl_dot4_matmul
+  const auto fn = job.nl ? (job.compact ? cpu::q4_nl_dot4_matmul_compact : cpu::q4_nl_dot4_matmul)
     : (job.dot4 ? cpu::q4_dot4_matmul : cpu::q4_0_packed_matmul_q8_0);
   fn(
     job.matrix + tile_begin * job.blocks_per_row,
@@ -409,7 +465,7 @@ void run_packed_q4_matvec_tiles(
   const std::size_t tile_begin,
   const std::size_t tile_end) noexcept {
   auto & job = *static_cast<PackedQ4MatvecJob *>(opaque_context);
-  const auto fn = job.nl ? cpu::q4_nl_dot4_matvec
+  const auto fn = job.nl ? (job.stream ? cpu::q4_nl_dot4_matvec_stream : cpu::q4_nl_dot4_matvec)
     : (job.dot4 ? cpu::q4_dot4_matvec : cpu::q4_0_packed_matvec_prepared_q8_0);
   fn(
     job.matrix + tile_begin * job.blocks_per_row,
@@ -570,6 +626,10 @@ void run_packed_q8_tail_tiles(
     job.backend);
 }
 
+bool better_q4_result(cpu::Q4_0ArgmaxResult a, cpu::Q4_0ArgmaxResult b) noexcept {
+  return a.value > b.value || (a.value == b.value && a.index < b.index);
+}
+
 void run_packed_q4_argmax_tiles(
   void * opaque_context,
   const std::size_t tile_begin,
@@ -586,17 +646,28 @@ void run_packed_q4_argmax_tiles(
       break;
     }
   }
-  const auto fn = job.nl ? cpu::q4_nl_dot4_argmax
+  const auto fn = job.nl ? (job.next ? cpu::q4_nl_dot4_argmax_stream : cpu::q4_nl_dot4_argmax)
     : (job.dot4 ? cpu::q4_dot4_argmax : cpu::q4_0_packed_matvec_prepared_q8_0_argmax);
-  job.results[partition] = fn(
-      job.matrix + tile_begin * job.blocks_per_row,
-      job.vector,
-      job.token_counts,
-      job.repetition_penalty,
-      tile_begin * cpu::q4_0_packed_rows,
-      (tile_end - tile_begin) * cpu::q4_0_packed_rows,
-      job.blocks_per_row,
-      job.backend);
+  const auto project = [&](std::size_t begin, std::size_t end) {
+    return fn(job.matrix + begin * job.blocks_per_row, job.vector, job.token_counts,
+              job.repetition_penalty, begin * cpu::q4_0_packed_rows,
+              (end - begin) * cpu::q4_0_packed_rows, job.blocks_per_row, job.backend);
+  };
+  if (!job.next) {
+    job.results[partition] = project(tile_begin, tile_end);
+    return;
+  }
+  // Only allocate ranges here. The executor publishes per-worker results
+  // at completion. Dynamic ranges can put the first equal maximum anywhere.
+  constexpr std::size_t grain = 16;
+  cpu::Q4_0ArgmaxResult best{-std::numeric_limits<float>::infinity(), 0};
+  for (;;) {
+    const auto begin = job.next->fetch_add(grain, std::memory_order_relaxed);
+    if (begin >= job.row_tile_count) break;
+    const auto candidate = project(begin, std::min(begin + grain, job.row_tile_count));
+    if (better_q4_result(candidate, best)) best = candidate;
+  }
+  job.results[partition] = best;
 }
 
 struct FullAttentionWeights {
@@ -1414,6 +1485,7 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
         w.packed_q4_0_blocks.data(), prepared_input.data(), out.data(),
         blocks_per_row, w.q8_0_backend, w.q4_dot4, w.q4_nl,
       };
+      job.stream = cpu_context->stream_decode;
       if (w.q8_gate_rows) {
         if (!valid_q8_gate_storage(w, output_rows, blocks_per_row, error_message)) return false;
         auto &input = cpu_context->quantized_input;
@@ -1592,6 +1664,7 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
 
   CpuExecutionContext & runtime = *cpu_context;
   CpuDecodeProbe probe(&runtime, "q4-argmax", rows, cols);
+  if (probe.sink) probe.event.q4_policy = runtime.stream_decode ? "dynamic" : "static";
   runtime.prepared_q4_input.resize(blocks_per_row);
   if (!prepare_q4_decode_activation(weights, input.data(), cols,
         runtime.prepared_q4_input.data(), error_message)) {
@@ -1602,6 +1675,7 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
   runtime.greedy_results.assign(
     runtime.executor->thread_count(),
     cpu::Q4_0ArgmaxResult{-std::numeric_limits<float>::infinity(), 0});
+  alignas(64) std::atomic<std::size_t> next{0};
   PackedQ4ArgmaxJob job{
     weights.packed_q4_0_blocks.data(),
     runtime.prepared_q4_input.data(),
@@ -1612,6 +1686,7 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
     row_tiles,
     runtime.executor->thread_count(),
     weights.q8_0_backend, weights.q4_dot4, weights.q4_nl,
+    runtime.stream_decode ? &next : nullptr,
   };
   const cpu::CpuExecutorStatus status = runtime.executor->parallel_for_rows(
     row_tiles, run_packed_q4_argmax_tiles, &job, probe.executor_timing());
@@ -1623,7 +1698,7 @@ bool greedy_q4_token(CpuExecutionContext *cpu_context,
 
   cpu::Q4_0ArgmaxResult best{-std::numeric_limits<float>::infinity(), 0};
   for (const cpu::Q4_0ArgmaxResult candidate : runtime.greedy_results) {
-    if (candidate.value > best.value) {
+    if (better_q4_result(candidate, best)) {
       best = candidate;
     }
   }
@@ -1781,9 +1856,17 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
           w.packed_q4_0_blocks.data(), packed.data(), out.data(),
           packed_vector_count, blocks_per_row, output_stride, w.q8_0_backend, w.q4_dot4, w.q4_nl,
         };
-        const cpu::CpuExecutorStatus status =
-          cpu_context->executor->parallel_for_rows(
+        const auto run = [&](bool compact) {
+          job.compact = compact;
+          if (probe.sink) probe.event.q4_policy = compact ? "compact" : "direct";
+          return cpu_context->executor->parallel_for_rows(
             rows / cpu::q4_0_packed_rows, run_packed_q4_prefill_tiles, &job, probe.executor_timing());
+        };
+        const bool eligible = w.q4_nl && rows / cpu_context->executor->thread_count() >= 32 &&
+          cpu::q4_nl_dot4_has_compact_panel(packed_vector_count, blocks_per_row, w.q8_0_backend);
+        auto *choice = eligible ? cpu_context->panel_choice(output_stride, blocks_per_row, packed_vector_count)
+                                : nullptr;
+        const auto status = choice ? choice->measure(run) : run(false);
         if (status != cpu::CpuExecutorStatus::ok) {
           error_message = std::string("Packed Q4_0 CPU batch executor failed: ") +
             cpu::cpu_executor_status_name(status) + ".";

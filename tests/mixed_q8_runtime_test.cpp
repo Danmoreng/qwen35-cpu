@@ -198,6 +198,22 @@ bool normalized_gate_projection_matches() {
 }
 
 int main() {
+  for (int improvement : {-10, 0, 1, 10}) {
+    qwen35x::CpuExecutionContext context;
+    auto &choice = context.greedy_choice;
+    for (unsigned i = 0; i < 20; ++i) {
+      const bool alternate = i % 4 == 1 || i % 4 == 2;
+      if (choice.settled() || choice.alternate() != alternate) return 40;
+      context.observe_greedy_step(alternate ? 1 : 1000);
+      if (choice.calls != i) return 42;
+      context.observe_greedy_step(i == 3 || i == 6 ? 500 : 100 - (alternate ? improvement : 0));
+    }
+    if (!choice.settled() || choice.measure([](bool alt) { return alt; }) != (improvement > 1) ||
+        choice.calls != 20) return 41;
+    auto *panel = context.panel_choice(1024, 112, 128);
+    if (!panel || panel->settled() || panel != context.panel_choice(1024, 112, 128) ||
+        panel == context.panel_choice(1024, 112, 64)) return 43;
+  }
   using namespace qwen35x;
   if (!prefill_heads_match()) return 16;
   CpuExecutionContext scratch;

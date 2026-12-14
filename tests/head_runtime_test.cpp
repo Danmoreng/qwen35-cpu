@@ -4,6 +4,8 @@
 #include "attention_partition_cases.h"
 int main() {
   using namespace qwen35x;
+  if (!better_q4_result({3.0F, 4}, {3.0F, 129}) ||
+      better_q4_result({3.0F, 129}, {3.0F, 4})) return 30;
   if(!attention_partition_cases()) return 22;
   for(auto backend:{cpu::Q8_0Backend::scalar,cpu::Q8_0Backend::avx2,cpu::Q8_0Backend::auto_select})
     for(bool half:{false,true}) for(std::size_t count:{3U,33U}) for(int position:{0,37}) {
@@ -97,6 +99,23 @@ int main() {
         }
         std::vector<int> counts(rows,1);int token=-1;
         if(!greedy_q4_token(ctx.get(),w,one,counts,1.05F,token,error)) return 13;
+        if (!g16 && t == 0) {
+          // 33 tiles leave a one-tile tail after two dynamic ranges.
+          for (bool nonlinear : {false, true}) {
+            w.q4_nl = nonlinear;
+            std::vector<int> sparse(rows);
+            for (std::size_t i = 1; i < rows; i += 3) sparse[i] = 1;
+            int fixed = -1, dynamic = -1;
+            if (!greedy_q4_token(ctx.get(), w, one, sparse, 1.2F, fixed, error)) return 31;
+            ctx->stream_decode = true;
+            if (!greedy_q4_token(ctx.get(), w, one, sparse, 1.2F, dynamic, error) || dynamic != fixed)
+              return 32;
+            if (!greedy_q4_token(ctx.get(), w, std::vector<float>(cols), sparse, 1.F, dynamic, error) ||
+                dynamic != 0) return 33;
+            ctx->stream_decode = false;
+          }
+          w.q4_nl = false;
+        }
         for(auto& v:single) v=v>0?v/1.05F:v*1.05F;
         if(token!=std::max_element(single.begin(),single.end())-single.begin()) return 14;
       }

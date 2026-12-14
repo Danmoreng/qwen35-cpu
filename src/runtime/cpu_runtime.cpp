@@ -25,6 +25,7 @@
 #include "qwen35x/weights/safetensors.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <bit>
 #include <chrono>

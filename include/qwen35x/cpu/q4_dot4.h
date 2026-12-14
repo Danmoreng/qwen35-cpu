@@ -21,11 +21,20 @@ Q4_0ArgmaxResult q4_dot4_argmax(const Q4_0BlockX8 *, const Q8_0BlockX1 *, const 
                     Q8_0Backend backend = Q8_0Backend::auto_select) noexcept;
 
 // Non-linear 4-bit Gaussian LUT (IQ4_NL 7-bit shifted codebook) in DOT4 layout.
+// Streaming variants fall back to regular dispatch without AVX-512 VNNI.
+void q4_nl_dot4_matvec_stream(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *, std::size_t rows,
+                              std::size_t blocks, Q8_0Backend) noexcept;
+Q4_0ArgmaxResult q4_nl_dot4_argmax_stream(const Q4_0BlockX8 *, const Q8_0BlockX1 *, const int *, float penalty,
+    std::size_t offset, std::size_t rows, std::size_t blocks, Q8_0Backend) noexcept;
 void q4_nl_dot4_dequantize_row(const Q4_0BlockX8 *, std::size_t row, float *, std::size_t blocks) noexcept;
 void q4_nl_dot4_matvec(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *, std::size_t rows, std::size_t blocks,
                        Q8_0Backend backend = Q8_0Backend::auto_select) noexcept;
 void q4_nl_dot4_matmul(const Q4_0BlockX8 *, const Q8_0BlockX4 *, float *, std::size_t rows, std::size_t vectors,
                        std::size_t blocks, std::size_t stride, Q8_0Backend backend = Q8_0Backend::auto_select) noexcept;
+// Keep intermediate panel sums local where supported. Same layout and arithmetic.
+bool q4_nl_dot4_has_compact_panel(std::size_t vectors, std::size_t blocks, Q8_0Backend) noexcept;
+void q4_nl_dot4_matmul_compact(const Q4_0BlockX8 *, const Q8_0BlockX4 *, float *, std::size_t rows,
+                               std::size_t vectors, std::size_t blocks, std::size_t stride, Q8_0Backend) noexcept;
 void q4_nl_dot4_matmul_x1(const Q4_0BlockX8 *, const Q8_0BlockX1 *, float *, std::size_t rows,
                           std::size_t count, std::size_t blocks, std::size_t stride,
                           Q8_0Backend backend = Q8_0Backend::auto_select) noexcept;

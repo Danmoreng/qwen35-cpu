@@ -799,9 +799,16 @@ struct CpuEngine::Impl {
       }
       s.result.prefill_ms += elapsed_ms(start);
     } else {
+      // Streaming one projection changes cache residency for the next.
+      // Compare whole greedy steps, giving each policy a token to settle.
+      const auto threads = context->executor->thread_count();
+      const bool tune = greedy && !s.mtp && w.embed_tokens.q4_dot4 && threads > 1 &&
+                        w.embed_tokens.shape[0] / cpu::q4_0_packed_rows / threads >= 64;
+      context->stream_decode = tune && context->greedy_choice.alternate();
       ok = run_forward_single_token(
           context.get(), w, d, s.state, s.pending_token,
           static_cast<int>(s.result.committed_tokens), s.logits, greedy ? &sampling : nullptr, error);
+      context->stream_decode = false;
       if (ok && s.mtp && s.result.generated_tokens + 1 < s.spec.max_new_tokens)
         ok = advance_mtp_cache(s, s.result.committed_tokens, {&s.pending_token, 1},
             context->decode.forward.final_hidden, stats.mtp_repair_ms, error);
@@ -809,7 +816,9 @@ struct CpuEngine::Impl {
         ++s.result.committed_tokens;
         ++s.result.decode_forwards;
       }
-      s.result.decode_ms += elapsed_ms(start);
+      const auto ms = elapsed_ms(start);
+      s.result.decode_ms += ms;
+      if (ok && tune) context->observe_greedy_step(ms);
     }
     if (ok && predict)
       ok = select(s, sampling.next_token, s.logits, error);

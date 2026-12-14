@@ -387,11 +387,12 @@ int main(int argc, char **argv) try {
     throw std::runtime_error("Failed writing profile");
   if (!operation_profile_path.empty()) {
     std::ofstream stages(operation_profile_path);
-    stages << "kind,rows,columns,vectors,prepare_ms,wall_ms,dispatch_ms,caller_ms,wait_ms,participants\n";
+    stages << "kind,rows,columns,vectors,prepare_ms,wall_ms,dispatch_ms,caller_ms,wait_ms,participants,q4_policy\n";
     for (const auto & event : operation_profile)
       stages << event.kind << ',' << event.rows << ',' << event.columns << ',' << event.vectors << ','
              << event.prepare_ms << ',' << event.wall_ms << ',' << event.dispatch_ms << ','
-             << event.caller_ms << ',' << event.wait_ms << ',' << event.participants << '\n';
+             << event.caller_ms << ',' << event.wait_ms << ',' << event.participants << ','
+             << event.q4_policy << '\n';
     if (!stages) throw std::runtime_error("Failed writing operation profile");
   }
   if (profile_prefill) {

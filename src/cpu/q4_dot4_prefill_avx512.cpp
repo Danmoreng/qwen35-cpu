@@ -205,7 +205,7 @@ PREFILL_INLINE void panel_indices(Fn fn) noexcept {
 #define FOR_PANEL_INDEX(width, n, i, ...) for (unsigned i = 0; i < n; ++i) __VA_ARGS__
 #endif
 
-template <bool NL>
+template <bool NL, bool Compact>
 PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0BlockX4 *vectors,
                                         float *output, std::size_t count,
                                         std::size_t blocks, std::size_t stride) noexcept {
@@ -217,6 +217,9 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
   alignas(64) __m512i panel_lo[k_tile][4][pairs];
   alignas(64) __m512i panel_hi[k_tile][4][pairs];
   alignas(64) __m512 panel_scales[k_tile][pairs];
+  // Avoid revisiting strided destination pages for every K panel. Only
+  // the last panel publishes its sums to the caller's output.
+  alignas(64) float partial[Compact ? 128 : 1][32];
 
   for (std::size_t k0 = 0; k0 < blocks; k0 += k_tile) {
     const std::size_t kb = (k0 + k_tile <= blocks) ? k_tile : (blocks - k0);
@@ -247,7 +250,8 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
       } else {
         FOR_PANEL_INDEX(tokens, pairs, pair, {
           for (unsigned t = 0; t < tokens; ++t)
-            accumulators[pair][t] = _mm512_loadu_ps(out_base + t * stride + pair * 16);
+            accumulators[pair][t] = Compact ? _mm512_load_ps(partial[token + t] + pair * 16)
+                                            : _mm512_loadu_ps(out_base + t * stride + pair * 16);
         });
       }
       for (std::size_t bk = 0; bk < kb; ++bk) {
@@ -285,8 +289,12 @@ PREFILL_INLINE void matmul_rows32_panel(const Q4_0BlockX8 *matrix, const Q8_0Blo
         }
       }
       FOR_PANEL_INDEX(tokens, pairs, pair, {
-        for (unsigned t = 0; t < tokens; ++t)
-          _mm512_storeu_ps(out_base + t * stride + pair * 16, accumulators[pair][t]);
+        for (unsigned t = 0; t < tokens; ++t) {
+          if (Compact && k0 + kb < blocks)
+            _mm512_store_ps(partial[token + t] + pair * 16, accumulators[pair][t]);
+          else
+            _mm512_storeu_ps(out_base + t * stride + pair * 16, accumulators[pair][t]);
+        }
       });
     }
   }
@@ -304,7 +312,7 @@ void matmul_impl(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * vectors,
       if constexpr (NL) {
         if (count >= 32) {
           const std::size_t full_tokens = count & ~std::size_t{3};
-          matmul_rows32_panel<NL>(matrix + (row / 8) * blocks, vectors,
+          matmul_rows32_panel<NL, false>(matrix + (row / 8) * blocks, vectors,
                                   output + row, full_tokens, blocks, stride);
           token = full_tokens;
         } else {
@@ -412,6 +420,19 @@ void q4_nl_dot4_matmul_avx512(const Q4_0BlockX8 * matrix, const Q8_0BlockX4 * ve
                              float * output, std::size_t rows, std::size_t count,
                              std::size_t blocks, std::size_t stride) noexcept {
   matmul_impl<true>(matrix, vectors, output, rows, count, blocks, stride);
+}
+
+void q4_nl_dot4_matmul_compact_avx512(const Q4_0BlockX8 *matrix, const Q8_0BlockX4 *vectors,
+                                      float *output, std::size_t rows, std::size_t count,
+                                      std::size_t blocks, std::size_t stride) noexcept {
+  std::size_t row = 0;
+  if (count <= 128 && count % 4 == 0) {
+    for (; row + 32 <= rows; row += 32)
+      matmul_rows32_panel<true, true>(matrix + (row / 8) * blocks, vectors,
+                                     output + row, count, blocks, stride);
+  }
+  if (row < rows)
+    matmul_impl<true>(matrix + (row / 8) * blocks, vectors, output + row, rows - row, count, blocks, stride);
 }
 
 namespace {

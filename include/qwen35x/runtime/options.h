@@ -23,6 +23,7 @@ struct CpuDecodeStage {
   std::string kind;
   std::size_t rows{}, columns{}, participants{}, vectors{1};
   double prepare_ms{}, wall_ms{}, dispatch_ms{}, caller_ms{}, wait_ms{};
+  const char *q4_policy = ""; // Static labels for optional operation profiles.
 };
 
 struct CpuPrefillStage {
