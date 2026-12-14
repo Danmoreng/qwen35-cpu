@@ -23,6 +23,44 @@ void check(const std::vector<float> &scores, std::size_t k) {
                              ", k=" + std::to_string(k));
 }
 
+void check_ranked_distribution() {
+  using qwen35x::detail::sample_ranked_distribution;
+  const float masked = -std::numeric_limits<float>::infinity();
+  std::mt19937 gen(57), reference(124), actual(124);
+  for (int n : {4095, 4096, 4097, 248320}) {
+    std::vector<float> scores(n);
+    for (float &v : scores) v = std::uniform_real_distribution<float>(-25, 25)(gen);
+    scores[0] = masked;
+    scores[1] = -0.0f;
+    scores[2] = 0.0f;
+    scores[3] = std::numeric_limits<float>::lowest();
+    scores[4] = std::numeric_limits<float>::min();
+    scores[5] = -scores[4];
+    auto sorted = scores;
+    std::sort(sorted.begin(), sorted.end(), [](float a, float b) { return a > b; });
+    if (qwen35x::detail::descending_scores(scores) != sorted)
+      throw std::runtime_error("Incorrect radix order across signs or masked scores");
+
+    // k == n requests the original full index sort without truncation.
+    const auto compare = [&](float p) {
+      const int expected = sample_ranked_distribution(scores, scores.size(), p, reference);
+      const int id = sample_ranked_distribution(scores, 0, p, actual);
+      if (id != expected || actual != reference)
+        throw std::runtime_error("Ranked draw or RNG state changed");
+    };
+    for (float p : {0.01f, 0.5f, 0.9f, 1.0f}) compare(p);
+    if (n == 248320) continue;
+
+    std::fill(scores.begin(), scores.end(), masked);
+    compare(1.0f); // Original all-masked fallback consumes no draw.
+    scores[n - 1] = -0.0f;
+    scores[15] = scores[22] = scores[28] = 0.0f;
+    for (float p : {0.1f, 0.5f, 0.9f, 1.0f}) compare(p);
+    for (float &v : scores) v = static_cast<float>(gen() % 8) - 4;
+    for (int i = 0; i < 8; ++i) compare(0.9f);
+  }
+}
+
 void check_full_distribution() {
   const float masked = -std::numeric_limits<float>::infinity();
   const auto check_draw = [](std::vector<float> scores, double draw, int expected) {
@@ -49,6 +87,7 @@ void check_full_distribution() {
 } // namespace
 
 int main() try {
+  check_ranked_distribution();
   check_full_distribution();
   std::mt19937 rng(123);
   const auto masked = -std::numeric_limits<float>::infinity();

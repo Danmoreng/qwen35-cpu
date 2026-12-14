@@ -1,13 +1,52 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <numeric>
+#include <random>
 #include <span>
 #include <vector>
 
 namespace qwen35x::detail {
+
+// Sort only scores. Token IDs are needed for just the selected rank.
+inline std::vector<float> descending_scores(std::span<const float> scores) {
+  std::array<unsigned, 2048> low{}, middle{};
+  std::array<unsigned, 1024> high{};
+  // For IEEE binary32, negative bit patterns already increase as values fall.
+  // Reverse the positive magnitudes and place them before the negative range.
+  static_assert(std::numeric_limits<float>::is_iec559);
+  const auto key = [](float score) {
+    const auto u = std::bit_cast<std::uint32_t>(score);
+    return u ^ ((u >> 31) ? 0u : 0x7fffffffu);
+  };
+  for (float v : scores) {
+    const auto u = key(v);
+    ++low[u & 2047];
+    ++middle[(u >> 11) & 2047];
+    ++high[u >> 22];
+  }
+  const auto offsets = [](auto &bins) {
+    unsigned n = 0;
+    for (auto &x : bins) {
+      const auto count = x;
+      x = n;
+      n += count;
+    }
+  };
+  offsets(low);
+  offsets(middle);
+  offsets(high);
+  std::vector<float> a(scores.size()), b(scores.size());
+  for (float v : scores) a[low[key(v) & 2047]++] = v;
+  for (float v : a) b[middle[(key(v) >> 11) & 2047]++] = v;
+  for (float v : b) a[high[key(v) >> 22]++] = v;
+  return a;
+}
 
 // For unrestricted, unseeded sampling the categorical draw can use vocabulary
 // order. Reuse the adjusted logits row for unnormalized softmax weights.
@@ -67,6 +106,75 @@ inline std::vector<int> sampling_candidates(std::span<const float> scores,
   }
   std::sort(ids.begin(), ids.end(), higher);
   return ids;
+}
+
+// Input is a nonempty row of adjusted logits. Keep the original float
+// accumulation order and RNG draw for seeded and nucleus sampling.
+inline int sample_ranked_distribution(std::span<const float> logits, std::size_t k,
+                                      float top_p, std::mt19937 &rng) {
+  const bool radix = k == 0 && logits.size() >= 4096 &&
+      std::none_of(logits.begin(), logits.end(), [](float x) {
+        return std::isnan(x) || x == std::numeric_limits<float>::infinity();
+      });
+  const auto ranked = radix ? descending_scores(logits) : std::vector<float>{};
+  const auto ids = radix ? std::vector<int>{} : sampling_candidates(logits, k);
+  const std::size_t count = radix ? ranked.size() : ids.size();
+  const auto resolve = [&](std::size_t i) {
+    if (!radix) return ids[i];
+    const float v = ranked[i];
+    // Ties depend on the original STL sort, even across a nucleus cutoff.
+    if ((i && ranked[i - 1] == v) || (i + 1 < count && ranked[i + 1] == v))
+      return sampling_candidates(logits, 0)[i];
+    return static_cast<int>(std::find(logits.begin(), logits.end(), v) - logits.begin());
+  };
+
+  const float max_logit = radix ? ranked.front() : logits[ids.front()];
+  std::vector<float> probs(count);
+  float denom = 0.0f;
+  for (std::size_t i = 0; i < count; ++i) {
+    const float p = std::exp((radix ? ranked[i] : logits[ids[i]]) - max_logit);
+    probs[i] = p;
+    denom += p;
+  }
+  if (!(denom > 0.0f)) {
+    return resolve(0);
+  }
+  for (float &p : probs) {
+    p /= denom;
+  }
+
+  if (top_p < 1.0f) {
+    float cumulative = 0.0f;
+    std::size_t nucleus_keep = 0;
+    for (; nucleus_keep < probs.size(); ++nucleus_keep) {
+      cumulative += probs[nucleus_keep];
+      if (cumulative >= top_p) {
+        ++nucleus_keep;
+        break;
+      }
+    }
+    probs.resize(nucleus_keep);
+  }
+  float renorm = 0.0f;
+  for (float p : probs) {
+    renorm += p;
+  }
+  if (!(renorm > 0.0f)) {
+    return resolve(0);
+  }
+  for (float &p : probs) {
+    p /= renorm;
+  }
+
+  std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+  const float r = dist(rng);
+  float cumulative = 0.0f;
+  for (std::size_t i = 0; i + 1 < probs.size(); ++i) {
+    cumulative += probs[i];
+    if (r <= cumulative) return resolve(i);
+  }
+
+  return resolve(probs.size() - 1);
 }
 
 } // namespace qwen35x::detail

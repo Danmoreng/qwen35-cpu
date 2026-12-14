@@ -619,73 +619,7 @@ bool sample_token_from_logits(
     return true;
   }
 
-  auto candidate_ids = detail::sampling_candidates(logits, sampling.top_k);
-
-  if (candidate_ids.empty()) {
-    error_message = "Sampling candidates are empty after top_k filtering.";
-    return false;
-  }
-
-  float max_logit = -std::numeric_limits<float>::infinity();
-  for (const int id : candidate_ids) {
-    max_logit = std::max(max_logit, logits[static_cast<std::size_t>(id)]);
-  }
-
-  std::vector<float> probs(candidate_ids.size(), 0.0f);
-  float denom = 0.0f;
-  for (std::size_t i = 0; i < candidate_ids.size(); ++i) {
-    const float p = std::exp(logits[static_cast<std::size_t>(candidate_ids[i])] - max_logit);
-    probs[i] = p;
-    denom += p;
-  }
-  if (!(denom > 0.0f)) {
-    out_token = candidate_ids.front();
-    return true;
-  }
-  for (float & p : probs) {
-    p /= denom;
-  }
-
-  std::size_t nucleus_keep = probs.size();
-  if (sampling.top_p < 1.0f) {
-    float cumulative = 0.0f;
-    nucleus_keep = 0;
-    for (; nucleus_keep < probs.size(); ++nucleus_keep) {
-      cumulative += probs[nucleus_keep];
-      if (cumulative >= sampling.top_p) {
-        ++nucleus_keep;
-        break;
-      }
-    }
-    nucleus_keep = std::max<std::size_t>(1, std::min(nucleus_keep, probs.size()));
-  }
-
-  candidate_ids.resize(nucleus_keep);
-  probs.resize(nucleus_keep);
-  float renorm = 0.0f;
-  for (const float p : probs) {
-    renorm += p;
-  }
-  if (!(renorm > 0.0f)) {
-    out_token = candidate_ids.front();
-    return true;
-  }
-  for (float & p : probs) {
-    p /= renorm;
-  }
-
-  std::uniform_real_distribution<float> dist(0.0f, 1.0f);
-  const float r = dist(rng);
-  float cumulative = 0.0f;
-  for (std::size_t i = 0; i < probs.size(); ++i) {
-    cumulative += probs[i];
-    if (r <= cumulative || i + 1 == probs.size()) {
-      out_token = candidate_ids[i];
-      return true;
-    }
-  }
-
-  out_token = candidate_ids.back();
+  out_token = detail::sample_ranked_distribution(logits, sampling.top_k, sampling.top_p, rng);
   return true;
 }
 
