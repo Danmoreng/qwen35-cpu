@@ -45,7 +45,9 @@ string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" QWEN35X_SYSTEM_PROCESSOR_LOWER)
 # translation unit below may contain AVX2/FMA/F16C instructions.
 if (QWEN35X_SYSTEM_PROCESSOR_LOWER MATCHES "^(x86_64|amd64|i[3-6]86)$" OR
     CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
-  if (MSVC)
+  # clang-cl accepts the individual ISA flags below. /arch:AVX2 and
+  # /arch:AVX512 alone do not enable Clang's VNNI intrinsics.
+  if (MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     set(QWEN35X_Q8_0_HAS_AVX2_TU ON)
     set_source_files_properties(
       src/cpu/bf16_avx2.cpp src/cpu/q4_g16_avx2.cpp src/cpu/k_quant_avx2.cpp src/cpu/activation_avx2.cpp src/cpu/q4_0_avx2.cpp src/cpu/q4_dot4_avx2.cpp src/cpu/q4_h128_avx2.cpp src/cpu/q8_0_avx2.cpp src/cpu/delta_net_avx2.cpp src/cpu/full_attention_avx2.cpp src/cpu/full_attention_tiled_avx2.cpp

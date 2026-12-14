@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param([string]$BuildDir="build",[string]$Target="all",[string]$Configuration="Release")
+param([string]$BuildDir="build",[string]$Target="all",[string]$Configuration="Release",
+      [string]$ClangCl)
 $ErrorActionPreference="Stop"
 Set-StrictMode -Version Latest
 $root=Split-Path -Parent $PSScriptRoot
@@ -14,7 +15,12 @@ if (!(Get-Command cl.exe -ErrorAction SilentlyContinue)) {
   }
 }
 $build=if([IO.Path]::IsPathRooted($BuildDir)){$BuildDir}else{Join-Path $root $BuildDir}
-cmake -S $root -B $build -G Ninja "-DCMAKE_BUILD_TYPE=$Configuration"
+$compilerArgs=@()
+if ($ClangCl) {
+  $compiler=(Get-Command $ClangCl -CommandType Application -ErrorAction Stop).Source
+  $compilerArgs=@("-DCMAKE_C_COMPILER=$compiler","-DCMAKE_CXX_COMPILER=$compiler")
+}
+cmake -S $root -B $build -G Ninja "-DCMAKE_BUILD_TYPE=$Configuration" @compilerArgs
 if($LASTEXITCODE -ne 0){throw 'Configuration failed.'}
 cmake --build $build --target $Target
 if($LASTEXITCODE -ne 0){throw 'Build failed.'}
