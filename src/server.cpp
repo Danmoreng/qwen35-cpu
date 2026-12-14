@@ -565,7 +565,7 @@ int main(int argc, char **argv) try {
         "[--vision-sidecar FILE] [--vision-threads N] [--vision-weights expand-q8|stored] (vision build)\n"
         "[--prefill-requests 1..8] [--decision-head auto|full] [--prefill-chunk auto|N] (auto probes short qev decisions; default adaptive)\n"
         "[--prefix-cache auto|off] [--prefix-cache-mib 256]\n"
-        "[--tune-profile auto|latency|prefill|decode|throughput|decision] [--tune-budget-ms 6000] [--tune-cache off|DIR] [--retune]\n"
+        "[--tune-profile auto|latency|prefill|decode|decode-long|throughput|decision] [--tune-budget-ms 6000] [--tune-cache off|DIR] [--retune]\n"
         "GET /health, GET /v1/models, GET /v1/cache, POST /v1/responses (stored response subresources available)\n"
         "POST /v1/completions, POST /v1/chat/completions, POST /v1/classify, POST /v1/systemone\nPOST /v1/messages, POST /v1/messages/count_tokens\n";
       return 0;

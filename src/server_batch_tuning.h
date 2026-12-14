@@ -132,7 +132,7 @@ struct BatchTuning {
 
 inline std::string resolve_profile(std::string_view profile, bool qev) {
   if (profile == "auto") return qev ? "decision" : "latency";
-  if (profile == "decode" || profile == "prefill") {
+  if (profile == "decode" || profile == "decode-long" || profile == "prefill") {
     if (qev) throw std::runtime_error("Prefill and decode profiles require a text generation model");
     return std::string(profile);
   }
@@ -263,7 +263,8 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
       const auto width = out.profile == "throughput"
           ? std::min<std::size_t>(2, fixed_width ? std::min(limit, fixed_width) : limit) : 1;
       auto thread_work = workload;
-      if (out.profile == "decode") thread_work = ProbeWorkload::greedy_decode(context);
+      if (out.profile == "decode" || out.profile == "decode-long")
+        thread_work = ProbeWorkload::greedy_decode(context, out.profile == "decode-long");
       if (out.profile == "prefill") thread_work = ProbeWorkload::prompt_processing(context);
       // Include a longer ticket with a partial final group for Qev latency.
       // Width probes below exercise short, shareable decision prompts.

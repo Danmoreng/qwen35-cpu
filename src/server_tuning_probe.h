@@ -67,10 +67,13 @@ struct ProbeWorkload {
     return {{}, false, std::min<std::size_t>(512, context), 1, false, true};
   }
 
-  static ProbeWorkload greedy_decode(std::size_t context) {
+  static ProbeWorkload greedy_decode(std::size_t context, bool sustained = false) {
     if (context < 2) throw std::runtime_error("Decode calibration requires at least two context positions");
-    const auto forwards = std::min<std::size_t>(8, context - 1);
-    return {{}, false, std::min<std::size_t>(8, context - forwards), forwards + 1, true};
+    // The first output belongs to prefill. Reserve a prompt position even
+    // for small contexts, then fit the remaining decode steps.
+    const auto forwards = std::min<std::size_t>(sustained ? 127 : 8, context - 1);
+    const auto prompt = std::min<std::size_t>(sustained ? 512 : 8, context - forwards);
+    return {{}, false, prompt, forwards + 1, true};
   }
 
   CpuRequestSpec request(std::size_t row, std::size_t length) const {

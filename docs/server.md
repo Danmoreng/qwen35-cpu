@@ -181,6 +181,7 @@ sampling. They never use client data.
 | `latency` | One chat with 48 prompt tokens and five outputs using the standard unrestricted sampler, or one short decision on Qev |
 | `prefill` | One uncached text prompt of up to 512 tokens and one greedy output. Ranks placements by prompt tokens per second including the first token. Requires a text generation model |
 | `decode` | One uncached text request with eight prompt tokens and nine greedy outputs. Ranks placements by the eight decode steps after the first token. Requires a text generation model and at least two context positions |
+| `decode-long` | Sustained greedy generation with up to 512 uncached prompt tokens and 128 outputs. Ranks placements by up to 127 decode steps. Has the same model and context requirements as `decode` |
 | `throughput` | Two concurrent requests when the width and memory limits permit, using short decisions on Qev |
 | `decision` | One 173-token ticket using the configured Qev readout. Requires a Qev model |
 
@@ -210,6 +211,15 @@ With automatic batch width, the separate width sweep still uses ordinary
 chat requests. The profile only changes calibration. Set temperature and
 repetition penalty on the actual request and use `--prefix-cache off` for
 uncached comparisons.
+
+For longer responses, use `--tune-profile decode-long --threads auto --batch-width 1 --prefix-cache off --tune-budget-ms 60000`.
+The longer probe gives the scheduler time to migrate workers and includes
+attention over a longer context. It reserves room for the decode steps
+first and uses up to 512 remaining positions for the prompt. The default
+six-second budget may only cover the first candidate. Check the completed
+thread probes and `budget_exhausted` in `/v1/batch-config`. Use the same
+budget on subsequent starts to reuse the result. After a power mode change,
+pass `--retune` once for each profile you use.
 
 The default `--tune-budget-ms 6000` is a soft startup budget for calibration.
 An in-flight scheduler step can finish after the deadline. The server drops

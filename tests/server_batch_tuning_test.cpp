@@ -7,6 +7,10 @@ int main() try {
   require(resolve_profile("auto", false) == "latency" && resolve_profile("auto", true) == "decision",
           "Automatic profile does not match model");
   require(resolve_profile("decode", false) == "decode", "Missing decode profile");
+  require(resolve_profile("decode-long", false) == "decode-long", "Missing sustained decode profile");
+  bool invalid_long = false;
+  try { resolve_profile("decode-long", true); } catch (const std::runtime_error &) { invalid_long = true; }
+  require(invalid_long, "Sustained decode profile accepted a decision model");
   require(resolve_profile("prefill", false) == "prefill", "Missing prefill profile");
   bool invalid_prefill = false;
   try { resolve_profile("prefill", true); } catch (const std::runtime_error &) { invalid_prefill = true; }
@@ -45,6 +49,16 @@ int main() try {
             request.sampling.temperature == 0 && request.sampling.repetition_penalty == 1 &&
             !request.prefix && !request.register_prefix_tokens && request.forced_output_tokens.empty() &&
             request.draft_mode == qwen35x::CpuDraftMode::off, "Invalid greedy decode workload");
+  }
+  for (const auto context : {2u, 128u, 512u, 639u, 8192u}) {
+    const auto work = ProbeWorkload::greedy_decode(context, true);
+    request = work.request(0, work.prompt);
+    require(work.decode_only && !work.prefill_only && work.outputs == std::min(context, 128u) &&
+            work.prompt == std::min<std::size_t>(512, context - work.outputs + 1) &&
+            request.max_new_tokens == work.outputs && request.prompt_tokens.size() == work.prompt &&
+            request.sampling.temperature == 0 && request.sampling.repetition_penalty == 1 &&
+            !request.prefix && !request.register_prefix_tokens && request.forced_output_tokens.empty() &&
+            request.draft_mode == qwen35x::CpuDraftMode::off, "Invalid sustained decode workload");
   }
   for (const auto context : {1u, 128u, 512u, 4096u}) {
     const auto work = ProbeWorkload::prompt_processing(context);
