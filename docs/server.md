@@ -197,7 +197,11 @@ Small budgets can leave some choices untested. Without a completed comparison
 the server keeps its initial placement and a single offline row.
 
 Windows and Linux consider allowed physical cores, shared L3 caches, core
-classes where available, OS placement and SMT. Linux also checks cgroup v2
+classes where available, OS placement and SMT. On CPUs with multiple L3
+domains, automatic calibration also tests `l3-balanced` when possible. This
+candidate uses equal numbers of physical cores from each domain, up to half
+the physical cores and within the CPU quota. It competes with the largest
+single L3 domain and the all-core placement. Linux also checks cgroup v2
 quotas. Only the inference owner and its workers use the chosen CPU set.
 Windows leaves placement to the OS for multiple processor groups or explicit
 CPU sets. A numeric `--threads N` keeps OS placement. Adding `--batch-width N`

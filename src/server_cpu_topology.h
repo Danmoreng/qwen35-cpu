@@ -81,18 +81,30 @@ inline CpuTopology rank(unsigned capacity, std::string model, std::vector<Core> 
     for (const auto &old : out.candidates) if (old.cpus == cpus) return;
     out.candidates.push_back({std::move(name), std::move(cpus)});
   };
-  auto add_l3 = [&](const L3 &cache) {
+  std::vector<CpuPlacement> domains;
+  for (const auto &cache : caches) {
+    out.l3_groups.push_back({{"bytes", cache.bytes}, {"cpus", cache.cpus}});
     std::vector<unsigned> ids;
     for (auto cpu : physical)
       if (std::find(cache.cpus.begin(), cache.cpus.end(), cpu) != cache.cpus.end()) ids.push_back(cpu);
-    if (!ids.empty()) add("l3-" + std::to_string(cache.cpus.front()), std::move(ids));
-  };
-  for (const auto &cache : caches)
-    out.l3_groups.push_back({{"bytes", cache.bytes}, {"cpus", cache.cpus}});
-  if (caches.size() > 1) add_l3(caches.front());
+    if (!ids.empty()) domains.push_back({"l3-" + std::to_string(cache.cpus.front()), std::move(ids)});
+  }
+  if (domains.size() > 1) {
+    add(domains.front().name, domains.front().cpus);
+    // Test a half-width pool across the L3 domains before the more expensive
+    // all-core probe. Only use complete rounds of allowed physical cores.
+    auto per_domain = std::min<std::size_t>(capacity, physical.size() / 2) / domains.size();
+    for (const auto &domain : domains) per_domain = std::min(per_domain, domain.cpus.size());
+    std::vector<unsigned> balanced;
+    for (const auto &domain : domains)
+      balanced.insert(balanced.end(), domain.cpus.begin(), domain.cpus.begin() + per_domain);
+    std::sort(balanced.begin(), balanced.end());
+    if (std::adjacent_find(balanced.begin(), balanced.end()) == balanced.end())
+      add("l3-balanced", std::move(balanced));
+  }
   add("physical", physical);
   if (classes.size() > 1) add("performance", classes.rbegin()->second);
-  for (const auto &cache : caches) add_l3(cache);
+  for (auto &domain : domains) add(domain.name, std::move(domain.cpus));
   physical.insert(physical.end(), smt.begin(), smt.end());
   add("logical", std::move(physical));
   out.identity = model + ":" + out.report().dump();
