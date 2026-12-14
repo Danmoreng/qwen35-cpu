@@ -44,13 +44,21 @@ struct ProbeWorkload {
   std::span<const std::int32_t> options;
   bool selected;
   std::size_t prompt, outputs;
+  bool decode_only = false;
+
+  static ProbeWorkload greedy_decode(std::size_t context) {
+    if (context < 2) throw std::runtime_error("Decode calibration requires at least two context positions");
+    const auto forwards = std::min<std::size_t>(8, context - 1);
+    return {{}, false, std::min<std::size_t>(8, context - forwards), forwards + 1, true};
+  }
+
   CpuRequestSpec request(std::size_t row, std::size_t length) const {
     CpuRequestSpec spec;
     constexpr std::array<int, 8> sample{785, 2747, 315, 279, 3170, 1495, 374, 220};
     for (std::size_t i = 0; i < length; ++i) spec.prompt_tokens.push_back(sample[(i + row) % sample.size()]);
     spec.max_new_tokens = outputs;
     // Match /v1/chat/completions, including its unrestricted sampling path.
-    spec.sampling = SamplingOptions{1.0F, 1.0F, 0, 1.0F, -1};
+    spec.sampling = SamplingOptions{decode_only ? 0.0F : 1.0F, 1.0F, 0, 1.0F, -1};
     if (!options.empty()) {
       spec.forced_output_tokens = {options.front()};
       if (selected) {
@@ -64,7 +72,7 @@ struct ProbeWorkload {
 };
 
 struct ProbeResult {
-  double rate;
+  double rate, group_seconds;
   Json record;
 };
 
@@ -84,7 +92,7 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
   if (!engine || !bind_workers(*engine, choice.placement)) return std::nullopt;
   std::vector<CpuRequestSpec> requests;
   for (std::size_t row = 0; row < width; ++row) requests.push_back(work.request(row, work.prompt));
-  std::array<double, 3> samples{};
+  std::array<double, 3> samples{}, decode_rates{};
   CpuEngineStats warm;
   for (int pass = -1; pass < 3; ++pass) {
     const auto start = TuneClock::now();
@@ -96,6 +104,7 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
       ids.push_back(id);
     }
     std::size_t remaining = ids.size();
+    std::optional<TuneClock::time_point> decode_start;
     while (remaining) {
       // The soft deadline can overrun by one non-interruptible scheduler step.
       if (TuneClock::now() >= deadline) return std::nullopt;
@@ -107,7 +116,18 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
         CpuRequestResult result;
         if (!engine->result(id, result)) throw std::runtime_error("Missing tuning result");
         if (result.status == CpuRequestStatus::failed) throw std::runtime_error(result.error);
+        // The first generated token belongs to prefill. Start the B1 clock
+        // only after it, including scheduling and selection on every step.
+        if (work.decode_only && !decode_start && result.status == CpuRequestStatus::decode)
+          decode_start = TuneClock::now();
         if (result.status != CpuRequestStatus::complete) continue;
+        if (work.decode_only) {
+          if (width != 1 || !decode_start || result.cached_prefix_tokens ||
+              result.prefill_tokens != work.prompt || result.decode_forwards != work.outputs - 1)
+            throw std::runtime_error("Expected uncached single-request decode");
+          const auto elapsed = std::chrono::duration<double>(TuneClock::now() - *decode_start).count();
+          if (pass >= 0) decode_rates[pass] = result.decode_forwards / std::max(elapsed, 1e-9);
+        }
         if (result.generated_tokens != work.outputs || !engine->release(id))
           throw std::runtime_error("Incomplete tuning request");
         id = 0;
@@ -120,12 +140,21 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
   }
   std::sort(samples.begin(), samples.end());
   const auto stats = engine->stats();
-  return ProbeResult{samples[1], {{"threads", choice.threads}, {"placement", choice.placement.name},
+  ProbeResult result{samples[1], width * work.outputs / samples[1],
+      {{"threads", choice.threads}, {"placement", choice.placement.name},
       {"width", width}, {"prompt_tokens", work.prompt}, {"outputs", work.outputs},
       {"prefill_requests", cfg.max_prefill_requests}, {"chunk", cfg.prefill_chunk_size},
       {"positions_per_second", samples[1]}, {"min_positions_per_second", samples.front()},
       {"max_positions_per_second", samples.back()}, {"median_group_ms", width * work.outputs * 1000.0 / samples[1]},
       {"shared_prefill_ticks", stats.shared_prefill_ticks - warm.shared_prefill_ticks},
       {"batch_ticks", stats.batch_ticks - warm.batch_ticks}}};
+  if (work.decode_only) {
+    std::sort(decode_rates.begin(), decode_rates.end());
+    result.rate = decode_rates[1];
+    result.record["decode_tokens_per_second"] = result.rate;
+    result.record["decode_forwards"] = work.outputs - 1;
+    result.record["cached_prefix_tokens"] = 0;
+  }
+  return result;
 }
 } // namespace qwen35x::server

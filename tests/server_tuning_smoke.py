@@ -86,6 +86,18 @@ def check_chat(binary, model, cache):
         assert changed["profile"] == "throughput" and changed["cache"] == "stored", changed
         assert changed["batch_width"] == 2 and any(
             p["width"] == 2 and p["batch_ticks"] > 0 for p in changed["probes"]), changed
+    with server(binary, model, cache, *options, "--tune-profile", "decode") as (decode, request):
+        assert decode["profile"] == "decode" and decode["cache"] == "stored", decode
+        assert decode["batch_width"] == 2 and decode["probes"], decode
+        best = None
+        for probe in decode["probes"]:
+            assert probe["phase"] == "threads" and probe["width"] == 1
+            assert probe["cached_prefix_tokens"] == 0 and probe["decode_forwards"] == probe["outputs"] - 1
+            assert probe["decode_tokens_per_second"] > 0
+            if best is None or probe["decode_tokens_per_second"] > 1.03 * best["decode_tokens_per_second"]:
+                best = probe
+        assert decode["placement"]["name"] == best["placement"] and decode["threads"] == best["threads"]
+        assert sampled_chat(request) == reference
     with server(binary, model, cache, "--threads", "2", "--residents", "3", "--batch-width", "1",
                 "--prefill-requests", "2", "--prefill-chunk", "64") as (manual, request):
         assert manual["threads"] == 2 and manual["residents"] == 3 and manual["batch_width"] == 1

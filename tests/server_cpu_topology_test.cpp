@@ -55,6 +55,32 @@ void balanced_placement() {
   check(uneven.candidates.at(1).cpus == std::vector<unsigned>{0, 16}, "Used an unavailable core");
 }
 
+void shared_cache() {
+  // Six cores, with either adjacent SMT IDs or a separate range for siblings.
+  for (bool adjacent : {false, true}) {
+    std::vector<topology::Core> cores;
+    std::vector<unsigned> primary;
+    topology::L3 cache{{}, adjacent ? 32U << 20 : 9U << 20};
+    for (unsigned i = 0; i < 6; ++i) {
+      const auto a = adjacent ? 2 * i : i, b = adjacent ? a + 1 : i + 6;
+      primary.push_back(a);
+      cores.push_back({{a, b}, 0});
+      cache.cpus.insert(cache.cpus.end(), {a, b});
+    }
+    const auto full = topology::rank(12, "cpu", cores, {cache});
+    check(full.candidates.size() == 3 && full.candidates[0].name == "physical" &&
+          full.candidates[0].cpus == primary && full.candidates[2].name == "logical" &&
+          full.candidates[2].cpus.size() == 12, "Shared L3 placement");
+    primary.resize(4);
+    check(full.candidates[1].name == "physical-compact" && full.candidates[1].cpus == primary,
+          "Compact placement used a sibling");
+    const auto capped = topology::rank(3, "cpu", cores, {cache});
+    primary.resize(3);
+    check(capped.candidates.size() == 1 && capped.candidates.front().cpus == primary,
+          "Duplicate placement under quota");
+  }
+}
+
 void affinity() {
   check(CpuAffinity({}).applied() && bind_current_cpu_set({}), "Empty placement is a no-op");
   check(!CpuAffinity({65535}).applied() && !bind_current_cpu_set({65535}), "Impossible CPU accepted");
@@ -85,6 +111,7 @@ void affinity() {
 int main() try {
   ranking();
   balanced_placement();
+  shared_cache();
   affinity();
   return 0;
 } catch (const std::exception &error) {

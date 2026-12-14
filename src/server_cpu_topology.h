@@ -104,6 +104,13 @@ inline CpuTopology rank(unsigned capacity, std::string model, std::vector<Core> 
   }
   add("physical", physical);
   if (classes.size() > 1) add("performance", classes.rbegin()->second);
+  // A single shared cache can saturate its memory channels before every
+  // physical core is busy. Compare a smaller bound pool with OS placement.
+  if (domains.size() == 1 && domains.front().cpus == physical && classes.size() == 1) {
+    const auto count = std::min<std::size_t>(capacity, physical.size());
+    if (count >= 4)
+      add("physical-compact", {physical.begin(), physical.begin() + (2 * count + 1) / 3});
+  }
   for (auto &domain : domains) add(domain.name, std::move(domain.cpus));
   physical.insert(physical.end(), smt.begin(), smt.end());
   add("logical", std::move(physical));

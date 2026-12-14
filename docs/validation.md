@@ -259,7 +259,9 @@ python tests/server_tuning_smoke.py --server build/qwen35_cpu_server --model-dir
 ```
 
 The test uses a temporary tuning cache and checks profile changes, cache reuse,
-manual overrides, seeded output parity and concurrent decisions.
+uncached greedy decode scoring, manual overrides, seeded output parity and
+concurrent decisions. The topology tests cover separate and adjacent SMT
+numbering on six-core single-cache systems as well as multiple L3 domains.
 
 ## Batches SDK
 

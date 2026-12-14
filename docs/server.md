@@ -179,6 +179,7 @@ sampling. They never use client data.
 |---|---|
 | `auto` (default) | `decision` for Qev, `latency` otherwise |
 | `latency` | One chat with 48 prompt tokens and five outputs using the standard unrestricted sampler, or one short decision on Qev |
+| `decode` | One uncached text request with eight prompt tokens and nine greedy outputs. Ranks placements by the eight decode steps after the first token. Requires a text generation model and at least two context positions |
 | `throughput` | Two concurrent requests when the width and memory limits permit, using short decisions on Qev |
 | `decision` | One 173-token ticket using the configured Qev readout. Requires a Qev model |
 
@@ -189,6 +190,17 @@ share prefill. Each completed candidate has one warmup and three measured
 windows. A challenger needs over 3% higher median throughput to displace the
 current choice. The `positions_per_second` field counts generated positions
 per second including prefill, or decisions per second on Qev.
+
+For single-request greedy generation, use `--tune-profile decode --batch-width 1`
+and leave `--threads auto` enabled. This gives the entire startup budget to
+thread selection. Each probe performs fresh prefill with no draft tokens,
+temperature zero and repetition penalty one. The thread score is the median
+`decode_tokens_per_second`, excluding prefill and the first token. The server
+also reports `decode_forwards` and `cached_prefix_tokens` for these probes.
+With automatic batch width, the separate width sweep still uses ordinary
+chat requests. The profile only changes calibration. Set temperature and
+repetition penalty on the actual request and use `--prefix-cache off` for
+uncached comparisons.
 
 The default `--tune-budget-ms 6000` is a soft startup budget for calibration.
 An in-flight scheduler step can finish after the deadline. The server drops
@@ -201,7 +213,10 @@ classes where available, OS placement and SMT. On CPUs with multiple L3
 domains, automatic calibration also tests `l3-balanced` when possible. This
 candidate uses equal numbers of physical cores from each domain, up to half
 the physical cores and within the CPU quota. It competes with the largest
-single L3 domain and the all-core placement. Linux also checks cgroup v2
+single L3 domain and the all-core placement. With one shared L3, one core
+class and at least four available physical cores, `physical-compact` tries
+roughly two thirds of the available physical cores alongside the full set.
+Linux also checks cgroup v2
 quotas. Only the inference owner and its workers use the chosen CPU set.
 Windows leaves placement to the OS for multiple processor groups or explicit
 CPU sets. A numeric `--threads N` keeps OS placement. Adding `--batch-width N`

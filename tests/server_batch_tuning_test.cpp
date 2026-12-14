@@ -6,6 +6,10 @@ using namespace qwen35x::server;
 int main() try {
   require(resolve_profile("auto", false) == "latency" && resolve_profile("auto", true) == "decision",
           "Automatic profile does not match model");
+  require(resolve_profile("decode", false) == "decode", "Missing decode profile");
+  bool invalid_decode = false;
+  try { resolve_profile("decode", true); } catch (const std::runtime_error &) { invalid_decode = true; }
+  require(invalid_decode, "Decode profile accepted a decision model");
   for (const auto *invalid : {"unknown", "decision"}) {
     bool rejected = false;
     try { resolve_profile(invalid, false); } catch (const std::runtime_error &) { rejected = true; }
@@ -23,6 +27,14 @@ int main() try {
   require(request.sampling.temperature == 1 && request.sampling.top_p == 1 && !request.sampling.top_k &&
           request.sampling.seed < 0 && request.sampling.repetition_penalty == 1 &&
           request.prompt_tokens.size() == 48 && request.max_new_tokens == 5, "Incorrect chat workload");
+  for (const auto context : {2u, 8u, 16u, 512u}) {
+    const auto work = ProbeWorkload::greedy_decode(context);
+    request = work.request(0, work.prompt);
+    require(work.decode_only && work.prompt && work.outputs > 1 && work.prompt + work.outputs - 1 <= context &&
+            request.sampling.temperature == 0 && request.sampling.repetition_penalty == 1 &&
+            !request.prefix && !request.register_prefix_tokens && request.forced_output_tokens.empty() &&
+            request.draft_mode == qwen35x::CpuDraftMode::off, "Invalid greedy decode workload");
+  }
   const std::int32_t ids[] = {101, 102, 103, 104};
   const ProbeWorkload qev{ids, true, 74, 1};
   request = qev.request(1, qev.prompt);

@@ -132,6 +132,10 @@ struct BatchTuning {
 
 inline std::string resolve_profile(std::string_view profile, bool qev) {
   if (profile == "auto") return qev ? "decision" : "latency";
+  if (profile == "decode") {
+    if (qev) throw std::runtime_error("Decode profile requires a text generation model");
+    return "decode";
+  }
   if (profile == "decision" && !qev) throw std::runtime_error("Decision profile requires a Qev model");
   if (profile != "decision" && profile != "throughput" && profile != "latency")
     throw std::runtime_error("Invalid tuning profile");
@@ -238,18 +242,18 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
     const auto prompt = std::min<std::size_t>(decision ? 74 : 48, context - outputs + 1);
     const ProbeWorkload workload{decision_ids, selected_head, prompt, outputs};
     auto probe = [&](const ThreadChoice &choice, const ProbeWorkload &work, std::size_t width,
-                     const char *phase, TuneClock::time_point until) -> double {
+                     const char *phase, TuneClock::time_point until) -> std::pair<double, double> {
       auto cfg = serving;
       if (tune_prefill) cfg.max_prefill_requests = std::min<std::size_t>(width, 4);
       auto sample = measure_group(model, cfg, choice, work, width, until);
       if (!sample) {
         ++out.discarded_probes;
         if (TuneClock::now() >= deadline) out.budget_exhausted = true;
-        return 0;
+        return {};
       }
       sample->record["phase"] = phase;
       out.probes.push_back(std::move(sample->record));
-      return sample->rate;
+      return {sample->rate, sample->group_seconds};
     };
     // Latency and decision profiles optimize a single active request first.
     // Throughput uses a small concurrent group, independent of the width sweep.
@@ -259,26 +263,29 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
       const auto width = out.profile == "throughput"
           ? std::min<std::size_t>(2, fixed_width ? std::min(limit, fixed_width) : limit) : 1;
       auto thread_work = workload;
+      if (out.profile == "decode") thread_work = ProbeWorkload::greedy_decode(context);
       // Include a longer ticket with a partial final group for Qev latency.
       // Width probes below exercise short, shareable decision prompts.
       if (out.profile == "decision") thread_work.prompt = std::min<std::size_t>(173, context);
-      double best = 0;
+      double best = 0, best_group_seconds = 0;
       for (const auto &choice : choices) {
         if (TuneClock::now() >= thread_end) { out.budget_exhausted = true; break; }
         // Discard a very slow candidate rather than letting it consume the
         // rest of the sweep. Allow twice the incumbent's four-window cost.
         auto until = thread_end;
         if (best > 0) {
-          const auto allowance = std::chrono::duration<double>(8.0 * width * outputs / best);
+          const auto allowance = std::chrono::duration<double>(8.0 * best_group_seconds);
           until = std::min(until, TuneClock::now() + std::chrono::duration_cast<TuneClock::duration>(allowance));
         }
-        const auto rate = probe(choice, thread_work, width, "threads", until);
+        const auto [rate, group_seconds] = probe(choice, thread_work, width, "threads", until);
         if (rate > best * 1.03) {
           out.choice = choice;
           best = rate;
+          best_group_seconds = group_seconds;
         }
       }
-      if (width == 1 && thread_work.prompt == workload.prompt && !tune_chunk) single_rate = best;
+      if (width == 1 && !thread_work.decode_only && thread_work.prompt == workload.prompt && !tune_chunk)
+        single_rate = best;
     }
     // Preserve the two-ended short Qev chunk check. An incomplete comparison
     // must keep the original schedule, even if the first length was faster.
@@ -313,7 +320,7 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
         if (width == 1 && single_rate > 0) continue;
         if (width > limit) break;
         if (TuneClock::now() >= deadline) { out.budget_exhausted = true; break; }
-        const auto rate = probe(out.choice, workload, width, "width", deadline);
+        const auto rate = probe(out.choice, workload, width, "width", deadline).first;
         if (rate > best * 1.03) {
           best = rate;
           out.width = width;
