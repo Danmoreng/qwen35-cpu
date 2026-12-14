@@ -6,14 +6,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#if defined(_WIN32)
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#elif defined(__linux__)
-#include <sched.h>
-#endif
+#include "cpu_affinity.h"
 
 namespace qwen35x::server {
 struct CpuPlacement {
@@ -36,6 +29,10 @@ struct CpuTopology {
 };
 
 namespace topology {
+#if defined(_WIN32) || defined(__linux__)
+using affinity::Mask;
+using affinity::current_mask;
+#endif
 struct Core {
   std::vector<unsigned> siblings;
   unsigned efficiency = 0;
@@ -119,35 +116,6 @@ inline CpuTopology rank(unsigned capacity, std::string model, std::vector<Core> 
 }
 
 #if defined(_WIN32)
-using Mask = DWORD_PTR;
-inline bool current_mask(Mask &allowed) noexcept {
-  // A flattened mask cannot represent multiple processor groups. Also defer
-  // to explicitly assigned Windows CPU sets rather than overriding those.
-  Mask process{}, system{};
-  GROUP_AFFINITY thread{};
-  if (GetActiveProcessorGroupCount() != 1 ||
-      !GetProcessAffinityMask(GetCurrentProcess(), &process, &system) ||
-      !GetThreadGroupAffinity(GetCurrentThread(), &thread)) return false;
-#if _WIN32_WINNT >= 0x0A00
-  ULONG count{};
-  if (!GetProcessDefaultCpuSets(GetCurrentProcess(), nullptr, 0, &count) || count ||
-      !GetThreadSelectedCpuSets(GetCurrentThread(), nullptr, 0, &count) || count) return false;
-#endif
-  allowed = process & thread.Mask;
-  return allowed != 0;
-}
-inline bool bind(const std::vector<unsigned> &ids, Mask &previous) noexcept {
-  Mask selected{}, allowed{};
-  if (!current_mask(allowed)) return false;
-  for (auto cpu : ids) {
-    if (cpu >= sizeof(Mask) * 8) return false;
-    selected |= Mask{1} << cpu;
-  }
-  if (!selected || (selected & allowed) != selected) return false;
-  previous = SetThreadAffinityMask(GetCurrentThread(), selected);
-  return previous != 0;
-}
-inline void restore(Mask previous) noexcept { SetThreadAffinityMask(GetCurrentThread(), previous); }
 inline void read(std::string &model, std::vector<Core> &cores, std::vector<L3> &caches) {
   SYSTEM_INFO info{};
   GetNativeSystemInfo(&info);
@@ -180,18 +148,6 @@ inline void read(std::string &model, std::vector<Core> &cores, std::vector<L3> &
   }
 }
 #elif defined(__linux__)
-using Mask = cpu_set_t;
-inline bool current_mask(Mask &allowed) noexcept { return sched_getaffinity(0, sizeof(allowed), &allowed) == 0; }
-inline bool bind(const std::vector<unsigned> &ids, Mask &previous) noexcept {
-  if (ids.empty() || !current_mask(previous)) return false;
-  Mask selected{};
-  for (auto cpu : ids) {
-    if (cpu >= CPU_SETSIZE || !CPU_ISSET(cpu, &previous)) return false;
-    CPU_SET(cpu, &selected);
-  }
-  return sched_setaffinity(0, sizeof(selected), &selected) == 0;
-}
-inline void restore(const Mask &previous) noexcept { sched_setaffinity(0, sizeof(previous), &previous); }
 inline void read(std::string &model, std::vector<Core> &cores, std::vector<L3> &caches) {
   std::ifstream cpuinfo("/proc/cpuinfo");
   std::string line;
@@ -228,9 +184,6 @@ inline void read(std::string &model, std::vector<Core> &cores, std::vector<L3> &
   for (auto &[key, group] : groups) caches.push_back(std::move(group));
 }
 #else
-using Mask = unsigned;
-inline bool bind(const std::vector<unsigned> &, Mask &) noexcept { return false; }
-inline void restore(Mask) noexcept {}
 inline void read(std::string &, std::vector<Core> &, std::vector<L3> &) {}
 #endif
 } // namespace topology
@@ -243,20 +196,6 @@ inline CpuTopology detect_topology(unsigned capacity) {
   return topology::rank(capacity, std::move(model), std::move(cores), std::move(caches));
 }
 
-// Permanent binding is only for the lifetime of a private executor worker.
-inline bool bind_current_cpu_set(const std::vector<unsigned> &cpus) noexcept {
-  topology::Mask previous{};
-  return cpus.empty() || topology::bind(cpus, previous);
-}
-class CpuAffinity {
-  topology::Mask previous_{};
-  bool bound_, applied_;
-public:
-  explicit CpuAffinity(const std::vector<unsigned> &cpus) noexcept
-      : bound_(!cpus.empty() && topology::bind(cpus, previous_)), applied_(cpus.empty() || bound_) {}
-  CpuAffinity(const CpuAffinity &) = delete;
-  CpuAffinity &operator=(const CpuAffinity &) = delete;
-  ~CpuAffinity() { if (bound_) topology::restore(previous_); }
-  bool applied() const noexcept { return applied_; }
-};
+using affinity::bind_current_cpu_set;
+using affinity::CpuAffinity;
 } // namespace qwen35x::server

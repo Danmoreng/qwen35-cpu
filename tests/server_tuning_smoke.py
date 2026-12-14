@@ -98,6 +98,17 @@ def check_chat(binary, model, cache):
                 best = probe
         assert decode["placement"]["name"] == best["placement"] and decode["threads"] == best["threads"]
         assert sampled_chat(request) == reference
+    with server(binary, model, cache, *options, "--tune-profile", "prefill",
+                "--prefix-cache", "off", "--tune-budget-ms", "12000") as (prefill, request):
+        assert prefill["profile"] == "prefill" and prefill["probes"] and not prefill["placement_failed"]
+        best = None
+        for probe in prefill["probes"]:
+            assert probe["width"] == 1 and probe["prompt_tokens"] == 512 and probe["outputs"] == 1
+            assert probe["cached_prefix_tokens"] == 0 and probe["prefill_tokens_per_second"] > 0
+            if best is None or probe["prefill_tokens_per_second"] > 1.03 * best["prefill_tokens_per_second"]:
+                best = probe
+        assert prefill["placement"]["name"] == best["placement"] and prefill["threads"] == best["threads"]
+        assert sampled_chat(request) == reference
     with server(binary, model, cache, "--threads", "2", "--residents", "3", "--batch-width", "1",
                 "--prefill-requests", "2", "--prefill-chunk", "64") as (manual, request):
         assert manual["threads"] == 2 and manual["residents"] == 3 and manual["batch_width"] == 1

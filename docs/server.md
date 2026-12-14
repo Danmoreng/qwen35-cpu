@@ -179,6 +179,7 @@ sampling. They never use client data.
 |---|---|
 | `auto` (default) | `decision` for Qev, `latency` otherwise |
 | `latency` | One chat with 48 prompt tokens and five outputs using the standard unrestricted sampler, or one short decision on Qev |
+| `prefill` | One uncached text prompt of up to 512 tokens and one greedy output. Ranks placements by prompt tokens per second including the first token. Requires a text generation model |
 | `decode` | One uncached text request with eight prompt tokens and nine greedy outputs. Ranks placements by the eight decode steps after the first token. Requires a text generation model and at least two context positions |
 | `throughput` | Two concurrent requests when the width and memory limits permit, using short decisions on Qev |
 | `decision` | One 173-token ticket using the configured Qev readout. Requires a Qev model |
@@ -190,6 +191,14 @@ share prefill. Each completed candidate has one warmup and three measured
 windows. A challenger needs over 3% higher median throughput to displace the
 current choice. The `positions_per_second` field counts generated positions
 per second including prefill, or decisions per second on Qev.
+
+For prompt-heavy requests use `--tune-profile prefill --batch-width 1` with
+`--threads auto`. The server tries a dedicated logical CPU for each worker
+on separate physical cores (`physical-pinned`) when available. It also
+considers shared CPU masks and OS scheduling within the tuning budget.
+Inspect `prefill_tokens_per_second` and `cached_prefix_tokens` in the thread
+probes. The selected placement applies to the whole request, including decode.
+Increase `--tune-budget-ms` if probes run out of time.
 
 For single-request greedy generation, use `--tune-profile decode --batch-width 1`
 and leave `--threads auto` enabled. This gives the entire startup budget to

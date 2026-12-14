@@ -21,6 +21,8 @@
 #include <sys/resource.h>
 #endif
 
+#include "cpu_affinity.h"
+
 using namespace qwen35x;
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -67,6 +69,7 @@ int main(int argc, char **argv) try {
   std::string operation_profile_path;
   std::vector<CpuDecodeStage> operation_profile;
   bool profile_prefill = false;
+  bool pin_workers = false;
   std::vector<CpuPrefillStage> prefill_profile;
   bool serial = false, strict = false;
   bool serving = false;
@@ -77,6 +80,7 @@ int main(int argc, char **argv) try {
     if (arg == "--infer-reference")
       continue;
     if (arg == "--profile-prefill") { profile_prefill = true; continue; }
+    if (arg == "--cpu-pin") { pin_workers = true; continue; }
     if (arg == "--cpu-serving") { serving = true; continue; }
     if (arg == "--cpu-shared-kv-pages") { config.shared_kv_pages = true; continue; }
     if (arg == "--cpu-identical-prompts") {
@@ -222,6 +226,13 @@ int main(int argc, char **argv) try {
   }
   auto engine = CpuEngine::create(model, config, error);
   check(bool(engine));
+  if (pin_workers) {
+    const auto cpus = affinity::allowed_cpus();
+    if (cpus.empty() || cpus.size() != static_cast<std::size_t>(config.threads))
+      throw std::runtime_error("--cpu-pin needs exactly one allowed logical CPU per thread");
+    if (!affinity::pin_workers(*engine, cpus) || !affinity::bind_current_cpu_set({cpus.front()}))
+      throw std::runtime_error("Unable to pin benchmark threads");
+  }
   const double load_ms = ms(load_start);
   if (prefix_tokens > spec.prompt_tokens.size() ||
       (prefix_tokens == spec.prompt_tokens.size() && !identical_prompts))
@@ -318,6 +329,7 @@ int main(int argc, char **argv) try {
       << ",\"head_batch_kernel\":\"" << (std::string(model->head_weight_format()).find("g16")!=std::string::npos
           ? cpu::q4_g16_batch_kernel_name(options.cpu_q8_backend) : "standard-dispatch") << "\""
       << ",\"cpu_batch_serial\":" << (serial ? "true" : "false")
+      << ",\"cpu_pin\":" << (pin_workers ? "true" : "false")
       << ",\"prompt_tokens\":" << spec.prompt_tokens.size() * batch_size
       << ",\"generated_tokens\":" << delivered
       << ",\"decode_forwards\":" << forwards << ",\"load_time_ms\":" << load_ms

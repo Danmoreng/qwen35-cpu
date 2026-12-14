@@ -10,7 +10,14 @@ struct ThreadChoice {
   CpuPlacement placement;
 };
 
+inline std::vector<unsigned> owner_cpus(const CpuPlacement &placement) {
+  if (placement.name == "physical-pinned" && !placement.cpus.empty())
+    return {placement.cpus.front()};
+  return placement.cpus;
+}
+
 inline bool bind_workers(CpuEngine &engine, const CpuPlacement &placement) {
+  if (placement.name == "physical-pinned") return affinity::pin_workers(engine, placement.cpus);
   return placement.cpus.empty() || engine.initialize_workers([](const void *context) noexcept {
     return bind_current_cpu_set(static_cast<const CpuPlacement *>(context)->cpus);
   }, &placement);
@@ -19,9 +26,17 @@ inline bool bind_workers(CpuEngine &engine, const CpuPlacement &placement) {
 // A thread count alone is ambiguous on a machine with SMT or multiple LLCs.
 // Keep a scheduler-managed candidate and a smaller alternative for machines
 // with just one cache domain or an externally restricted affinity mask.
-inline std::vector<ThreadChoice> thread_choices(const CpuTopology &topology, unsigned cap, int fixed) {
+inline std::vector<ThreadChoice> thread_choices(const CpuTopology &topology, unsigned cap, int fixed,
+                                                bool prefill = false) {
   if (fixed) return {{fixed, {"system", {}}}};
   std::vector<ThreadChoice> choices;
+  // Large prompt probes can exhaust the tuning budget. Try one worker per
+  // physical core early, retaining the shared mask and OS alternatives.
+  if (prefill) {
+    for (const auto &p : topology.candidates)
+      if (p.name == "physical" && p.cpus.size() > 1)
+        choices.push_back({static_cast<int>(p.cpus.size()), {"physical-pinned", p.cpus}});
+  }
   for (const auto &p : topology.candidates) {
     if (p.name == "logical") continue;
     if (choices.size() == 5) break;
@@ -45,6 +60,12 @@ struct ProbeWorkload {
   bool selected;
   std::size_t prompt, outputs;
   bool decode_only = false;
+  bool prefill_only = false;
+
+  static ProbeWorkload prompt_processing(std::size_t context) {
+    if (!context) throw std::runtime_error("Prefill calibration requires a nonempty context");
+    return {{}, false, std::min<std::size_t>(512, context), 1, false, true};
+  }
 
   static ProbeWorkload greedy_decode(std::size_t context) {
     if (context < 2) throw std::runtime_error("Decode calibration requires at least two context positions");
@@ -58,7 +79,7 @@ struct ProbeWorkload {
     for (std::size_t i = 0; i < length; ++i) spec.prompt_tokens.push_back(sample[(i + row) % sample.size()]);
     spec.max_new_tokens = outputs;
     // Match /v1/chat/completions, including its unrestricted sampling path.
-    spec.sampling = SamplingOptions{decode_only ? 0.0F : 1.0F, 1.0F, 0, 1.0F, -1};
+    spec.sampling = SamplingOptions{decode_only || prefill_only ? 0.0F : 1.0F, 1.0F, 0, 1.0F, -1};
     if (!options.empty()) {
       spec.forced_output_tokens = {options.front()};
       if (selected) {
@@ -90,6 +111,11 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
   // Large pools can exceed OS thread quotas even when a smaller one works.
   // The chosen serving configuration is checked separately at startup.
   if (!engine || !bind_workers(*engine, choice.placement)) return std::nullopt;
+  // Bind the owner after creation so newly spawned workers can inherit the
+  // whole pool on systems where affinity is inherited from the parent.
+  CpuAffinity pinned_owner(choice.placement.name == "physical-pinned"
+      ? owner_cpus(choice.placement) : std::vector<unsigned>{});
+  if (!pinned_owner.applied()) return std::nullopt;
   std::vector<CpuRequestSpec> requests;
   for (std::size_t row = 0; row < width; ++row) requests.push_back(work.request(row, work.prompt));
   std::array<double, 3> samples{}, decode_rates{};
@@ -121,6 +147,9 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
         if (work.decode_only && !decode_start && result.status == CpuRequestStatus::decode)
           decode_start = TuneClock::now();
         if (result.status != CpuRequestStatus::complete) continue;
+        if (work.prefill_only && (width != 1 || result.cached_prefix_tokens ||
+            result.prefill_tokens != work.prompt || result.decode_forwards != 0))
+          throw std::runtime_error("Expected uncached single-request prefill");
         if (work.decode_only) {
           if (width != 1 || !decode_start || result.cached_prefix_tokens ||
               result.prefill_tokens != work.prompt || result.decode_forwards != work.outputs - 1)
@@ -148,7 +177,11 @@ inline std::optional<ProbeResult> measure_group(const std::shared_ptr<const CpuM
       {"max_positions_per_second", samples.back()}, {"median_group_ms", width * work.outputs * 1000.0 / samples[1]},
       {"shared_prefill_ticks", stats.shared_prefill_ticks - warm.shared_prefill_ticks},
       {"batch_ticks", stats.batch_ticks - warm.batch_ticks}}};
-  if (work.decode_only) {
+  if (work.prefill_only) {
+    result.rate = work.prompt / result.group_seconds;
+    result.record["prefill_tokens_per_second"] = result.rate;
+    result.record["cached_prefix_tokens"] = 0;
+  } else if (work.decode_only) {
     std::sort(decode_rates.begin(), decode_rates.end());
     result.rate = decode_rates[1];
     result.record["decode_tokens_per_second"] = result.rate;

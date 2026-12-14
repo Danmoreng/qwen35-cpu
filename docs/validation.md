@@ -21,6 +21,22 @@ On Windows, use `scripts/build.ps1` followed by the same CTest command.
 CTest registers additional checks when Python and NumPy are available at
 configure time. Use `ctest --test-dir build -N` to inspect the actual set.
 
+To compare MSVC with LLVM on Windows, keep separate build directories.
+The optional Clang build uses the Visual Studio C++ toolchain and Windows
+SDK with `clang-cl.exe` on PATH or an explicit path to that executable.
+
+```powershell
+./scripts/build.ps1 -BuildDir build-clang -ClangCl clang-cl.exe
+ctest --test-dir build-clang --output-on-failure
+```
+
+For a pinned CPU benchmark, pass `--cpu-pin` to `qwen35_cpu_bench` in the
+sequential runner matrix. Set the runner's `-Affinity` to one allowed logical
+CPU per thread and specify the matching `--cpu-threads` count. Choose the IDs
+from the target machine's topology. The benchmark fails if the mask size
+differs or any binding fails. Without this option the OS assigns the threads
+within the process mask.
+
 Coverage includes Q4/DOT4/H128/Q8 and K-quant kernels, tiled attention,
 DeltaNet, artifact/GGUF readers, mixed-precision and head execution, KV pages,
 the tokenizer cache, sampling candidate order and the System One protocol.

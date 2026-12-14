@@ -132,9 +132,9 @@ struct BatchTuning {
 
 inline std::string resolve_profile(std::string_view profile, bool qev) {
   if (profile == "auto") return qev ? "decision" : "latency";
-  if (profile == "decode") {
-    if (qev) throw std::runtime_error("Decode profile requires a text generation model");
-    return "decode";
+  if (profile == "decode" || profile == "prefill") {
+    if (qev) throw std::runtime_error("Prefill and decode profiles require a text generation model");
+    return std::string(profile);
   }
   if (profile == "decision" && !qev) throw std::runtime_error("Decision profile requires a Qev model");
   if (profile != "decision" && profile != "throughput" && profile != "latency")
@@ -214,7 +214,7 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
   out.residents = serving.max_resident_requests;
   serving.max_decode_batch_size = std::min(serving.max_decode_batch_size, out.residents);
   const auto limit = std::min<std::size_t>(16, memory.resident_limit);
-  const auto choices = thread_choices(topology, out.cpus, serving.threads);
+  const auto choices = thread_choices(topology, out.cpus, serving.threads, out.profile == "prefill");
   out.choice = choices.front();
   out.width = fixed_width ? fixed_width : 1;
   out.prefill_requests = serving.max_prefill_requests;
@@ -264,6 +264,7 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
           ? std::min<std::size_t>(2, fixed_width ? std::min(limit, fixed_width) : limit) : 1;
       auto thread_work = workload;
       if (out.profile == "decode") thread_work = ProbeWorkload::greedy_decode(context);
+      if (out.profile == "prefill") thread_work = ProbeWorkload::prompt_processing(context);
       // Include a longer ticket with a partial final group for Qev latency.
       // Width probes below exercise short, shareable decision prompts.
       if (out.profile == "decision") thread_work.prompt = std::min<std::size_t>(173, context);
@@ -284,7 +285,8 @@ inline BatchTuning tune_batches(const std::shared_ptr<const CpuModel> &model, Cp
           best_group_seconds = group_seconds;
         }
       }
-      if (width == 1 && !thread_work.decode_only && thread_work.prompt == workload.prompt && !tune_chunk)
+      if (width == 1 && !thread_work.decode_only && !thread_work.prefill_only &&
+          thread_work.prompt == workload.prompt && !tune_chunk)
         single_rate = best;
     }
     // Preserve the two-ended short Qev chunk check. An incomplete comparison

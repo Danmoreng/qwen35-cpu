@@ -7,6 +7,10 @@ int main() try {
   require(resolve_profile("auto", false) == "latency" && resolve_profile("auto", true) == "decision",
           "Automatic profile does not match model");
   require(resolve_profile("decode", false) == "decode", "Missing decode profile");
+  require(resolve_profile("prefill", false) == "prefill", "Missing prefill profile");
+  bool invalid_prefill = false;
+  try { resolve_profile("prefill", true); } catch (const std::runtime_error &) { invalid_prefill = true; }
+  require(invalid_prefill, "Prefill profile accepted a decision model");
   bool invalid_decode = false;
   try { resolve_profile("decode", true); } catch (const std::runtime_error &) { invalid_decode = true; }
   require(invalid_decode, "Decode profile accepted a decision model");
@@ -20,6 +24,13 @@ int main() try {
   require(choices.front().placement.cpus == std::vector<unsigned>{0, 2} &&
           choices.back().placement.cpus.size() == 4, "Physical placement must precede SMT");
   const auto manual = thread_choices(topo, 4, 3);
+  const auto pinned = thread_choices(topo, 4, 0, true);
+  require(pinned.front().placement.name == "physical-pinned" &&
+          pinned.front().placement.cpus == std::vector<unsigned>{0, 2} &&
+          owner_cpus(pinned.front().placement) == std::vector<unsigned>{0} &&
+          owner_cpus(choices.front().placement) == choices.front().placement.cpus &&
+          thread_choices(topo, 4, 3, true).front().placement.cpus.empty(),
+          "Prompt tuning must reserve the owner CPU only for a pinned choice");
   require(manual.size() == 1 && manual.front().placement.cpus.empty() && manual.front().threads == 3,
           "Explicit thread count must keep OS placement");
   const ProbeWorkload chat{{}, false, 48, 5};
@@ -34,6 +45,14 @@ int main() try {
             request.sampling.temperature == 0 && request.sampling.repetition_penalty == 1 &&
             !request.prefix && !request.register_prefix_tokens && request.forced_output_tokens.empty() &&
             request.draft_mode == qwen35x::CpuDraftMode::off, "Invalid greedy decode workload");
+  }
+  for (const auto context : {1u, 128u, 512u, 4096u}) {
+    const auto work = ProbeWorkload::prompt_processing(context);
+    request = work.request(0, work.prompt);
+    require(work.prefill_only && !work.decode_only && work.prompt == std::min(context, 512u) &&
+            request.max_new_tokens == 1 && request.sampling.temperature == 0 &&
+            !request.prefix && !request.register_prefix_tokens && request.draft_mode == qwen35x::CpuDraftMode::off,
+            "Invalid uncached prompt workload");
   }
   const std::int32_t ids[] = {101, 102, 103, 104};
   const ProbeWorkload qev{ids, true, 74, 1};
