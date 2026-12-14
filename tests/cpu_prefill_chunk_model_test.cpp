@@ -84,6 +84,17 @@ int main(int argc, char **argv) try {
   std::vector<std::int32_t> tokens(579);
   for (std::size_t i = 0; i < tokens.size(); ++i) tokens[i] = 1 + (i * 17) % 1024;
   const auto expected = evaluate(*reference, tokens);
+  {
+    // Ten workers used to split 6,144 convolution channels into 614/615
+    // channel spans, giving each worker a different scalar SiLU tail.
+    auto uneven = config;
+    uneven.threads = 10;
+    auto candidate = CpuEngine::create(model, uneven, error);
+    if (!candidate) throw std::runtime_error(error);
+    if (expected != evaluate(*candidate, tokens))
+      throw std::runtime_error("Prefill logits changed between two and ten workers");
+    std::cout << "Uneven convolution partition matches the two-thread reference\n";
+  }
   for (std::size_t chunk : {32U, 64U, 512U, 1024U}) {
     config.prefill_chunk_size = chunk;
     auto candidate = CpuEngine::create(model, config, error);

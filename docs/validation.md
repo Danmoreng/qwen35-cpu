@@ -72,6 +72,8 @@ The normal native build also produces `cpu_scheduler_model_test`,
 `cpu_prefix_model_test`, `cpu_batch_model_test`, `cpu_draft_model_test` and
 `cpu_prefill_chunk_model_test`.
 They require matching model config/tokenizer files and a packed checkpoint.
+The prefill chunk test also compares full-vocabulary logits with two and ten
+workers to cover uneven convolution partitions.
 For model-backed checks:
 
 ```sh

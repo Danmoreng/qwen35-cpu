@@ -112,15 +112,20 @@ struct CausalConvBatchCpuJob {
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
 };
 
-void run_causal_conv_batch_cpu_channels(
+// Keep SIMD groups intact across workers. A scalar SiLU tail at each worker
+// boundary changes rounding and can change downstream quantized activations.
+constexpr std::size_t conv_channel_tile = 16;
+
+void run_causal_conv_batch_cpu_tiles(
   void * opaque_context,
-  const std::size_t channel_begin,
-  const std::size_t channel_end) noexcept {
+  const std::size_t tile_begin,
+  const std::size_t tile_end) noexcept {
   auto & job = *static_cast<CausalConvBatchCpuJob *>(opaque_context);
   cpu::causal_conv1d_silu_f32(
     job.state, job.ring_index, job.input, job.input_stride, job.weights,
     job.output, job.batch_size, job.channel_count, job.kernel_size,
-    channel_begin, channel_end, job.backend);
+    tile_begin * conv_channel_tile, std::min(tile_end * conv_channel_tile, job.channel_count),
+    job.backend);
 }
 
 void run_gated_delta_net_batch_cpu_rows(
@@ -302,16 +307,17 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
     static_cast<std::size_t>(dims.linear_kernel),
     layer.linear.out_proj.q8_0_backend,
   };
+  const auto conv_tiles = (conv_channels + conv_channel_tile - 1) / conv_channel_tile;
   if (runtime != nullptr && runtime->executor != nullptr) {
     const cpu::CpuExecutorStatus status = runtime->executor->parallel_for_rows(
-      conv_channels, run_causal_conv_batch_cpu_channels, &conv_job);
+      conv_tiles, run_causal_conv_batch_cpu_tiles, &conv_job);
     if (status != cpu::CpuExecutorStatus::ok) {
       error_message = std::string("Batched causal-conv CPU executor failed: ") +
         cpu::cpu_executor_status_name(status) + ".";
       return false;
     }
   } else {
-    run_causal_conv_batch_cpu_channels(&conv_job, 0, conv_channels);
+    run_causal_conv_batch_cpu_tiles(&conv_job, 0, conv_tiles);
   }
   const std::size_t conv_history = static_cast<std::size_t>(dims.linear_kernel - 1);
   if (conv_history != 0) {
