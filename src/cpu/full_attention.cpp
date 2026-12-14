@@ -338,8 +338,8 @@ void causal_attention_decode_gqa_pairs(
   }
 #endif
 #if QWEN35X_Q8_0_HAS_AVX512_TU && QWEN35X_Q8_0_HAS_AVX2_TU
-  // The wide FP16 kernel trades setup for lower KV traffic on long contexts.
-  if (head_dim == 256 && head_count / kv_head_count == 4 && sequence_length >= 2048 &&
+  // Keep the paired AVX2 path for short contexts with little tile reuse.
+  if (head_dim == 256 && head_count / kv_head_count == 4 && sequence_length >= 512 &&
       (k_cache_f16 || (pages && pages->keys)) && (v_cache_f16 || (pages && pages->values)) &&
       q8_0_backend_uses_avx512(backend)) {
     detail::causal_attention_decode_gqa_pairs_f16_avx512(queries, gates, k_cache_f16, v_cache_f16,

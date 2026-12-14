@@ -34,46 +34,56 @@ void decode_f16(const float *query, const float *gates, const std::uint16_t *key
   const auto *key_rows = pages ? pages->keys : nullptr;
   const auto *value_rows = pages ? pages->values : nullptr;
   float maxima[] = {((void)Head, -std::numeric_limits<float>::infinity())...};
-  for (int token = 0; token < tokens; ++token) {
-    const auto *key = attention_cache_row(keys, key_rows, token, kv_stride) + offset;
-    __m512 sum[sizeof...(Head)]{};
+  // Interleave independent keys to hide FMA latency. Each score still
+  // accumulates its columns in the same order as the paired AVX2 kernel.
+  const auto score_keys = [&]<std::size_t... Row>(int first, std::index_sequence<Row...>) {
+    const std::uint16_t *rows[] = {
+        (attention_cache_row(keys, key_rows, first + Row, kv_stride) + offset)...};
+    __m512 sum[sizeof...(Row)][sizeof...(Head)]{};
     for (int column = 0; column < dimension; column += 16) {
-      const auto k = load_half16(key + column);
-      ((sum[Head] = _mm512_fmadd_ps(_mm512_loadu_ps(query + Head * dimension + column),
-                                    k, sum[Head])), ...);
+      const auto dot = [&]<std::size_t R>() {
+        const auto key = load_half16(rows[R] + column);
+        ((sum[R][Head] = _mm512_fmadd_ps(_mm512_loadu_ps(query + Head * dimension + column),
+                                         key, sum[R][Head])), ...);
+      };
+      (dot.template operator()<Row>(), ...);
     }
-    const auto score = [&]<std::size_t H>() {
-      const float value = decode_dot_sum(sum[H]) * scale;
-      scores[H * score_stride + token] = value;
-      maxima[H] = std::max(maxima[H], value);
+    const auto reduce = [&]<std::size_t R>() {
+      const auto score = [&]<std::size_t H>() {
+        const float value = decode_dot_sum(sum[R][H]) * scale;
+        scores[H * score_stride + first + R] = value;
+        maxima[H] = std::max(maxima[H], value);
+      };
+      (score.template operator()<Head>(), ...);
     };
-    (score.template operator()<Head>(), ...);
-  }
+    (reduce.template operator()<Row>(), ...);
+  };
+  int token = 0;
+  for (; token <= tokens - 4; token += 4) score_keys(token, std::make_index_sequence<4>{});
+  for (; token < tokens; ++token) score_keys(token, std::make_index_sequence<1>{});
   (attention_decode_softmax_avx2(scores + Head * score_stride, tokens, maxima[Head]), ...);
 
+  // Keep 16 accumulators live for either two or four query heads. Each
+  // probability then serves 128 or 64 columns, in causal order throughout.
+  constexpr int vectors = 16 / sizeof...(Head);
   for (int first = 0; first < tokens; first += token_tile) {
-    const int count = std::min(token_tile, tokens - first);
-    const std::uint16_t *rows[token_tile];
-    for (int t = 0; t < count; ++t)
-      rows[t] = attention_cache_row(values, value_rows, first + t, kv_stride) + offset;
-    for (int column = 0; column < dimension; column += 32) {
-      __m512 out0[sizeof...(Head)]{}, out1[sizeof...(Head)]{};
+    const int last = std::min(tokens, first + token_tile);
+    for (int column = 0; column < dimension; column += 16 * vectors) {
+      __m512 out[sizeof...(Head)][vectors]{};
       if (first) {
-        ((out0[Head] = _mm512_loadu_ps(output + Head * dimension + column),
-          out1[Head] = _mm512_loadu_ps(output + Head * dimension + column + 16)), ...);
+        for (int j = 0; j < vectors; ++j)
+          ((out[Head][j] = _mm512_loadu_ps(output + Head * dimension + column + 16 * j)), ...);
       }
-      for (int t = 0; t < count; ++t) {
-        const auto v0 = load_half16(rows[t] + column);
-        const auto v1 = load_half16(rows[t] + column + 16);
-        const auto add = [&]<std::size_t H>() {
-          const auto p = _mm512_set1_ps(scores[H * score_stride + first + t]);
-          out0[H] = _mm512_fmadd_ps(p, v0, out0[H]);
-          out1[H] = _mm512_fmadd_ps(p, v1, out1[H]);
-        };
-        (add.template operator()<Head>(), ...);
+      for (int t = first; t < last; ++t) {
+        const auto *row = attention_cache_row(values, value_rows, t, kv_stride) + offset + column;
+        const __m512 probability[] = {_mm512_set1_ps(scores[Head * score_stride + t])...};
+        for (int j = 0; j < vectors; ++j) {
+          const auto value = load_half16(row + 16 * j);
+          ((out[Head][j] = _mm512_fmadd_ps(probability[Head], value, out[Head][j])), ...);
+        }
       }
-      ((_mm512_storeu_ps(output + Head * dimension + column, out0[Head]),
-        _mm512_storeu_ps(output + Head * dimension + column + 16, out1[Head])), ...);
+      for (int j = 0; j < vectors; ++j)
+        (_mm512_storeu_ps(output + Head * dimension + column + 16 * j, out[Head][j]), ...);
     }
   }
   (attention_decode_gate_avx2(output + Head * dimension, gates + Head * dimension, dimension), ...);

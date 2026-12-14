@@ -65,7 +65,7 @@ bool test_decode_fp16_gqa4() {
     std::vector<float> q(query_width), g(query_width);
     for (auto *vec : {&q, &g})
       for (float &v : *vec) v = distribution(rng);
-    for (const int tokens : {2047, 2048, 4099}) {
+    for (const int tokens : {511, 512, 513, 514, 515, 2047, 2048, 4099}) {
       std::vector<float> keys(tokens * kv_width), values(keys.size());
       for (auto *vec : {&keys, &values})
         for (float &v : *vec) v = distribution(rng);
