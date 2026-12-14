@@ -60,35 +60,32 @@ Invoke-RestMethod http://127.0.0.1:8080/v1/chat/completions -Method Post -Conten
 
 ## CPU performance
 
-The chart compares three checkpoints with exactly 466,124,032 tensor bytes on an
-AMD Ryzen 9 9955HX3D. Native Q4 uses the optimized source build at `5a103fa`.
-All runs used eight threads pinned to cores 0–7. Decode uses a 512-token prompt
-and 128 output tokens per request. B=16 reports total throughput across 16 requests.
-Both prefill columns measure a single request.
+On Windows 11 with an AMD Ryzen 9 9955HX3D, Native Q4 decoded **126.4 tokens/s**
+for one request and **673.4 tokens/s** in total for 16 concurrent requests.
+All engines used the same eight physical cores, four per chiplet.
 
-Rates are median tokens/s. Native Q4 and ik_llama.cpp IQ4_K_R4 + Q8 map were
-measured together in seven B=1 runs and five B=16 runs. The other six rows use
-the three-run comparison from earlier on December 2, 2026. Each series ran
-sequentially with one warmup per case. Sizes are decimal MB for the weight file.
+The table reports median tokens/s over three runs after one warmup on December 14, 2026.
+Decode used 512 prompt tokens and 128 fixed output tokens per request. Each engine
+computed full logits with no prompt reuse. Both prefill columns measure one request.
+File and tensor sizes use decimal MB. The chart compares the three checkpoints
+with exactly 466,124,032 tensor bytes.
 
-![Throughput on the Ryzen 9 9955HX3D at equal tensor size for Native Q4, ik_llama.cpp IQ4_K_R4 and llama.cpp IQ4_NL, in B=1 decode, B=16 decode, 512-token prefill and 4,096-token prefill.](docs/results/native-q4-prefill-2026-12-02/cpu-performance.png)
+![Equal-size Qwen3.5-0.8B checkpoints on Windows, comparing single and batched decode and prefill at two prompt lengths.](docs/results/windows-cpu-2026-12-14/cpu-performance.png)
 
 | Engine / checkpoint | File MB | Tensor MB | Decode B=1 | Decode B=16 | Prefill 512 | Prefill 4,096 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 467.68 | 456.72 | 116.2 | 408.9 | 4,140.0 | 3,350.4 |
-| **Native Q4** | 466.16 | 466.12 | 116.2 | 634.4 | 3,839.0 | 3,388.7 |
-| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 115.8 | 408.0 | 4,041.0 | 3,261.9 |
-| ik_llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 113.7 | 411.7 | 3,546.9 | 2,931.4 |
-| ik_llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 111.6 | 407.9 | 3,531.6 | 2,949.1 |
-| llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 109.9 | 463.0 | 1,714.9 | 1,436.9 |
-| llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 108.6 | 531.2 | 1,546.5 | 1,338.2 |
-| llama.cpp Unsloth Q4_K_M | 532.52 | 521.56 | 95.2 | 462.4 | 1,736.1 | 1,523.4 |
+| **Native Q4** | 466.16 | 466.12 | 126.4 | 673.4 | 3,568.1 | 3,350.0 |
+| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 467.68 | 456.72 | 122.5 | 363.9 | 3,203.1 | 3,096.0 |
+| ik_llama.cpp IQ4_K_R4 + Q8 map | 477.09 | 466.12 | 119.8 | 363.2 | 3,044.2 | 3,041.3 |
+| ik_llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 119.3 | 351.8 | 2,938.5 | 2,858.2 |
+| ik_llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 115.7 | 357.5 | 2,926.3 | 2,842.3 |
+| llama.cpp IQ4_NL + Q5_0 head | 467.68 | 456.72 | 104.7 | 301.3 | 1,264.0 | 1,227.3 |
+| llama.cpp IQ4_NL + Q8 map | 477.09 | 466.12 | 100.3 | 343.4 | 1,223.7 | 1,141.9 |
+| llama.cpp Unsloth Q4_K_M | 532.52 | 521.56 | 94.6 | 326.4 | 1,401.3 | 1,432.9 |
 
-Compared with v0.4.0, Native Q4 improved prefill throughput by **12.1% at
-512 tokens** and **10.3% at 4,096 tokens**. At equal tensor size, ik_llama.cpp
-led by 202 tokens/s at 512, and Native Q4 led by 127 tokens/s at 4,096.
-Native Q4 also had the highest B=16 decode rate. The Q8 map promotes the same
-projection roles as Native Q4. [Paired benchmark and logit checks](docs/benchmarks/native-q4-prefill-2026-12-02.md)
+The Q8 map uses the same projection roles as Native Q4. For B=16 only,
+ik_llama.cpp required a larger computation graph to handle independent sequences.
+[Build revisions, run ranges and reproduction steps](docs/benchmarks/windows-cpu-2026-12-14.md)
 
 <a id="quantization-quality"></a>
 
@@ -102,19 +99,20 @@ full next-token distribution, in nats. Lower values are better for both.
 | Scoring engine / checkpoint | Tensor MB | Mixed PPL ↓ | Mixed KL ↓ | WikiText PPL ↓ | WikiText KL ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | llama.cpp BF16 teacher | 1,505.78 | 5.89177 | 0 | 14.38172 | 0 |
-| llama.cpp Unsloth Q4_K_M | 521.56 | 6.10838 | 0.028363 | 14.77262 | 0.034771 |
-| **Native Q4** | 466.12 | 6.08669 | 0.034897 | 14.79734 | 0.035432 |
-| llama.cpp IQ4_NL + Q8 map | 466.12 | 6.10998 | 0.044971 | 15.61687 | 0.055936 |
-| ik_llama.cpp IQ4_NL + Q8 map | 466.12 | 6.11301 | 0.044655 | 15.62530 | 0.056218 |
-| ik_llama.cpp IQ4_K_R4 + Q8 map | 466.12 | 6.17915 | 0.034593 | 15.15603 | 0.042369 |
-| ik_llama.cpp IQ4_NL + Q5_0 head | 456.72 | 6.14955 | 0.062789 | 15.66098 | 0.074538 |
-| llama.cpp IQ4_NL + Q5_0 head | 456.72 | 6.14993 | 0.062690 | 15.66872 | 0.074537 |
-| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 456.72 | 6.18186 | 0.051497 | 15.69717 | 0.061386 |
+| llama.cpp Unsloth Q4_K_M | 521.56 | 6.09343 | 0.028372 | 14.77110 | 0.034797 |
+| **Native Q4** | 466.12 | 6.10110 | 0.034777 | 14.79604 | 0.035437 |
+| ik_llama.cpp IQ4_NL + Q8 map | 466.12 | 6.10792 | 0.044746 | 15.61847 | 0.056042 |
+| llama.cpp IQ4_NL + Q8 map | 466.12 | 6.11563 | 0.044926 | 15.61781 | 0.056218 |
+| ik_llama.cpp IQ4_K_R4 + Q8 map | 466.12 | 6.16028 | 0.034001 | 15.18064 | 0.042392 |
+| ik_llama.cpp IQ4_NL + Q5_0 head | 456.72 | 6.14503 | 0.062428 | 15.65740 | 0.074287 |
+| llama.cpp IQ4_NL + Q5_0 head | 456.72 | 6.14959 | 0.062553 | 15.67050 | 0.074584 |
+| ik_llama.cpp IQ4_K_R4 + IQ5_K head | 456.72 | 6.16276 | 0.051095 | 15.69364 | 0.061438 |
 
-Native Q4 had the lowest mixed PPL among these quantizations. Unsloth Q4_K_M
-had the lowest mixed KL. The four custom GGUF exports used BF16 source weights
+Unsloth Q4_K_M had the lowest mixed PPL and KL among these quantizations.
+Native Q4 had the lowest mixed PPL among the three equal-payload checkpoints.
+The four custom GGUF exports used BF16 source weights
 and no importance matrix. The mixed screen was also used for checkpoint
-selection. [Methods, run ranges and evidence](docs/benchmarks/native-q4-2026-12-02.md) · [2B and 4B CPU benchmarks](docs/benchmarks/readme-all-engines-2026-12-01-phase2.md) · [qev decision latency](docs/benchmarks/readme-refresh-2026-12-01.md#qev-08b-decision-latency)
+selection. [Quality measurements and scoring method](docs/benchmarks/windows-cpu-2026-12-14.md#quality) · [2B and 4B CPU benchmarks](docs/benchmarks/readme-all-engines-2026-12-01-phase2.md) · [qev decision latency](docs/benchmarks/readme-refresh-2026-12-01.md#qev-08b-decision-latency)
 
 ## Build from source
 

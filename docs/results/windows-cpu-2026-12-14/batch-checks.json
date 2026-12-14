@@ -1,0 +1,186 @@
+{
+  "prompt": "First 64 IDs of prompt-512.csv",
+  "forced": "First 16 IDs of target_ids",
+  "context_limit": 1024,
+  "threads": 8,
+  "affinity": "0x550055",
+  "checks": [
+    {
+      "case": "llama-iq4-nl-q5-head",
+      "sequence": 0,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-iq4-nl-q5-head",
+      "sequence": 7,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-iq4-nl-q5-head",
+      "sequence": 15,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-iq4-nl-smart41-map",
+      "sequence": 0,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-iq4-nl-smart41-map",
+      "sequence": 7,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-iq4-nl-smart41-map",
+      "sequence": 15,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-iq4-k-r4-iq5-head",
+      "sequence": 0,
+      "max_abs": 0.8971672058105469,
+      "rmse": 0.16973815507673426,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-iq4-k-r4-iq5-head",
+      "sequence": 7,
+      "max_abs": 0.7769532203674316,
+      "rmse": 0.13299823731217833,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-iq4-k-r4-iq5-head",
+      "sequence": 15,
+      "max_abs": 0.9887364506721497,
+      "rmse": 0.13898103840124215,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-iq4-k-r4-smart41-map",
+      "sequence": 0,
+      "max_abs": 0.10202956199645996,
+      "rmse": 0.01960314792803963,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-iq4-k-r4-smart41-map",
+      "sequence": 7,
+      "max_abs": 0.10076475143432617,
+      "rmse": 0.019188518862107682,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-iq4-k-r4-smart41-map",
+      "sequence": 15,
+      "max_abs": 0.10190677642822266,
+      "rmse": 0.019025756510794557,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-q5-head",
+      "sequence": 0,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-q5-head",
+      "sequence": 7,
+      "max_abs": 0.3472437858581543,
+      "rmse": 0.06551951488713498,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-q5-head",
+      "sequence": 15,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-smart41-map",
+      "sequence": 0,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-smart41-map",
+      "sequence": 7,
+      "max_abs": 0.1889934539794922,
+      "rmse": 0.039910708716745305,
+      "argmax_equal": true
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-smart41-map",
+      "sequence": 15,
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-unsloth-q4-k-m",
+      "sequence": 0,
+      "max_abs": 0.804868221282959,
+      "rmse": 0.15036262799721495,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-unsloth-q4-k-m",
+      "sequence": 7,
+      "max_abs": 0.7902431488037109,
+      "rmse": 0.18049711044771377,
+      "argmax_equal": true
+    },
+    {
+      "case": "llama-unsloth-q4-k-m",
+      "sequence": 15,
+      "max_abs": 0.6183969974517822,
+      "rmse": 0.12852361793213146,
+      "argmax_equal": true
+    }
+  ],
+  "ik_b8_patch_check": [
+    {
+      "case": "ik-iq4-k-r4-iq5-head",
+      "stock_sha256": "0a9bfb3e327d2000bfc2fa0d63284099113272f7364694b4edd60324a9dbfe5d",
+      "patched_sha256": "0a9bfb3e327d2000bfc2fa0d63284099113272f7364694b4edd60324a9dbfe5d",
+      "distinct_rows_b16": 16,
+      "argmax_matches_first_eight": 8
+    },
+    {
+      "case": "ik-iq4-k-r4-smart41-map",
+      "stock_sha256": "769ec8c91751f44c2ba6d4a4d60cd174663a8e4c492cfbcb4c0b6233dd6b208e",
+      "patched_sha256": "769ec8c91751f44c2ba6d4a4d60cd174663a8e4c492cfbcb4c0b6233dd6b208e",
+      "distinct_rows_b16": 16,
+      "argmax_matches_first_eight": 8
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-q5-head",
+      "stock_sha256": "8d4e6d274a52748a98d7c3a7eb153dbceeadd1876e06c8f3aafc3bdf02802112",
+      "patched_sha256": "8d4e6d274a52748a98d7c3a7eb153dbceeadd1876e06c8f3aafc3bdf02802112",
+      "distinct_rows_b16": 16,
+      "argmax_matches_first_eight": 8
+    },
+    {
+      "case": "ik-run-llama-iq4-nl-smart41-map",
+      "stock_sha256": "c0181496ff11705dc3fd5b4bb181a8f92dba1b042a1bec9fcf942e0fa12e3a3f",
+      "patched_sha256": "c0181496ff11705dc3fd5b4bb181a8f92dba1b042a1bec9fcf942e0fa12e3a3f",
+      "distinct_rows_b16": 16,
+      "argmax_matches_first_eight": 8
+    }
+  ]
+}

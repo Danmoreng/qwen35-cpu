@@ -13,6 +13,7 @@ from matplotlib.ticker import StrMethodFormatter
 
 
 RESULTS = Path(__file__).resolve().parents[1] / "docs/results"
+CURRENT = RESULTS / "windows-cpu-2026-12-14"
 RECHECK = RESULTS / "native-q4-recheck-2026-12-02"
 PREFILL = RESULTS / "native-q4-prefill-2026-12-02"
 SERIES = {
@@ -27,9 +28,13 @@ GRID = "#dce4e8"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, help="Render a standalone release performance manifest.")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--data", type=Path, help="Render a standalone performance manifest.")
+    source.add_argument("--paired-2026-12-02", action="store_true", help="Render the historical paired study.")
     parser.add_argument("--output", type=Path, help="Override the destination PNG.")
     args = parser.parse_args()
+    if not args.paired_2026_12_02 and args.data is None:
+        args.data = CURRENT / "performance.json"
     data = json.loads((args.data or RECHECK / "performance.json").read_text())
     destination = args.output or (args.data.parent if args.data else PREFILL) / "cpu-performance.png"
     payloads = {data["cases"][case]["payload_bytes"] for case in SERIES}
@@ -61,7 +66,10 @@ def main():
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK, "axes.facecolor": "white"})
     fig = plt.figure(figsize=(11.6, 6.35), facecolor="white")
-    fig.text(.028, .925, "Qwen3.5-0.8B on CPU", fontsize=24, weight="bold")
+    title = "Qwen3.5-0.8B on CPU"
+    if "Windows" in data.get("os", ""):
+        title += " · Windows"
+    fig.text(.028, .925, title, fontsize=24, weight="bold")
     fig.text(.03, .866, f"{data['host']}   ·   {data['threads']} threads   ·   "
              f"{payload_mb:,.2f} MB of tensor weights per checkpoint", fontsize=12, color=MUTED)
     for y in (.820, .468, .115):
@@ -72,7 +80,8 @@ def main():
         ax = fig.add_axes([left, bottom, .323, .201])
         ax.set_title(heading, loc="left", fontsize=14, fontweight="bold", color=INK, pad=11)
         ax.set_axisbelow(True)
-        ax.set_xlim(0, limit)
+        peak = max(data["median"][case][workload][metric] for case in SERIES)
+        ax.set_xlim(0, max(limit, 1.24 * peak))
         ax.set_ylim(-.48, 2.48)
         ax.set_yticks([])
         ax.set_xticks(ticks)

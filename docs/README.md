@@ -22,12 +22,13 @@ headline benchmarks. The guides below describe the supported engine and tools.
 
 ## Benchmarks and model cards
 
+- [Windows CPU comparison](benchmarks/windows-cpu-2026-12-14.md) covers eight Native Q4, llama.cpp and ik_llama.cpp configurations on the Ryzen 9 9955HX3D, including throughput and full-vocabulary quality checks.
 - [Qev Native Q4](benchmarks/qev-native-q4-2026-12-12.md) compares the 466 MB and 425 MB checkpoints on ticket and tool routing, abstention and serial HTTP requests.
 - [qev CPU serving profiles and AVX2 kernel trials](benchmarks/decision-tuning-9955hx3d.md) covers short decisions, concurrent routing and two DOT4 prototypes.
 - [Native Q4 prefill on the Ryzen 9 9955HX3D](benchmarks/native-q4-prefill-2026-12-02.md) compares the optimized build with the release and ik_llama.cpp, including decode and logit parity.
 - [Native Q4 on the Ryzen 9 9955HX3D](benchmarks/native-q4-2026-12-02.md) compares the 466 MB release with similar-size GGUFs and Unsloth Q4_K_M across three engines.
 - [December 1 laptop CPU comparison](benchmarks/readme-all-engines-2026-12-01-phase2.md) covers the same-day native, llama.cpp and ik_llama.cpp runs at 0.8B, 2B and 4B.
-- [Native replay and qev decision latency](benchmarks/readme-refresh-2026-12-01.md) records the paired native controls and the current quality verification.
+- [Native replay and qev decision latency](benchmarks/readme-refresh-2026-12-01.md) records the paired native controls and the December 1 quality verification.
 - [Core i7-8750H vs Ryzen 9 9955HX3D](benchmarks/i7-8750h-vs-ryzen-9955hx3d.md) compares the README workloads on six Intel cores and eight Ryzen V-Cache cores with identical checkpoints.
 - [Qev decision servers on the i7](benchmarks/qev-i7-server-comparison.md) compares native H128/Q4-G32-DOT4, llama.cpp and ik_llama.cpp over System One HTTP.
 - [Ryzen and i7 Qev server comparison](benchmarks/qev-ryzen-server-comparison.md) pairs HTTP latency, throughput and per-ticket choices across the same three servers and 66 inputs.
