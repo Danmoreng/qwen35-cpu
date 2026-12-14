@@ -81,7 +81,8 @@ public:
     float * output,
     std::size_t row_count,
     std::size_t blocks_per_row,
-    Q8_0Backend backend = Q8_0Backend::auto_select) noexcept;
+    Q8_0Backend backend = Q8_0Backend::auto_select,
+    CpuExecutorTiming * timing = nullptr) noexcept;
 
   // Parallel row wrapper around q8_0_matmul(). Output remains token-major.
   [[nodiscard]] CpuExecutorStatus q8_0_matmul(

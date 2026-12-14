@@ -1493,6 +1493,7 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
       return false;
     }
 
+    CpuDecodeProbe probe(cpu_context, "q8-matvec", rows, cols);
     std::vector<cpu::Q8_0Block> local_quantized_input;
     std::vector<cpu::Q8_0Block> * quantized_input = &local_quantized_input;
     if (cpu_context != nullptr) {
@@ -1501,6 +1502,7 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
     quantized_input->resize(blocks_per_row);
     cpu::q8_0_quantize(x.data(), quantized_input->data(), blocks_per_row, w.q8_0_backend);
     out.resize(static_cast<std::size_t>(rows));
+    probe.prepared();
     if (cpu_context != nullptr && cpu_context->executor != nullptr) {
       const cpu::CpuExecutorStatus status = cpu_context->executor->q8_0_matvec(
         w.q8_0_blocks.data(),
@@ -1508,12 +1510,13 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
         out.data(),
         static_cast<std::size_t>(rows),
         blocks_per_row,
-        w.q8_0_backend);
+        w.q8_0_backend, probe.executor_timing());
       if (status != cpu::CpuExecutorStatus::ok) {
         error_message = std::string("Q8_0 CPU executor failed: ") + cpu::cpu_executor_status_name(status) + ".";
         return false;
       }
     } else {
+      if (probe.sink) probe.timing.participants = 1;
       cpu::q8_0_matvec(
         w.q8_0_blocks.data(),
         quantized_input->data(),

@@ -237,6 +237,12 @@ int main() {
       head.q8_0_blocks=w.q8_gate_blocks; head.q8_0_scales=w.q8_gate_scales;
       std::vector<float> zero(cols,0),logits;
       std::vector<int> counts(gates,1);
+      std::vector<CpuDecodeStage> stages;
+      context->decode_stages = &stages;
+      if (!matvec_2d(context.get(),head,zero,logits,error) || stages.size()!=1 ||
+          stages[0].kind!="q8-matvec" || stages[0].rows!=gates || stages[0].columns!=cols ||
+          stages[0].participants!=static_cast<std::size_t>(std::max(1,threads))) return 15;
+      context->decode_stages = nullptr;
       int selected=-1;
       if (!greedy_q4_token(context.get(),head,zero,counts,1.05F,selected,error) || selected!=0) return 9;
       for(std::size_t c=0;c<cols;++c) zero[c]=std::sin(float(c)*.23F);

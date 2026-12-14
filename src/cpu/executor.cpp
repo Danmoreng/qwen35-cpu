@@ -383,7 +383,8 @@ CpuExecutorStatus CpuExecutor::q8_0_matvec(
   float * output,
   const std::size_t row_count,
   const std::size_t blocks_per_row,
-  const Q8_0Backend backend) noexcept {
+  const Q8_0Backend backend,
+  CpuExecutorTiming * timing) noexcept {
   if (row_count == 0) {
     return CpuExecutorStatus::ok;
   }
@@ -408,7 +409,7 @@ CpuExecutorStatus CpuExecutor::q8_0_matvec(
     blocks_per_row,
     q8_0_resolve_backend(backend),
   };
-  return parallel_for_rows(row_count, run_q8_matvec_rows, &job);
+  return parallel_for_rows(row_count, run_q8_matvec_rows, &job, timing);
 }
 
 CpuExecutorStatus CpuExecutor::q8_0_matmul(
