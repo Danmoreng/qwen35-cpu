@@ -15,17 +15,18 @@ bool capture(void *context, std::size_t, std::int32_t, const float *values,
     error = "Non-finite logit";
     return false;
   }
-  static_cast<std::vector<float> *>(context)->assign(values, values + count);
+  auto &logits = *static_cast<std::vector<float> *>(context);
+  logits.insert(logits.end(), values, values + count);
   return true;
 }
 std::vector<float> evaluate(CpuEngine &engine,
     const std::vector<std::int32_t> &tokens,
-    std::shared_ptr<const CpuPrefix> prefix = {}) {
+    std::shared_ptr<const CpuPrefix> prefix = {}, std::size_t outputs = 1) {
   std::vector<float> logits;
   CpuRequestSpec spec;
   spec.prompt_tokens = tokens;
-  spec.max_new_tokens = 1;
-  spec.forced_output_tokens = {19};
+  spec.max_new_tokens = outputs;
+  spec.forced_output_tokens.assign(outputs, 19);
   spec.logits_callback = capture;
   spec.logits_callback_context = &logits;
   spec.trust_namespace = "chunk-regression";
@@ -94,6 +95,26 @@ int main(int argc, char **argv) try {
     if (expected != evaluate(*candidate, tokens))
       throw std::runtime_error("Prefill logits changed between two and ten workers");
     std::cout << "Uneven convolution partition matches the two-thread reference\n";
+  }
+  {
+    // Cover a full convolution ring wrap, Q8 gate tails and uneven key-head
+    // partitions. Compare every logit after each step with serial decode.
+    auto decode = config;
+    decode.threads = 1;
+    auto serial = CpuEngine::create(model, decode, error);
+    if (!serial) throw std::runtime_error(error);
+    const auto rows = evaluate(*serial, tokens, {}, 5);
+    if (rows.size() != 5U * profile->text.vocab_size)
+      throw std::runtime_error("Missing decode logits");
+    for (const int threads : {6, 10}) {
+      decode.threads = threads;
+      auto parallel = CpuEngine::create(model, decode, error);
+      if (!parallel) throw std::runtime_error(error);
+      const auto actual = evaluate(*parallel, tokens, {}, 5);
+      if (rows.size() != actual.size() || std::memcmp(rows.data(), actual.data(), rows.size() * sizeof(float)))
+        throw std::runtime_error("Decode logits changed at " + std::to_string(threads) + " threads");
+    }
+    std::cout << "Serial and uneven parallel decode logits match bitwise\n";
   }
   for (std::size_t chunk : {32U, 64U, 512U, 1024U}) {
     config.prefill_chunk_size = chunk;

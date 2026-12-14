@@ -1,51 +1,65 @@
-struct GatedDeltaNetCpuJob {
-  float * state = nullptr;
-  const float * q = nullptr;
-  const float * k = nullptr;
-  const float * v = nullptr;
-  const float * alpha = nullptr;
-  const float * beta = nullptr;
-  float * output = nullptr;
-  std::size_t head_count = 0;
-  std::size_t key_dim = 0;
-  std::size_t value_dim = 0;
-  cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
-  std::size_t values_per_key = 1;
+// Each task owns complete key heads and all their associated value heads.
+// It can update convolution history and recurrent state without barriers
+// between convolution, normalization, the state update and gating.
+struct LinearDecodeJob {
+  const LinearAttentionWeights &weights;
+  LinearAttentionState &state;
+  CpuDecodeWorkspace::Linear &work;
+  const float *mixed, *z, *b, *a;
+  std::size_t keys, values_per_key, width, channels, kernel;
+  float q_scale, eps;
+  cpu::Q8_0Backend state_backend;
+  std::span<cpu::Q8_0BlockX1> prepared;
 };
 
-void run_gated_delta_net_cpu_rows(
-  void * opaque_context,
-  const std::size_t row_begin,
-  const std::size_t row_end) noexcept {
-  auto & job = *static_cast<GatedDeltaNetCpuJob *>(opaque_context);
-  if (job.values_per_key != 1) {
-    for (std::size_t begin = row_begin; begin < row_end;) {
-      const auto head = begin / job.value_dim;
-      const auto head_row = head * job.value_dim;
-      const auto end = std::min(row_end, head_row + job.value_dim);
-      const auto key = head / job.values_per_key * job.key_dim;
-      cpu::gated_delta_net_update_rows(job.state + head_row * job.key_dim, job.q + key,
-        job.k + key, job.v + head_row, job.alpha + head, job.beta + head,
-        job.output + head_row, 1, job.key_dim, job.value_dim, begin - head_row,
-        end - head_row, job.backend);
-      begin = end;
-    }
-    return;
+void run_linear_decode_heads(void *opaque, std::size_t first, std::size_t end) noexcept {
+  auto &job = *static_cast<LinearDecodeJob *>(opaque);
+  const auto &w = job.weights;
+  const auto backend = w.out_proj.q8_0_backend;
+  const auto width = job.width;
+  const auto value_first = first * job.values_per_key;
+  const auto value_end = end * job.values_per_key;
+  const auto value_offset = value_first * width;
+  const auto count = value_end - value_first;
+  auto *conv = job.work.conv_out.data();
+  auto *q = conv + first * width;
+  auto *k = q + job.keys * width;
+  const auto *v = conv + 2 * job.keys * width;
+  auto *core = job.work.core_out.data();
+
+  const auto convolve = [&](std::size_t begin, std::size_t stop) {
+    cpu::causal_conv1d_silu_f32(job.state.conv_state.data(), job.state.conv_ring_index,
+      job.mixed, job.channels, w.conv1d_kernel_major.data(), conv, 1, job.channels,
+      job.kernel, begin * width, stop * width, backend);
+  };
+  if (first == 0 && end == job.keys) {
+    convolve(0, 2 * job.keys + value_end);
+  } else {
+    convolve(first, end);
+    convolve(job.keys + first, job.keys + end);
+    convolve(2 * job.keys + value_first, 2 * job.keys + value_end);
   }
-  cpu::gated_delta_net_update_rows(
-    job.state,
-    job.q,
-    job.k,
-    job.v,
-    job.alpha,
-    job.beta,
-    job.output,
-    job.head_count,
-    job.key_dim,
-    job.value_dim,
-    row_begin,
-    row_end,
-    job.backend);
+  cpu::l2_normalize_f32(q, end - first, width, 1.0e-6F, job.q_scale);
+  cpu::l2_normalize_f32(k, end - first, width, 1.0e-6F, 1.0F);
+  for (auto h = value_first; h < value_end; ++h) {
+    const auto key = (h / job.values_per_key - first) * width;
+    const auto row = h * width;
+    const float beta = sigmoidf_stable(job.b[h]);
+    const float gate = softplusf_stable(job.a[h] + w.dt_bias.data[h]);
+    const float alpha = std::exp(gate * w.ssm_a[h]);
+    cpu::gated_delta_net_update_rows(job.state.recurrent_state.data() + row * width,
+      q + key, k + key, v + row, &alpha, &beta, core + row, 1, width, width,
+      0, width, job.state_backend);
+  }
+  auto *output = job.work.gated_norm.data() + value_offset;
+  cpu::rms_norm_f32(core + value_offset, w.norm.data.data(), output, count, width,
+                    job.eps, 0.0F, backend);
+  cpu::silu_mul_f32(job.z + value_offset, output, output, count * width, backend);
+  if (!job.prepared.empty()) {
+    constexpr auto block = cpu::q8_0_values_per_block;
+    cpu::q8_0_quantize_vector_1(output, job.prepared.data() + value_offset / block,
+                               count * width / block, backend);
+  }
 }
 
 bool run_linear_attention_step(CpuExecutionContext *cpu_context,
@@ -104,99 +118,55 @@ bool run_linear_attention_step(CpuExecutionContext *cpu_context,
   const float * z_values = packed_projection ? mixed_values + dims.linear_conv_channels : z_vec.data();
   const float * b_values = packed_projection ? z_values + dims.linear_v_dim : b_vec.data();
   const float * a_values = packed_projection ? b_values + dims.linear_num_v_heads : a_vec.data();
-  auto & beta = workspace.beta;
-  beta.resize(static_cast<std::size_t>(dims.linear_num_v_heads));
-  auto & alpha = workspace.alpha;
-  alpha.resize(static_cast<std::size_t>(dims.linear_num_v_heads));
-  for (int h = 0; h < dims.linear_num_v_heads; ++h) {
-    beta[static_cast<std::size_t>(h)] = sigmoidf_stable(b_values[static_cast<std::size_t>(h)]);
-    const float pre_gate = softplusf_stable(a_values[static_cast<std::size_t>(h)] + layer.linear.dt_bias.data[static_cast<std::size_t>(h)]);
-    alpha[static_cast<std::size_t>(h)] = std::exp(pre_gate * layer.linear.ssm_a[static_cast<std::size_t>(h)]);
-  }
-
-  auto & conv_out = workspace.conv_out;
-  conv_out.resize(static_cast<std::size_t>(dims.linear_conv_channels));
-  const std::size_t conv_channels = static_cast<std::size_t>(dims.linear_conv_channels);
-  const std::size_t conv_kernel = static_cast<std::size_t>(dims.linear_kernel);
-  const std::size_t conv_history = conv_kernel - 1;
-  if (layer.linear.conv1d_kernel_major.size() != conv_kernel * conv_channels) {
+  const auto channels = static_cast<std::size_t>(dims.linear_conv_channels);
+  const auto kernel = static_cast<std::size_t>(dims.linear_kernel);
+  if (layer.linear.conv1d_kernel_major.size() != kernel * channels) {
     error_message = "Kernel-major causal-convolution weights are missing.";
     return false;
   }
-  cpu::causal_conv1d_silu_f32(
-    state.conv_state.data(), state.conv_ring_index, mixed_values, conv_channels,
-    layer.linear.conv1d_kernel_major.data(), conv_out.data(), 1, conv_channels,
-    conv_kernel, 0, conv_channels,
-    layer.linear.out_proj.q8_0_backend);
-  if (conv_history != 0) {
-    state.conv_ring_index = (state.conv_ring_index + 1) % conv_history;
+  // build_runtime_dims validates equal key/value widths and whole groups.
+  const auto keys = static_cast<std::size_t>(dims.linear_num_k_heads);
+  const auto heads = static_cast<std::size_t>(dims.linear_num_v_heads);
+  const auto width = static_cast<std::size_t>(dims.linear_head_v_dim);
+  const auto backend = layer.linear.out_proj.is_cpu_quantized()
+    ? layer.linear.out_proj.q8_0_backend : cpu::Q8_0Backend::auto_select;
+  auto *executor = cpu_context ? cpu_context->executor.get() : nullptr;
+  const auto state_backend = !executor && return_core && layer.linear.out_proj.uses_q4_h128_transform
+    ? cpu::delta_net_parallel_decode_backend(backend) : backend;
+  workspace.conv_out.resize(channels);
+  workspace.core_out.resize(heads * width);
+  auto &gated_norm = workspace.gated_norm;
+  gated_norm.resize(heads * width);
+  // The input projection is finished. Reuse its scratch space to quantize
+  // whole output blocks while the corresponding heads are still local.
+  std::span<cpu::Q8_0BlockX1> prepared;
+  if (executor && !return_core && layer.linear.out_proj.is_packed_q8_0() &&
+      width % cpu::q8_0_values_per_block == 0) {
+    cpu_context->prepared_q4_input.resize(heads * width / cpu::q8_0_values_per_block);
+    prepared = cpu_context->prepared_q4_input;
   }
-
-  const std::span<float> q(conv_out.data(), static_cast<std::size_t>(dims.linear_q_dim));
-  const std::span<float> k(conv_out.data() + dims.linear_q_dim, static_cast<std::size_t>(dims.linear_q_dim));
-  const std::span<const float> v(conv_out.data() + 2 * dims.linear_q_dim, static_cast<std::size_t>(dims.linear_v_dim));
-  const float q_scale = 1.0f / std::sqrt(static_cast<float>(dims.linear_head_k_dim));
-  l2_norm_per_head(
-    q, dims.linear_num_k_heads, dims.linear_head_k_dim, 1.0e-6F, q_scale);
-  l2_norm_per_head(k, dims.linear_num_k_heads, dims.linear_head_k_dim);
-
-  auto & core_out = workspace.core_out;
-  core_out.resize(static_cast<std::size_t>(dims.linear_v_dim));
-  const cpu::Q8_0Backend cpu_backend = layer.linear.out_proj.is_cpu_quantized()
-    ? layer.linear.out_proj.q8_0_backend
-    : cpu::Q8_0Backend::auto_select;
-  CpuExecutionContext * const cpu_runtime = cpu_context;
-  GatedDeltaNetCpuJob job{
-    state.recurrent_state.data(),
-    q.data(),
-    k.data(),
-    v.data(),
-    alpha.data(),
-    beta.data(),
-    core_out.data(),
-    static_cast<std::size_t>(dims.linear_num_v_heads),
-    static_cast<std::size_t>(dims.linear_head_k_dim),
-    static_cast<std::size_t>(dims.linear_head_v_dim),
-    cpu_backend,
-    static_cast<std::size_t>(dims.linear_num_v_heads / dims.linear_num_k_heads),
-  };
-  if (cpu_runtime != nullptr && cpu_runtime->executor != nullptr) {
-    CpuDecodeProbe probe(cpu_runtime, "delta-net", dims.linear_num_v_heads * dims.linear_head_v_dim, dims.linear_head_k_dim);
-    const cpu::CpuExecutorStatus status = cpu_runtime->executor->parallel_for_rows(
-      static_cast<std::size_t>(dims.linear_num_v_heads * dims.linear_head_v_dim),
-      run_gated_delta_net_cpu_rows,
-      &job, probe.executor_timing());
+  LinearDecodeJob job{layer.linear, state, workspace, mixed_values, z_values, b_values, a_values,
+    keys, heads / keys, width, channels, kernel, 1.0F / std::sqrt(static_cast<float>(width)),
+    dims.rms_eps, state_backend, prepared};
+  // Keep the vector/scalar boundary independent of the worker count.
+  if (executor && width % 16 == 0) {
+    CpuDecodeProbe probe(cpu_context, "delta-net", heads * width, width);
+    const auto status = executor->parallel_for_rows(keys, run_linear_decode_heads, &job, probe.executor_timing());
     if (status != cpu::CpuExecutorStatus::ok) {
       error_message = std::string("Gated DeltaNet CPU executor failed: ") +
         cpu::cpu_executor_status_name(status) + ".";
       return false;
     }
   } else {
-    // The parallel state batch supplies a private workspace and no executor.
-    // Keep its H128 projection and activation backends separate from DeltaNet.
-    const auto state_backend = return_core && layer.linear.out_proj.uses_q4_h128_transform
-      ? cpu::delta_net_parallel_decode_backend(cpu_backend)
-      : cpu_backend;
-    job.backend = state_backend;
-    run_gated_delta_net_cpu_rows(&job, 0, job.head_count * job.value_dim);
+    run_linear_decode_heads(&job, 0, keys);
   }
-
-  auto & gated_norm = workspace.gated_norm;
-  gated_norm.resize(static_cast<std::size_t>(dims.linear_v_dim));
-  cpu::rms_norm_f32(
-    core_out.data(), layer.linear.norm.data.data(), gated_norm.data(),
-    static_cast<std::size_t>(dims.linear_num_v_heads),
-    static_cast<std::size_t>(dims.linear_head_v_dim), dims.rms_eps, 0.0F,
-    cpu_backend);
-  cpu::silu_mul_f32(
-    z_values, gated_norm.data(), gated_norm.data(), gated_norm.size(),
-    cpu_backend);
+  if (kernel > 1) state.conv_ring_index = (state.conv_ring_index + 1) % (kernel - 1);
 
   if (return_core) {
     out.assign(gated_norm.begin(), gated_norm.end());
     return true;
   }
-  if (!matvec_2d(cpu_context, layer.linear.out_proj, gated_norm, out, error_message)) {
+  if (!matvec_2d(cpu_context, layer.linear.out_proj, gated_norm, out, error_message, prepared)) {
     return false;
   }
   return true;

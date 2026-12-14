@@ -4,6 +4,63 @@
 #include <iostream>
 
 namespace {
+// Compare a grouped layer with the same keys and queries repeated for each
+// value head. The parallel split crosses both projection and history ranges.
+bool grouped_decode_matches() {
+  using namespace qwen35x;
+  constexpr int heads = 10, width = 128;
+  auto dims = [](int keys) {
+    RuntimeDims d;
+    d.linear_kernel = 4;
+    d.linear_num_k_heads = keys;
+    d.linear_num_v_heads = heads;
+    d.linear_head_k_dim = d.linear_head_v_dim = width;
+    d.linear_q_dim = keys * width;
+    d.linear_v_dim = heads * width;
+    d.linear_conv_channels = 2 * d.linear_q_dim + d.linear_v_dim;
+    return d;
+  };
+  const auto shared = dims(heads / 2), expanded = dims(heads);
+  const auto size = [](const RuntimeDims &d) {
+    return d.linear_conv_channels + d.linear_v_dim + 2 * heads;
+  };
+  auto make_layer = [](const RuntimeDims &d) {
+    LayerWeights layer;
+    layer.linear.norm.data.assign(width, 1.0F);
+    layer.linear.ssm_a.assign(heads, -0.75F);
+    layer.linear.dt_bias.data.assign(heads, 0.1F);
+    for (int i = 0; i < d.linear_kernel; ++i) {
+      auto &weights = layer.linear.conv1d_kernel_major;
+      weights.insert(weights.end(), d.linear_conv_channels, 0.1F * (i + 1));
+    }
+    return layer;
+  };
+  const auto layer = make_layer(expanded), grouped = make_layer(shared);
+  std::string error;
+  auto ctx = make_cpu_execution_context(3, error);
+  if (!ctx) return false;
+  LinearAttentionState a, b;
+  a.conv_state.resize(shared.conv_state_size());
+  b.conv_state.resize(expanded.conv_state_size());
+  a.recurrent_state.resize(shared.recurrent_state_size());
+  b.recurrent_state.resize(expanded.recurrent_state_size());
+  std::vector<float> input(size(shared)), repeated(size(expanded)), actual, expected;
+  for (int step = 0; step < 5; ++step) {
+    for (std::size_t i = 0; i < input.size(); ++i)
+      input[i] = std::sin(i * 0.013F + step);
+    for (int h = 0; h < 2 * heads; ++h)
+      std::copy_n(input.data() + (h / 2) * width, width, repeated.data() + h * width);
+    std::copy(input.begin() + 2 * shared.linear_q_dim, input.end(), repeated.begin() + 2 * expanded.linear_q_dim);
+    if (!run_linear_attention_step(ctx.get(), grouped, shared, a, {}, actual, error, input, true) ||
+        !run_linear_attention_step(nullptr, layer, expanded, b, {}, expected, error, repeated, true) ||
+        actual != expected || a.recurrent_state != b.recurrent_state || a.conv_ring_index != b.conv_ring_index) {
+      std::cerr << "Grouped decode mismatch at step " << step << ' ' << error << '\n';
+      return false;
+    }
+  }
+  return true;
+}
+
 bool normalized_gate_projection_matches() {
   using namespace qwen35x;
   constexpr std::size_t cols = 1024, body_rows = 32, gate_rows = 32;
@@ -112,7 +169,9 @@ bool normalized_gate_projection_matches() {
 int main() {
   using namespace qwen35x;
   if (!normalized_gate_projection_matches()) return 12;
-  constexpr std::size_t cols=128, main_rows=16, gates=32, blocks=cols/32;
+  if (!grouped_decode_matches()) return 13;
+  // Five tiles across three workers also split the 32 gate rows unevenly.
+  constexpr std::size_t cols=128, main_rows=40, gates=32, blocks=cols/32;
   std::vector<float> source(main_rows*cols), gate_source(gates*cols);
   for (std::size_t i=0;i<source.size();++i) source[i]=std::sin(float(i)*.173F);
   for (std::size_t i=0;i<gate_source.size();++i) gate_source[i]=std::cos(float(i)*.071F);
@@ -133,7 +192,7 @@ int main() {
     std::vector<float> q4_float(main_rows*cols),q8_float(gates*cols);
     cpu::q4_0_dequantize(canonical.data(),q4_float.data(),canonical.size(),cpu::Q8_0Backend::scalar);
     cpu::q8_0_dequantize(w.q8_gate_blocks.data(),q8_float.data(),gates*blocks,cpu::Q8_0Backend::scalar);
-    for (int threads : {0,2}) {
+    for (int threads : {0,2,3}) {
       std::string error;
       auto context = threads ? make_cpu_execution_context(threads,error) : std::make_unique<CpuExecutionContext>();
       if (!context) return 2;
@@ -165,6 +224,8 @@ int main() {
           }
           std::vector<float> one(input.begin()+v*cols,input.begin()+(v+1)*cols),single;
           if (!matvec_2d(context.get(),w,one,single,error)) return 7;
+          std::vector<float> serial;
+          if (!matvec_2d(nullptr,w,one,serial,error) || serial != single) return 14;
           for(std::size_t r=0;r<single.size();++r)
             if(std::abs(single[r]-output[v*single.size()+r])>1e-3F) return 8;
         }

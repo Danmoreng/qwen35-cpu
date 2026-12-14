@@ -8,7 +8,7 @@ struct CpuDecodeWorkspace {
   } forward;
   struct Linear {
     std::vector<float> mixed_qkv, z_vec, b_vec, a_vec, packed;
-    std::vector<float> beta, alpha, conv_out, core_out, gated_norm;
+    std::vector<float> conv_out, core_out, gated_norm;
   } linear;
   struct Full {
     std::vector<float> q_full, k_flat, v_flat, packed, q, gate, q_normed, k_normed;
@@ -179,6 +179,8 @@ struct PackedQ4MatvecJob {
   cpu::Q8_0Backend backend = cpu::Q8_0Backend::auto_select;
   bool dot4 = false;
   bool nl = false;
+  const TensorData *gate = nullptr;
+  const cpu::Q8_0Block *gate_input = nullptr;
 };
 
 struct PackedQ4ArgmaxJob {
@@ -410,6 +412,22 @@ void run_packed_q4_matvec_tiles(
     (tile_end - tile_begin) * cpu::q4_0_packed_rows,
     job.blocks_per_row,
     job.backend);
+  if (job.gate) {
+    // Map the Q4 tile boundaries onto the short B/A projection. Adjacent
+    // ranges share a boundary even when the thread count divides neither.
+    const auto &w = *job.gate;
+    const auto stride = static_cast<std::size_t>(w.shape[0]);
+    const auto rows = stride - w.q8_gate_rows;
+    const auto tiles = rows / cpu::q4_0_packed_rows;
+    const auto first = tile_begin * w.q8_gate_rows / tiles;
+    const auto end = tile_end * w.q8_gate_rows / tiles;
+    if (first < end) {
+      const auto offset = first * job.blocks_per_row;
+      cpu::q8_0_matmul(w.q8_gate_blocks.data() + offset, job.gate_input,
+        job.output + rows + first, end - first, 1, job.blocks_per_row, stride,
+        job.backend, nullptr, w.q8_gate_scales.data() + offset);
+    }
+  }
 }
 
 struct PackedQ8PrefillJob {
@@ -1345,7 +1363,8 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
   const TensorData & w,
   const std::vector<float> & x,
   std::vector<float> & out,
-  std::string & error_message) {
+  std::string & error_message,
+  std::span<const cpu::Q8_0BlockX1> prepared_q8 = {}) {
   const int output_rows = static_cast<int>(w.shape[0]);
   const int rows = output_rows-static_cast<int>(w.q8_gate_rows);
   const int cols = static_cast<int>(w.shape[1]);
@@ -1383,13 +1402,21 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
           prepared_input.data(), error_message)) {
       return false;
     }
-    probe.prepared();
     out.resize(static_cast<std::size_t>(output_rows));
     if (cpu_context != nullptr && cpu_context->executor != nullptr) {
       PackedQ4MatvecJob job{
         w.packed_q4_0_blocks.data(), prepared_input.data(), out.data(),
         blocks_per_row, w.q8_0_backend, w.q4_dot4, w.q4_nl,
       };
+      if (w.q8_gate_rows) {
+        if (!valid_q8_gate_storage(w, output_rows, blocks_per_row, error_message)) return false;
+        auto &input = cpu_context->quantized_input;
+        input.resize(blocks_per_row);
+        cpu::q8_0_quantize(x.data(), input.data(), blocks_per_row, w.q8_0_backend);
+        job.gate = &w;
+        job.gate_input = input.data();
+      }
+      probe.prepared();
       const cpu::CpuExecutorStatus status =
         cpu_context->executor->parallel_for_rows(
           static_cast<std::size_t>(rows) / cpu::q4_0_packed_rows,
@@ -1400,7 +1427,9 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
           cpu::cpu_executor_status_name(status) + ".";
         return false;
       }
+      return true;
     } else {
+      probe.prepared();
       const auto fn = w.q4_nl ? cpu::q4_nl_dot4_matvec
         : (w.q4_dot4 ? cpu::q4_dot4_matvec : cpu::q4_0_packed_matvec_prepared_q8_0);
       fn(
@@ -1426,15 +1455,20 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
       }
       CpuDecodeProbe probe(cpu_context, "q8-matvec", rows, cols);
       std::vector<cpu::Q8_0BlockX1> local_prepared_input;
-      auto & prepared_input = cpu_context != nullptr
-        ? cpu_context->prepared_q4_input : local_prepared_input;
-      prepared_input.resize(blocks_per_row);
-      cpu::q8_0_quantize_vector_1(x.data(), prepared_input.data(), blocks_per_row, w.q8_0_backend);
+      if (prepared_q8.empty()) {
+        auto &input = cpu_context ? cpu_context->prepared_q4_input : local_prepared_input;
+        input.resize(blocks_per_row);
+        cpu::q8_0_quantize_vector_1(x.data(), input.data(), blocks_per_row, w.q8_0_backend);
+        prepared_q8 = input;
+      } else if (prepared_q8.size() != blocks_per_row) {
+        error_message = "Packed Q8_0 matvec input size mismatch.";
+        return false;
+      }
       probe.prepared();
       out.resize(static_cast<std::size_t>(output_rows));
       if (cpu_context != nullptr && cpu_context->executor != nullptr) {
         PackedQ8MatvecJob job{
-          w.packed_q8_0_weights.data(), prepared_input.data(), out.data(),
+          w.packed_q8_0_weights.data(), prepared_q8.data(), out.data(),
           blocks_per_row, w.q8_0_backend,
         };
         const cpu::CpuExecutorStatus status =
@@ -1448,7 +1482,7 @@ bool matvec_2d(CpuExecutionContext *cpu_context,
         }
       } else {
         cpu::q8_dot4_matvec(
-          w.packed_q8_0_weights.data(), prepared_input.data(), out.data(),
+          w.packed_q8_0_weights.data(), prepared_q8.data(), out.data(),
           static_cast<std::size_t>(rows), blocks_per_row, w.q8_0_backend);
       }
       return run_q8_gate_tail(cpu_context, w, x.data(), 1, out.data(), error_message);
