@@ -162,7 +162,25 @@ struct LinearPrefillPrepareJob {
   std::size_t batch_size, projection_width, conv_channels, q_width, value_width;
   std::size_t head_count, key_dim, value_dim;
   float q_scale;
+  const CausalConvBatchCpuJob *conv = nullptr;
 };
+
+// Convolve one complete head directly into the recurrent scan's layout.
+// Only the short history and coefficients need a contiguous local copy.
+void convolve_prefill_head(const CausalConvBatchCpuJob &job, std::size_t offset,
+                           float *out) noexcept {
+  constexpr std::size_t width = 128;
+  alignas(64) float history[3 * width], weights[4 * width];
+  for (std::size_t i = 0; i < 4; ++i) {
+    std::copy_n(job.weights + i * job.channel_count + offset, width, weights + i * width);
+    if (i < 3)
+      std::copy_n(job.state + i * job.channel_count + offset, width, history + i * width);
+  }
+  cpu::causal_conv1d_silu_f32(history, job.ring_index, job.input + offset, job.input_stride,
+    weights, out, job.batch_size, width, 4, 0, width, job.backend);
+  for (std::size_t i = 0; i < 3; ++i)
+    std::copy_n(history + i * width, width, job.state + i * job.channel_count + offset);
+}
 
 void run_linear_prefill_gate(const LinearPrefillPrepareJob & job,
                             std::size_t begin, std::size_t end) noexcept {
@@ -180,7 +198,7 @@ void run_linear_prefill_gate(const LinearPrefillPrepareJob & job,
 void run_linear_prefill_prepare(void *opaque, std::size_t begin, std::size_t end) noexcept {
   auto &job = *static_cast<LinearPrefillPrepareJob *>(opaque);
   auto &[scratch, projected, layer, dims, batch_size, projection_width, conv_channels,
-         q_width, value_width, head_count, key_dim, value_dim, q_scale] = job;
+         q_width, value_width, head_count, key_dim, value_dim, q_scale, conv] = job;
   auto &conv_batch = scratch.conv_batch;
   auto &q_batch = scratch.q_batch;
   auto &k_batch = scratch.k_batch;
@@ -188,8 +206,18 @@ void run_linear_prefill_prepare(void *opaque, std::size_t begin, std::size_t end
   auto &alpha_batch = scratch.alpha_batch;
   auto &beta_batch = scratch.beta_batch;
   const auto values_per_key = head_count / static_cast<std::size_t>(dims.linear_num_k_heads);
-  // Convolution has completed. Each worker owns disjoint heads in every
-  // token, including contiguous head-major inputs for its recurrent scan.
+  if (conv) {
+    for (auto h = begin / values_per_key; h < end / values_per_key; ++h) {
+      auto *q = q_batch.data() + h * batch_size * key_dim;
+      auto *k = k_batch.data() + h * batch_size * key_dim;
+      convolve_prefill_head(*conv, h * key_dim, q);
+      convolve_prefill_head(*conv, q_width + h * key_dim, k);
+      cpu::l2_normalize_f32(q, batch_size, key_dim, 1.0e-6F, q_scale);
+      cpu::l2_normalize_f32(k, batch_size, key_dim, 1.0e-6F, 1.0F);
+    }
+    for (auto h = begin; h < end; ++h)
+      convolve_prefill_head(*conv, 2 * q_width + h * value_dim, v_batch.data() + h * batch_size * value_dim);
+  }
   for (std::size_t token = 0; token < batch_size; ++token) {
     const float * projection = projected.data() + token * projection_width;
     const float * mixed_qkv = projection;
@@ -203,6 +231,7 @@ void run_linear_prefill_prepare(void *opaque, std::size_t begin, std::size_t end
       alpha_batch[head * batch_size + token] = std::exp(pre_gate * layer.linear.ssm_a[head]);
     }
 
+    if (conv) continue;
     float * conv_out = conv_batch.data() + token * conv_channels;
     const float * v = conv_out + 2 * q_width;
     const auto key_begin = begin / values_per_key;
@@ -278,8 +307,11 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
     return false;
   }
 
+  const bool fused_prepare = runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
+    batch_size >= runtime->linear_prepare_min_tokens;
+  const bool by_head = fused_prepare && key_dim == 128 && dims.linear_kernel == 4;
   auto & conv_batch = scratch.conv_batch;
-  conv_batch.resize(batch_size * conv_channels);
+  if (!by_head) conv_batch.resize(batch_size * conv_channels);
   const auto key_heads = static_cast<std::size_t>(dims.linear_num_k_heads);
   const auto values_per_key = head_count / key_heads;
   auto & q_batch = scratch.q_batch;
@@ -308,7 +340,7 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
     layer.linear.out_proj.q8_0_backend,
   };
   const auto conv_tiles = (conv_channels + conv_channel_tile - 1) / conv_channel_tile;
-  if (runtime != nullptr && runtime->executor != nullptr) {
+  if (!by_head && runtime != nullptr && runtime->executor != nullptr) {
     const cpu::CpuExecutorStatus status = runtime->executor->parallel_for_rows(
       conv_tiles, run_causal_conv_batch_cpu_tiles, &conv_job);
     if (status != cpu::CpuExecutorStatus::ok) {
@@ -316,7 +348,7 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
         cpu::cpu_executor_status_name(status) + ".";
       return false;
     }
-  } else {
+  } else if (!by_head) {
     run_causal_conv_batch_cpu_tiles(&conv_job, 0, conv_tiles);
   }
   const std::size_t conv_history = static_cast<std::size_t>(dims.linear_kernel - 1);
@@ -327,12 +359,10 @@ bool run_linear_attention_batch_cpu_q8(CpuExecutionContext *cpu_context,
 
   LinearPrefillPrepareJob prepare_job{scratch, projected, layer, dims, batch_size,
     projection_width, conv_channels, q_width, value_width, head_count,
-    key_dim, value_dim, q_scale};
+    key_dim, value_dim, q_scale, by_head ? &conv_job : nullptr};
   if(fine) {stage.conv_ms=elapsed_ms(mark);mark=std::chrono::steady_clock::now();}
   // Prepare each worker's heads immediately before its recurrent scan, using
   // the existing dispatch. Short chunks preserve the serial preparation path.
-  const bool fused_prepare = runtime && runtime->executor && runtime->executor->thread_count() > 1 &&
-    batch_size >= runtime->linear_prepare_min_tokens;
   const auto & out_proj = layer.linear.out_proj;
   const bool avx512 = cpu::q8_0_backend_uses_avx512(out_proj.q8_0_backend);
   // Full 0.8B AVX2 chunks benefit from packing the gate in local scratch.

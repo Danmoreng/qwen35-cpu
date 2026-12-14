@@ -4,6 +4,37 @@
 #include <iostream>
 
 namespace {
+// Compare the head-major prefill path with the original token-major
+// convolution, including the history consumed by the next chunk.
+bool prefill_heads_match() {
+  using namespace qwen35x;
+  constexpr std::size_t width = 128, channels = 5 * width, stride = channels + 37;
+  std::vector<float> input(131 * stride), weights(4 * channels), history(3 * channels);
+  for (auto *v : {&input, &weights, &history})
+    for (std::size_t i = 0; i < v->size(); ++i) (*v)[i] = std::sin(i * .037F);
+  for (auto backend : {cpu::Q8_0Backend::scalar, cpu::Q8_0Backend::avx2, cpu::Q8_0Backend::auto_select}) {
+    if (!cpu::q8_0_backend_available(backend)) continue;
+    auto actual = history, expected = history;
+    std::size_t ring = 2;
+    for (std::size_t n : {128U, 131U, 1U}) {
+      std::vector<float> rows(n * channels), head(n * width);
+      CausalConvBatchCpuJob job{actual.data(), ring, input.data(), weights.data(),
+                                nullptr, n, stride, channels, 4, backend};
+      cpu::causal_conv1d_silu_f32(expected.data(), ring, input.data(), stride, weights.data(),
+                                  rows.data(), n, channels, 4, 0, channels, backend);
+      for (std::size_t c = 0; c < channels; c += width) {
+        convolve_prefill_head(job, c, head.data());
+        for (std::size_t i = 0; i < n; ++i)
+          if (std::memcmp(head.data() + i * width, rows.data() + i * channels + c,
+                          width * sizeof(float))) return false;
+      }
+      if (actual != expected) return false;
+      ring = (ring + n) % 3;
+    }
+  }
+  return true;
+}
+
 // Compare a grouped layer with the same keys and queries repeated for each
 // value head. The parallel split crosses both projection and history ranges.
 bool grouped_decode_matches() {
@@ -168,6 +199,11 @@ bool normalized_gate_projection_matches() {
 
 int main() {
   using namespace qwen35x;
+  if (!prefill_heads_match()) return 16;
+  CpuExecutionContext scratch;
+  scratch.packed_activations(64).back().sums[0] = 123;
+  if (!scratch.packed_activations(0).empty() || scratch.packed_activations(8).size() != 8 ||
+      scratch.packed_activations(64).back().sums[0] != 123) return 17;
   if (!normalized_gate_projection_matches()) return 12;
   if (!grouped_decode_matches()) return 13;
   // Five tiles across three workers also split the 32 gate rows unevenly.

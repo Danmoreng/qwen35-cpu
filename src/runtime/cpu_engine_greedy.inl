@@ -69,8 +69,7 @@ bool greedy_batch(std::span<Sequence *> rows, std::string &error) {
   const std::size_t count = rows.size();
   const bool use_x1 = weight.q4_dot4 && cpu::q4_dot4_has_x1_tile(count, weight.q8_0_backend);
   const std::size_t packed_count = use_x1 ? 0 : count / 4 * 4;
-  auto &packed = context->packed_q8_0_batch;
-  packed.resize(packed_count / 4 * blocks);
+  auto packed = context->packed_activations(packed_count / 4 * blocks);
   if (packed_count) {
     if (weight.uses_q4_h128_transform) {
       if (!cpu::q4_h128_prepare_activations_4(

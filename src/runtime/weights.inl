@@ -57,6 +57,12 @@ struct CpuExecutionContext {
   std::vector<cpu::Q8_0Block> quantized_batch;
   std::vector<float> quantized_batch_scales;
   std::vector<cpu::Q8_0BlockX4> packed_q8_0_batch;
+  // Every packer overwrites its complete active range. Keep the high-water
+  // size so alternating narrow/wide projections don't repeatedly zero the tail.
+  std::span<cpu::Q8_0BlockX4> packed_activations(std::size_t blocks) {
+    if (packed_q8_0_batch.size() < blocks) packed_q8_0_batch.resize(blocks);
+    return {packed_q8_0_batch.data(), blocks};
+  }
   std::vector<cpu::Q4_0ArgmaxResult> greedy_results;
   std::vector<cpu::KQuantActivation> k_input, k_q8_input;
 };
@@ -1733,9 +1739,7 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
     }
     if (packed_vector_count != 0) {
       CpuDecodeProbe probe(cpu_context, "q4-matmul", rows, cols, packed_vector_count);
-      std::vector<cpu::Q8_0BlockX4> & packed =
-        cpu_context->packed_q8_0_batch;
-      packed.resize(
+      auto packed = cpu_context->packed_activations(
         (packed_vector_count / cpu::q8_0_packed_vectors) * blocks_per_row);
       if (fuse_h128_packed_q4) {
         const std::size_t vector_tiles =
@@ -1880,8 +1884,8 @@ bool matmul_2d_quantized_batch(CpuExecutionContext *cpu_context,
       batch_size - (batch_size % cpu::q8_0_packed_vectors);
     if (packed_vector_count != 0) {
       CpuDecodeProbe probe(cpu_context, "q8-matmul", rows, cols, packed_vector_count);
-      auto & packed = cpu_context->packed_q8_0_batch;
-      packed.resize((packed_vector_count / cpu::q8_0_packed_vectors) * blocks_per_row);
+      auto packed = cpu_context->packed_activations(
+        (packed_vector_count / cpu::q8_0_packed_vectors) * blocks_per_row);
       const std::size_t vector_tiles = packed_vector_count / cpu::q8_0_packed_vectors;
       Q4H128PreparePackedJob prepare_job{
         inputs.data(), packed.data(), cols, blocks_per_row,
