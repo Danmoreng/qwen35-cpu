@@ -56,6 +56,11 @@ Invoke-RestMethod http://127.0.0.1:8080/v1/chat/completions -Method Post -Conten
 
 </details>
 
+For a client such as Home Assistant on a trusted LAN, see [LAN access](docs/server.md#lan-access).
+Starting with v0.6.0, you can explicitly allow keyless access with
+`--host 192.168.1.50 --allow-unauthenticated-lan`. Substitute the server's private
+IP address. A configured `QWEN35_API_KEY` still takes precedence.
+
 <a id="qwen35-08b-performance"></a>
 
 ## CPU performance

@@ -679,10 +679,34 @@ Invalid requests return 400, failed authorization 401, service capacity exhausti
 429, runtime failures 500 and deadline expiry 504. A saturated transport queue may
 close new sockets before they reach the API. Generated text is not logged.
 
-Default binding is `127.0.0.1:8080`. `--host` and `--port` are configurable.
-Set `QWEN35_API_KEY` to require `Authorization: Bearer <key>` on every route.
-Non-loopback binding requires that variable. The native listener is plain HTTP;
-use a TLS reverse proxy for network deployments. No CORS policy is enabled.
+## LAN access
+
+The server listens on `127.0.0.1:8080` by default. Set `--host` and `--port` to
+change the listener. By default, binding outside loopback requires a nonempty
+`QWEN35_API_KEY`. Clients send `Authorization: Bearer <key>` on every route.
+The listener uses plain HTTP. Use a TLS reverse proxy for encrypted transport.
+No CORS policy is enabled.
+
+On a trusted home network, leave `QWEN35_API_KEY` unset and replace
+`192.168.1.50` with the server's private IP address. On Windows, use
+`./qwen35_cpu_server.exe` for the executable.
+
+```sh
+./qwen35_cpu_server --model-dir models/qwen3.5-0.8b --host 192.168.1.50 --allow-unauthenticated-lan
+```
+
+Use `http://192.168.1.50:8080/v1` as the OpenAI-compatible client base URL.
+Check connectivity from the client with `curl http://192.168.1.50:8080/v1/models`.
+The flag alone keeps the default loopback listener. A nonempty
+`QWEN35_API_KEY` always takes precedence, even with the flag.
+
+**Every allowed client can access all routes**, including stored responses,
+files and batches. In keyless LAN mode both socket addresses must be loopback,
+private IPv4 (`10/8`, `172.16/12`, `192.168/16`) or unique local IPv6 (`fc00::/7`).
+Other addresses receive HTTP 403, even with a wildcard listener. The server
+checks the direct connection and ignores forwarded IP headers. A proxy or NAT
+can make external traffic appear local. Keep this mode off public proxies and
+port forwards, and restrict the port to trusted clients with your firewall.
 
 ## Test
 
@@ -690,7 +714,8 @@ use a TLS reverse proxy for network deployments. No CORS policy is enabled.
 python tests/server_smoke.py --server build/qwen35_cpu_server --model-dir models/qwen3.5-0.8b
 ```
 
-This real-model test checks authorization, invalid input, repeated requests and
+This real-model test checks the default binding guard, keyless LAN chat,
+API key precedence, invalid input, repeated requests and
 exact greedy/seeded-sampling parity for concurrent prefix-sharing requests,
 mixed sampling settings, Top-K/Top-P edge cases and CLI/API sampling agreement. It is
 a correctness test, not a server throughput measurement.

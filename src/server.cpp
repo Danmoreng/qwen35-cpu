@@ -2,6 +2,7 @@
 #include "qwen35x/runtime/cpu_engine.h"
 #include "qwen35x/tokenizer/tokenizer.h"
 #include "httplib.h"
+#include "server_lan.h"
 #include "systemone.h"
 #include "server_protocol.h"
 #include "server_classifier.h"
@@ -555,12 +556,14 @@ int main(int argc, char **argv) try {
   bool auto_decision_head = true, automatic_prefix = true;
   server::TuningOptions tune;
   int port = 8080;
+  bool allow_unauthenticated_lan = false;
   for (int i = 1; i < argc; ++i) {
     const std::string key = argv[i];
     if (key == "--help") {
       std::cout << "Qwen3.5 CPU HTTP server\n--model-dir DIR [--weights FILE] [--threads auto|N] [--batch-width auto|N] [--batch-db PATH]\n"
         "[--mtp-weights FILE] [--mtp-depth 1..4] (4B MTP only)\n"
         "[--host 127.0.0.1] [--port 8080] [--max-context 8192] [--residents 16]\n"
+        "[--allow-unauthenticated-lan] (trusted private networks only, QWEN35_API_KEY takes precedence)\n"
         "[--decision-encoding joint|per_question] (qev_config.json required)\n"
         "[--vision-sidecar FILE] [--vision-threads N] [--vision-weights expand-q8|stored] (vision build)\n"
         "[--prefill-requests 1..8] [--decision-head auto|full] [--prefill-chunk auto|N] (auto probes short qev decisions; default adaptive)\n"
@@ -571,6 +574,7 @@ int main(int argc, char **argv) try {
       return 0;
     }
     if (key == "--retune") { tune.refresh = true; continue; }
+    if (key == "--allow-unauthenticated-lan") { allow_unauthenticated_lan = true; continue; }
     if (++i == argc) throw std::runtime_error("Missing value: " + key);
     const std::string value = argv[i];
     auto number = [&]() {
@@ -638,8 +642,13 @@ int main(int argc, char **argv) try {
   if (load.cpu_q4_h128_path.empty()) load.cpu_q4_h128_path = load.model_dir + "/model.q35h";
   const char *key_env = std::getenv("QWEN35_API_KEY");
   const std::string api_key = key_env ? key_env : "";
-  if (host != "127.0.0.1" && host != "::1" && host != "localhost" && api_key.empty())
-    throw std::runtime_error("Set QWEN35_API_KEY before binding a non-loopback interface");
+  const bool open_lan = allow_unauthenticated_lan && api_key.empty();
+  if (host != "127.0.0.1" && host != "::1" && host != "localhost" && api_key.empty() && !open_lan)
+    throw std::runtime_error("Set QWEN35_API_KEY before binding a non-loopback interface "
+                             "or use --allow-unauthenticated-lan on a trusted LAN");
+  if (open_lan)
+    std::cerr << "Warning: all API routes allow unauthenticated access from private and loopback addresses. "
+                 "Use only on a trusted LAN without public forwarding.\n";
   if (batch_width > config.max_resident_requests) throw std::runtime_error("--batch-width exceeds --residents");
   server::load_chat_template(load.model_dir);
   Service service(load, config, auto_decision_head, automatic_prefix, batch_width, tune, vision);
@@ -661,6 +670,11 @@ int main(int argc, char **argv) try {
     send(response, failure(401, "Unauthorized"), messages); return false;
   };
   http.set_pre_routing_handler([&](const httplib::Request &req, httplib::Response &res) {
+    // Check both socket endpoints even on wildcard listeners. No trusted proxies are configured.
+    if (open_lan && (!server::lan_address(req.remote_addr) || !server::lan_address(req.local_addr))) {
+      send(res, failure(403, "Unauthenticated access requires private or loopback addresses"));
+      return httplib::Server::HandlerResponse::Handled;
+    }
     if (req.method == "POST" && req.path != "/v1/files") {
       const bool image_route = service.vision_enabled() && req.path == "/v1/systemone";
       if (image_route && !authorized(req, res)) return httplib::Server::HandlerResponse::Handled;

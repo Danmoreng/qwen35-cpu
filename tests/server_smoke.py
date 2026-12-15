@@ -2,6 +2,7 @@
 """Real-model HTTP correctness checks. No performance measurements."""
 import argparse
 import concurrent.futures
+import http.client
 import json
 import os
 from pathlib import Path
@@ -41,8 +42,47 @@ cmd = [str(args.server.resolve()), '--model-dir', str(args.model_dir.resolve()),
        '--threads', args.threads, '--port', str(port), '--max-context', '256', '--residents', '4']
 if args.weights:
     cmd += ['--weights', str(args.weights.resolve())]
+
+# The listener guard treats 127.0.0.2 like a non-default host. Exercise that
+# path without ever exposing the test server on a real network interface.
+lan_cmd = [*cmd, '--host', '127.0.0.2']
+no_key = {**os.environ, 'QWEN35_API_KEY': ''}
+blocked = subprocess.run(lan_cmd, capture_output=True, env=no_key, timeout=15)
+assert blocked.returncode == 1 and b'QWEN35_API_KEY' in blocked.stderr, blocked
 with tempfile.TemporaryFile(mode='w+b') as log:
-    process = subprocess.Popen(cmd, stdout=log, stderr=log,
+    process = subprocess.Popen([*lan_cmd, '--allow-unauthenticated-lan'], stdout=log, stderr=log, env=no_key)
+    try:
+        for _ in range(600):
+            assert process.poll() is None, 'LAN server exited before becoming ready'
+            conn = http.client.HTTPConnection('127.0.0.2', port, timeout=30)
+            try:
+                conn.connect()
+                break
+            except OSError:
+                conn.close()
+                time.sleep(.1)
+        else:
+            raise AssertionError('LAN startup deadline exceeded')
+        try:
+            body = {'messages': [{'role': 'user', 'content': 'Hello'}], 'max_tokens': 2}
+            conn.request('POST', '/v1/chat/completions', json.dumps(body),
+                         {'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.1'})
+            reply = conn.getresponse()
+            result = json.load(reply)
+            assert reply.status == 200 and result['choices'], result
+        finally:
+            conn.close()
+    except BaseException:
+        log.seek(0)
+        print(log.read().decode(errors='replace'))
+        raise
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+
+# A configured key must still protect the service even with the opt-in flag.
+with tempfile.TemporaryFile(mode='w+b') as log:
+    process = subprocess.Popen([*cmd, '--allow-unauthenticated-lan'], stdout=log, stderr=log,
         env={**os.environ, 'QWEN35_API_KEY': 'local-test-key'})
     try:
         for _ in range(600):

@@ -122,6 +122,9 @@ without shared FP16 KV pages. The qev AVX2 tuning study uses the pinned public
 qev model; see [the report](benchmarks/qev-avx2-cloud.md).
 
 `server_smoke.py` covers completion validation, concurrency and prefix behavior.
+It also tests keyless chat on the loopback alias `127.0.0.2`, default refusal
+without the LAN flag and the precedence of a configured API key. The
+`server_lan` CTest checks IPv4 and IPv6 address ranges without a model.
 `server_api_test.py` compares chat requests against raw completion using pinned
 Qwen template fixtures, including Unicode and multi-turn history. `--sdk` also
 checks the official OpenAI and Anthropic Python clients, including streaming,
