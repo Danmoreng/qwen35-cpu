@@ -86,6 +86,32 @@ int main() try {
   auto other = wire; other.replace(other.find("weather"), 7, "another");
   auto invalid = wire; invalid.replace(invalid.find("Berlin"), 6, "Paris");
   check(!accepts(*parsed.grammar, other) && !accepts(*parsed.grammar, invalid), "Unoffered tool or enum allowed");
+  {
+    auto loose = request;
+    auto &fn = loose["tools"][0]["function"];
+    auto &params = fn["parameters"];
+    params.erase("additionalProperties");
+    const auto implicit = parse_openai(loose.dump(), 1024, "test", Api::chat);
+    check(implicit.template_tools == tools && accepts(*implicit.grammar, wire) &&
+          !accepts(*implicit.grammar, invalid), "Implicitly closed tool changed the declared arguments");
+    fn["strict"] = true;
+    rejects([&] { parse_openai(loose.dump(), 1024, "test", Api::chat); });
+    fn["strict"] = false;
+    auto &nested = fn["parameters"];
+    nested = Json::parse(R"({"type":"object","properties":{"city":{"type":"array","items":{"anyOf":[
+      {"type":"object","properties":{"id":{"type":"integer"}},"required":["id"]},{"type":"null"}]}}}})");
+    const auto normalized = parse_openai(loose.dump(), 1024, "test", Api::chat);
+    auto nested_wire = wire;
+    nested_wire.replace(nested_wire.find("Berlin"), 6, R"([{"id":1},null])");
+    check(accepts(*normalized.grammar, nested_wire), "Nested non-strict tool object rejected");
+    nested_wire.replace(nested_wire.find("id"), 2, "undeclared");
+    check(!accepts(*normalized.grammar, nested_wire), "Undeclared nested argument allowed");
+    nested["additionalProperties"] = true;
+    rejects([&] { parse_openai(loose.dump(), 1024, "test", Api::chat); });
+    nested.erase("additionalProperties");
+    for (int i = 0; i < 32; ++i) nested["properties"][std::to_string(i)] = {{"type", "integer"}};
+    rejects([&] { parse_openai(loose.dump(), 1024, "test", Api::chat); });
+  }
   auto bool_tool = request;
   bool_tool["tools"][0]["function"]["parameters"]["properties"]["city"] = {{"type", "boolean"}, {"const", true}};
   const auto bool_request = parse_openai(bool_tool.dump(), 1024, "test", Api::chat);

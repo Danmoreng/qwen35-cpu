@@ -77,6 +77,9 @@ public:
 };
 
 class JsonGrammarBuilder {
+public:
+  static constexpr unsigned max_depth = 12;
+private:
   ByteGrammar g_;
   int ws_, string_, number_, integer_, boolean_, null_;
   std::size_t nodes_ = 0;
@@ -87,7 +90,7 @@ class JsonGrammarBuilder {
     const auto r = g_.rule(); g_.rules[r] = {{}, {value, r}}; return r;
   }
   int schema(const Json &s, unsigned depth) {
-    require(depth <= 12 && ++nodes_ <= 256, "Schema exceeds depth/node limit");
+    require(depth <= max_depth && ++nodes_ <= 256, "Schema exceeds depth/node limit");
     fields(s, {"type", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
                "enum", "const", "anyOf", "description", "title"});
     for (auto key : {"description", "title"})
@@ -145,9 +148,10 @@ class JsonGrammarBuilder {
       }
       return sequence({ch('['), ws_, tail, ch(']')});
     }
-    require(s.contains("properties") && s["properties"].is_object() && s["properties"].size() <= 32 &&
-            s.contains("additionalProperties") && s["additionalProperties"] == false,
-            "Objects require <=32 properties and additionalProperties=false");
+    require(s.contains("properties") && s["properties"].is_object(), "Object schemas require a properties object");
+    require(s["properties"].size() <= 32, "Object schemas support at most 32 properties");
+    require(s.contains("additionalProperties") && s["additionalProperties"] == false,
+            "Object schemas require additionalProperties=false");
     std::set<std::string> required;
     if (s.contains("required")) {
       require(s["required"].is_array(), "required must be an array");

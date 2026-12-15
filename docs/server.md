@@ -369,8 +369,9 @@ the factual correctness of generated values.
 The supported JSON Schema subset is deliberately explicit:
 
 - Types: `object`, `array`, `string`, `integer`, `number`, `boolean`, `null`.
-- Objects require `properties` and `additionalProperties: false`; `required`
-  names must be unique and defined. Optional properties may be omitted. Generated
+- Objects require `properties` and `additionalProperties: false` (see the default
+  for non-strict tools below). Required names must be unique and defined.
+  Optional properties may be omitted. Generated
   property order follows the schema. At most 32 properties per object.
 - Arrays require an `items` schema. `minItems` defaults to 0 and `maxItems` to 64;
   both must be integers in 0..64.
@@ -387,7 +388,15 @@ The supported JSON Schema subset is deliberately explicit:
 
 Chat tools use `tools: [{"type":"function","function":{"name":...,"description":...,
 "parameters":...}}]`. Parameters require an object schema from the subset above.
-Optional `strict` must be boolean. Tool choice supports `auto`, `none`, `required`
+Optional `strict` must be boolean. When it is absent or false, the server fills in
+missing `additionalProperties: false` on tool parameter objects, including nested
+objects. For example, Home Assistant's llama.cpp setup probe can declare a
+parameterless function with `{"type":"object","properties":{}}`. The model can
+only generate declared arguments. Explicit `additionalProperties: true` remains
+unsupported. Strict tools and structured response schemas still require
+explicit `additionalProperties: false`.
+
+Tool choice supports `auto`, `none`, `required`
 or `{"type":"function","function":{"name":"..."}}`. At most eight uniquely named
 tools are accepted; names use 1..64 ASCII letters, digits, underscores or hyphens.
 The server returns at most one call per turn. An explicit `parallel_tool_calls`

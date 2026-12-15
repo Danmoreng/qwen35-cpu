@@ -11,6 +11,19 @@ inline bool tool_name(const std::string &name) {
 inline Json object_schema(const Json &properties, const Json &required) {
   return {{"type", "object"}, {"properties", properties}, {"required", required}, {"additionalProperties", false}};
 }
+// Non-strict clients often omit additionalProperties. Keep the template,
+// constrained decoder and tool argument validator on the same closed schema.
+inline void close_tool_objects(Json &schema, unsigned depth = 0) {
+  require(depth <= JsonGrammarBuilder::max_depth, "Schema exceeds depth/node limit");
+  if (!schema.is_object()) return;
+  if (schema.contains("type") && schema["type"] == "object" && !schema.contains("additionalProperties"))
+    schema["additionalProperties"] = false;
+  if (schema.contains("properties") && schema["properties"].is_object())
+    for (auto &child : schema["properties"]) close_tool_objects(child, depth + 1);
+  if (schema.contains("items")) close_tool_objects(schema["items"], depth + 1);
+  if (schema.contains("anyOf") && schema["anyOf"].is_array())
+    for (auto &child : schema["anyOf"]) close_tool_objects(child, depth + 1);
+}
 inline void add_instruction(Json &messages, const std::string &instruction) {
   if (!messages.empty() && (messages[0].at("role") == "system" || messages[0].at("role") == "developer"))
     messages[0]["content"] = instruction + "\n\n" + content(messages[0].at("content"));
@@ -84,14 +97,15 @@ inline Request parse_openai(const std::string &body, std::size_t context, const 
   if (j.contains("tools")) {
     require(api == Api::chat && j["tools"].is_array() && j["tools"].size() <= 8, "Chat supports up to eight tools");
     Json definitions = Json::object();
-    for (const auto &tool : j["tools"]) {
+    for (auto &tool : j["tools"]) {
       fields(tool, {"type", "function"}); require(tool.at("type") == "function", "Only function tools are supported");
-      const auto &fn = tool.at("function"); fields(fn, {"name", "description", "parameters", "strict"});
+      auto &fn = tool.at("function"); fields(fn, {"name", "description", "parameters", "strict"});
       const auto name = fn.at("name").get<std::string>();
       require(tool_name(name) && !definitions.contains(name), "Invalid/duplicate tool name");
       if (fn.contains("description")) require(fn["description"].is_string(), "Tool description must be text");
       if (fn.contains("strict")) require(fn["strict"].is_boolean(), "strict must be boolean");
       require(fn.at("parameters").at("type") == "object", "Tool parameters require an object schema");
+      if (!fn.value("strict", false)) close_tool_objects(fn.at("parameters"));
       (void)JsonGrammarBuilder().build(fn["parameters"]);
       definitions[name] = fn["parameters"];
     }

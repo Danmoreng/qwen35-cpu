@@ -71,6 +71,16 @@ with tempfile.TemporaryFile(mode='w+b') as log:
         else:
             raise AssertionError('Server did not become ready')
         model = call('/v1/models')[1]['data'][0]['id']
+        # Home Assistant's llama.cpp setup probe sends an empty non-strict
+        # function schema without additionalProperties, with and without SSE.
+        probe = dict(model=model, max_tokens=3, messages=[
+            {'role': 'system', 'content': 'You are a helpful assistant.'},
+            {'role': 'user', 'content': 'What is the capital of France?'}],
+            tools=[{'type': 'function', 'function': {'name': 'test_function',
+                'description': 'Test function.', 'parameters': {'type': 'object', 'properties': {}}}}])
+        status, validation = call('/v1/chat/completions', {**probe, 'stream': False})
+        assert status == 200 and validation['choices'], validation
+        stream_call('/v1/chat/completions', probe)
         fixtures = json.loads(Path(__file__).with_name('fixtures').joinpath('qwen-chat.json').read_text(encoding='utf-8'))['cases']
         for case in [fixtures[0], fixtures[2], fixtures[5], fixtures[6]]:
             request = dict(model=model, messages=case['messages'], max_completion_tokens=12, temperature=0)

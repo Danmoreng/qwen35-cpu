@@ -142,6 +142,8 @@ event queues with a separate terminal lane. The scheduler model test verifies
 that generated-token accounting includes stop tokens withheld from output.
 Structured-output tests cover JSON syntax, UTF-8 and surrogate escapes, schema
 requirements/bounds, invalid keywords, EOS masking and all-masked failures.
+The server API test sends the [Home Assistant llama.cpp setup probe](https://github.com/home-assistant/core/blob/dev/homeassistant/components/llama_cpp/api.py)
+with an empty tool schema over JSON and SSE. It requires no Home Assistant installation.
 Real-model checks exercise greedy and sampled schema output, JSON/SSE parity,
 required/named tool choice, SDK argument deltas, tool-result history and truncated
 calls through both APIs. The scheduler verifies constraint acceptance on single
