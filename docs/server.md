@@ -81,7 +81,9 @@ but not both), `temperature`, `top_p`, `n=1`, `stream`, `stream_options.include_
 plus optional `prompt_cache_key`. Output defaults
 to 128 tokens. Chat defaults to temperature 1, top_p 1 and top_k 0; raw
 completions retain the defaults above. Set temperature 0 for greedy decoding.
-Optional numeric fields may be null to use their defaults.
+Optional numeric fields may be null to use their defaults. Chat and raw
+Completions accept the optional `user` string or null. This client metadata
+is ignored and does not affect the prompt, authorization or cache partition.
 
 Responses use `object: "chat.completion"`, an assistant `message`, finish reason
 and token usage. Unsupported fields fail explicitly with an OpenAI-style error.
@@ -120,7 +122,7 @@ print(response.output_text)
 
 | Capability | Current behavior or dependency |
 |---|---|
-| Tool calls | Client functions using the documented object schemas, up to eight definitions and one call per turn. Parallel calls and hosted tools require additional orchestration. |
+| Tool calls | Client functions using the documented object schemas, up to 128 definitions and one call per turn. Parallel calls and hosted tools require additional orchestration. |
 | Log probabilities | Positive `top_logprobs` and `message.output_text.logprobs` are unsupported. Full logits exist internally. The server needs the selected token and normalized alternatives from the sampler, including alignment with decoded output and streaming. |
 | Reasoning and compaction | This formatter uses thinking-disabled Qwen text generation. Effort budgets, reasoning output and compatible opaque compaction items require different model/runtime behavior. The compact endpoint returns 501. |
 | Images, audio and files | The optional Qev sidecar enables images for System One Decisions. File extraction, retrieval, ASR and TTS require separate processing or models. |
@@ -376,18 +378,24 @@ The supported JSON Schema subset is deliberately explicit:
 - Arrays require an `items` schema. `minItems` defaults to 0 and `maxItems` to 64;
   both must be integers in 0..64.
 - Scalar `enum` (1..64 values) and `const` must match the declared type. `anyOf`
-  supports 1..16 alternatives, including explicit nullability. `title` and
-  `description` are accepted text annotations.
+  supports 1..16 alternatives, including explicit nullability. An object can
+  also combine its own properties and required names with a list of required
+  sets, e.g. `"anyOf":[{"required":["hours"]},{"required":["minutes"]}]`.
+  At least one set must be present. `title` and `description` are text annotations.
+- Integer schemas support inclusive `minimum` and `maximum` during sampling.
+  Function parameters of type `number` support these bounds through a final
+  check on the parsed value, including decimal and exponent forms.
 - Limits: 32 KiB schema, 256 schema nodes, depth 12, 128-byte property names and
   1024-byte enum literals. Generated numbers have at most 18 integer digits,
   18 fractional digits and a two-digit exponent, keeping them representable by
   ordinary JSON clients. Enum numeric literals use their explicit JSON spelling.
-- Unknown keywords are rejected, including `$ref`, regex patterns, numeric
-  ranges, string-length constraints, `allOf`, `oneOf` and arbitrary properties.
+- Unsupported constraints such as `$ref`, regex patterns, string-length
+  constraints, `allOf`, `oneOf` and arbitrary properties are rejected.
   General `json_object` mode supports nested JSON containers up to eight levels.
 
 Chat tools use `tools: [{"type":"function","function":{"name":...,"description":...,
-"parameters":...}}]`. Parameters require an object schema from the subset above.
+"parameters":...}}]`. Omit `parameters` for a function with no arguments.
+Otherwise supply an object schema from the subset above.
 Optional `strict` must be boolean. When it is absent or false, the server fills in
 missing `additionalProperties: false` on tool parameter objects, including nested
 objects. For example, Home Assistant's llama.cpp setup probe can declare a
@@ -396,9 +404,19 @@ only generate declared arguments. Explicit `additionalProperties: true` remains
 unsupported. Strict tools and structured response schemas still require
 explicit `additionalProperties: false`.
 
+Non-strict function tools may use description-only parameters. Their values
+must be JSON, with at most eight nested containers. The server ignores annotation
+keys `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`,
+`$comment` and `x-*` extensions. It never inserts a default argument.
+The server validates decoded arguments again before returning a tool call.
+An invalid generated value produces HTTP 422 or an error event in an already
+open stream. No executable call is returned in either case.
+
 Tool choice supports `auto`, `none`, `required`
-or `{"type":"function","function":{"name":"..."}}`. At most eight uniquely named
-tools are accepted; names use 1..64 ASCII letters, digits, underscores or hyphens.
+or `{"type":"function","function":{"name":"..."}}`. Up to 128 uniquely named
+functions can be offered. Names use 1..64 ASCII letters, digits, underscores
+or hyphens. The 256 KiB request limit, context window and combined grammar
+budget (8192 rules) can limit large or complex tool lists further.
 The server returns at most one call per turn. An explicit `parallel_tool_calls`
 must be false.
 

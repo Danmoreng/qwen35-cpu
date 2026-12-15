@@ -428,6 +428,8 @@ class Service {
               if (!job->tool_mode && job->constraint && job->constraint->complete())
                 server::require(Json::accept(job->text), "Constrained output is not valid JSON");
               if (job->tool_mode) server::apply_tool_response(reply.body, job->api, job->text, it->id, job->constraint->complete(), job->template_tools);
+            } catch (const server::InvalidToolArguments &e) {
+              reply = failure(422, e.what());
             } catch (const std::exception &e) { reply = failure(500, e.what()); }
             }
           }

@@ -81,6 +81,36 @@ with tempfile.TemporaryFile(mode='w+b') as log:
         status, validation = call('/v1/chat/completions', {**probe, 'stream': False})
         assert status == 200 and validation['choices'], validation
         stream_call('/v1/chat/completions', probe)
+        # Conversation agents add user metadata and offer all available
+        # functions, even when only one can run in a given turn.
+        bounded = {'type': 'object', 'properties': {
+            'level': {'type': 'integer', 'minimum': 37, 'maximum': 37, 'default': 37}},
+            'required': ['level']}
+        functions = [{'type': 'function', 'function': {'name': f'action_{i}'}} for i in range(13)]
+        functions.append({'type': 'function', 'function': {'name': 'set_level', 'parameters': bounded}})
+        device_request = dict(model=model, temperature=0, max_tokens=96, user='conversation-id',
+            messages=[{'role': 'user', 'content': 'Set the level to 37.'}],
+            tools=functions, tool_choice='required')
+        # Check the combined grammar over the wire before forcing a known
+        # function for the typed argument and follow-up checks.
+        status, paired = call('/v1/chat/completions', {**device_request, 'max_tokens': 1})
+        assert status == 200 and paired['choices'][0]['finish_reason'] == 'length', paired
+        device_request['tool_choice'] = {'type': 'function', 'function': {'name': 'set_level'}}
+        status, paired = call('/v1/chat/completions', device_request)
+        assert status == 200, paired
+        message = paired['choices'][0]['message']
+        device_call = message['tool_calls'][0]
+        assert device_call['function']['name'] == 'set_level'
+        assert json.loads(device_call['function']['arguments']) == {'level': 37}
+        stream_call('/v1/chat/completions', {**device_request, 'tool_choice': 'none',
+            'messages': device_request['messages'] + [message,
+                {'role': 'tool', 'tool_call_id': device_call['id'], 'content': '{"success":true}'}]})
+        for invalid_prop in [{'type': 'integer', 'minimum': 10, 'maximum': 2},
+                             {'type': 'string', 'pattern': '.*'}]:
+            invalid_fn = {'name': 'invalid', 'parameters': {**bounded, 'properties': {'level': invalid_prop}}}
+            status, failed = call('/v1/chat/completions', {**device_request, 'stream': True,
+                'tools': [{'type': 'function', 'function': invalid_fn}]})
+            assert status == 400 and 'tools[0]' in failed['error']['message'] and 'properties.level' in failed['error']['message'], failed
         fixtures = json.loads(Path(__file__).with_name('fixtures').joinpath('qwen-chat.json').read_text(encoding='utf-8'))['cases']
         for case in [fixtures[0], fixtures[2], fixtures[5], fixtures[6]]:
             request = dict(model=model, messages=case['messages'], max_completion_tokens=12, temperature=0)

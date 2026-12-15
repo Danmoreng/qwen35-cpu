@@ -123,12 +123,14 @@ inline Request parse(const std::string &body, std::size_t context, const std::st
                      const Json &template_tools = Json::array()) {
   const auto j = Json::parse(body);
   if (api == Api::chat)
-    fields(j, {"model", "messages", "max_tokens", "max_completion_tokens", "temperature", "stream", "n",
+    fields(j, {"model", "messages", "max_tokens", "max_completion_tokens", "temperature", "stream", "n", "user",
                "prefix_tokens", "top_p", "top_k", "seed", "repetition_penalty", "stop", "stream_options",
                "cache_prompt", "prompt_cache_key", "draft", "draft_source", "chat_template_kwargs"});
   else
-    fields(j, {"model", "prompt", "max_tokens", "temperature", "stream", "n", "prefix_tokens",
+    fields(j, {"model", "prompt", "max_tokens", "temperature", "stream", "n", "prefix_tokens", "user",
                "top_p", "top_k", "seed", "repetition_penalty", "stop", "stream_options", "cache_prompt", "prompt_cache_key", "draft", "draft_source"});
+  // OpenAI client metadata, never a credential, prompt or cache namespace.
+  if (j.contains("user")) require(j["user"].is_string() || j["user"].is_null(), "user must be a string or null");
   if (j.contains("model")) require(j.at("model").get<std::string>() == model, "Unknown model");
   Request request; request.api = api;
   if (j.contains("draft")) request.spec.draft_mode = parse_cpu_draft_mode(j.at("draft").get<std::string>());
