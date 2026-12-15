@@ -295,7 +295,7 @@ add_executable(cpu_prefill_chunk_model_test tests/cpu_prefill_chunk_model_test.c
 target_link_libraries(cpu_prefill_chunk_model_test PRIVATE qwen35x_core)
 if(TARGET systemone_protocol_test)
   add_test(NAME systemone_protocol COMMAND systemone_protocol_test)
-  add_test(NAME server_structured COMMAND server_structured_test)
+  add_test(NAME server_structured COMMAND server_structured_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/ha-device-tools.json)
   add_test(NAME server_protocol COMMAND server_protocol_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/qwen-chat.json)
   add_executable(server_lan_test tests/server_lan_test.cpp)
   target_include_directories(server_lan_test PRIVATE src)

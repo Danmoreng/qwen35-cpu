@@ -142,8 +142,28 @@ event queues with a separate terminal lane. The scheduler model test verifies
 that generated-token accounting includes stop tokens withheld from output.
 Structured-output tests cover JSON syntax, UTF-8 and surrogate escapes, schema
 requirements/bounds, invalid keywords, EOS masking and all-masked failures.
-The server API test sends the [Home Assistant llama.cpp setup probe](https://github.com/home-assistant/core/blob/dev/homeassistant/components/llama_cpp/api.py)
+The server API test sends the [Home Assistant llama.cpp setup probe](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/llama_cpp/api.py)
 with an empty tool schema over JSON and SSE. It requires no Home Assistant installation.
+The `server_structured` CTest uses the 14 device tool schemas from Home Assistant
+Core 2026.12.2, with descriptive text removed or shortened, in
+`tests/fixtures/ha-device-tools.json`. It checks permitted and rejected argument
+values, optional time fields, final argument validation and the 128-tool limit.
+
+For the optional integration check, use a separate Python 3.14 environment
+with Home Assistant Core 2026.12.2, its conversation dependencies
+(`hassil==3.13.1`, `gazetteer-matcher==1.1.0`, `home-assistant-intents==2026.12.1`),
+`probatio==0.13.0`, `openai==3.26.0` and the downloaded Native Q4 model.
+
+```sh
+python tests/home_assistant_tools_test.py --server build/qwen35_cpu_server --model-dir models/qwen3.5-0.8b
+```
+
+The test starts a loopback server and uses Home Assistant's llama.cpp client,
+tool serializer and response adapters with a simulated device inventory. It
+checks setup, chat and six or fourteen real tool definitions over JSON and SSE.
+A named function and a fixed brightness range isolate the argument and result
+round trip from model accuracy. No real device or running HA instance is needed.
+
 Real-model checks exercise greedy and sampled schema output, JSON/SSE parity,
 required/named tool choice, SDK argument deltas, tool-result history and truncated
 calls through both APIs. The scheduler verifies constraint acceptance on single

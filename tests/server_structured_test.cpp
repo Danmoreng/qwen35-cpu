@@ -1,6 +1,7 @@
 #include "server_constraint.h"
 #include "server_structured.h"
 #include "server_anthropic.h"
+#include <fstream>
 #include <iostream>
 using namespace qwen35x::server;
 void check(bool ok, const char *message) { if (!ok) throw std::runtime_error(message); }
@@ -12,7 +13,108 @@ bool accepts(const ByteGrammar &grammar, std::string_view value) {
   auto state = grammar.initial();
   return grammar.consume(state, value) && grammar.complete(state);
 }
-int main() try {
+void check_ranges() {
+  for (auto [lo, hi] : std::vector<std::pair<int, int>>{
+           {-100, 100}, {0, 100}, {12, 12}, {-212, -9}, {38, 201}, {-1, 0}, {0, 0}}) {
+    auto grammar = JsonGrammarBuilder().build({{"type", "integer"}, {"minimum", lo}, {"maximum", hi}});
+    for (int x = -230; x <= 230; ++x)
+      check(accepts(grammar, std::to_string(x)) == (x >= lo && x <= hi), "Integer interval mismatch");
+    check(!accepts(grammar, "01") && !accepts(grammar, "1.5"), "Invalid integer encoding");
+  }
+  auto large = JsonGrammarBuilder().build({{"type", "integer"}, {"minimum", 0}});
+  check(accepts(large, "999999999999999999") && !accepts(large, "-1"), "One-sided minimum lost");
+  auto fractional = JsonGrammarBuilder().build({{"type", "integer"}, {"minimum", -1.5}, {"maximum", 2.8}});
+  check(accepts(fractional, "-1") && accepts(fractional, "2") && !accepts(fractional, "3") &&
+        !accepts(fractional, "-2"), "Fractional integer bounds rounded incorrectly");
+  auto limited = JsonGrammarBuilder().build({{"type", "integer"}, {"enum", {-1, 0, 3}}, {"maximum", 0}});
+  check(accepts(limited, "0") && !accepts(limited, "3"), "Enum bypassed numeric bound");
+  rejects([] { JsonGrammarBuilder().build({{"type", "integer"}, {"minimum", 1.1}, {"maximum", 1.9}}); });
+  const auto floats = Json::parse(R"({"type":"array","items":{"type":"number","minimum":0,"maximum":1}})");
+  check(tool_value("[1e-1,1]", floats).size() == 2, "Valid numeric range rejected");
+  rejects([&] { tool_value("[1.01]", floats); });
+  const auto params = object_schema({{"levels", floats}}, {"levels"});
+  const auto tools = Json::array({{{"function", {{"name", "bounded"}, {"parameters", params}}}}});
+  auto reply = completion(Api::chat, "test", 1, 1, "", "stop", 1, 1);
+  try {
+    apply_tool_response(reply, Api::chat,
+        "<tool_call>\n<function=bounded>\n<parameter=levels>\n[1.2]\n</parameter>\n</function>\n</tool_call>",
+        1, true, tools);
+    check(false, "Out-of-range decimal escaped");
+  } catch (const InvalidToolArguments &) {
+    check(!reply["choices"][0]["message"].contains("tool_calls"), "Rejected call escaped");
+  }
+}
+
+void check_device_tools(const char *file) {
+  std::ifstream input(file);
+  Json tools;
+  input >> tools;
+  check(tools.size() == 14, "Expected the full device control fixture");
+  Json request = {{"messages", Json::array({{{"role", "user"}, {"content", "Turn on the lamp."}}})},
+                  {"tools", tools}, {"user", "private-conversation-id"}};
+  auto parse_request = [&] { return parse_openai(request.dump(), 8192, "test", Api::chat); };
+  const auto parsed = parse_request();
+  check(parsed.prompt.find("private-conversation-id") == std::string::npos, "user leaked into prompt");
+  auto parameter = [](std::string key, std::string value) {
+    return "<parameter=" + key + ">\n" + value + "\n</parameter>\n";
+  };
+  auto wire = [](std::string name, std::string body) {
+    return "<tool_call>\n<function=" + name + ">\n" + body + "</function>\n</tool_call>";
+  };
+  auto check_call = [&](std::string name, std::string body, Json args) {
+    auto text = wire(name, body);
+    check(accepts(*parsed.grammar, text), "Valid device tool rejected");
+    auto reply = completion(Api::chat, "test", 1, 1, "", "stop", 1, 1);
+    apply_tool_response(reply, Api::chat, text, 1, true, parsed.template_tools);
+    const auto &fn = reply["choices"][0]["message"]["tool_calls"][0]["function"];
+    check(fn.at("name") == name && Json::parse(fn.at("arguments").get<std::string>()) == args,
+          "Device tool arguments changed");
+  };
+  auto reject_call = [&](std::string name, std::string body) {
+    auto text = wire(name, body);
+    check(!accepts(*parsed.grammar, text), "Invalid arguments accepted by sampler");
+    auto reply = completion(Api::chat, "test", 1, 1, "", "stop", 1, 1);
+    rejects([&] { apply_tool_response(reply, Api::chat, text, 1, true, parsed.template_tools); });
+    check(!reply["choices"][0]["message"].contains("tool_calls"), "Unsafe tool call escaped");
+  };
+  check_call("light__HassLightSet", parameter("brightness", "100"), {{"brightness", 100}});
+  reject_call("light__HassLightSet", parameter("brightness", "101"));
+  check_call("media_player__HassSetVolume", parameter("volume_level", "0"), {{"volume_level", 0}});
+  check_call("media_player__HassSetVolumeRelative", parameter("volume_step", "-10"), {{"volume_step", -10}});
+  check_call("media_player__HassSetVolumeRelative", parameter("volume_step", "up"), {{"volume_step", "up"}});
+  reject_call("media_player__HassSetVolumeRelative", parameter("volume_step", "-101"));
+  check_call("media_player__HassMediaPlayerMute", parameter("is_volume_muted", "true"), {{"is_volume_muted", true}});
+  check_call("homeassistant__GetLiveContext", parameter("domain", R"(["light"])"), {{"domain", {"light"}}});
+  const auto command = parameter("command", "Turn on lamp");
+  reject_call("intent__schedule_command", command);
+  reject_call("intent__schedule_command", parameter("hours", "1"));
+  check_call("intent__schedule_command", command + parameter("minutes", "5") + parameter("seconds", "2"),
+             {{"command", "Turn on lamp"}, {"minutes", 5}, {"seconds", 2}});
+  request["user"] = Json::object();
+  rejects(parse_request);
+  request.erase("user");
+  auto &first = request["tools"][0]["function"];
+  first["parameters"]["properties"]["name"]["x-display-name"] = "Name";
+  first["parameters"]["properties"]["name"]["default"] = "Desk";
+  check(parse_request().template_tools == parsed.template_tools, "Metadata changed function semantics");
+  first["strict"] = true;
+  rejects(parse_request);
+  first["parameters"] = object_schema({{"flag", {{"description", "Unspecified"}}}}, Json::array());
+  rejects(parse_request);
+  request["tools"] = Json::array();
+  for (int i = 0; i < 128; ++i)
+    request["tools"].push_back({{"type", "function"}, {"function", {{"name", "f" + std::to_string(i)}}}});
+  request["tool_choice"] = "required";
+  auto many = parse_request();
+  check(accepts(*many.grammar, wire("f127", "")), "128th function unreachable");
+  request["tools"].push_back({{"type", "function"}, {"function", {{"name", "overflow"}}}});
+  rejects(parse_request);
+}
+
+int main(int argc, char **argv) try {
+  check(argc == 2, "Expected device tool fixture");
+  check_ranges();
+  check_device_tools(argv[1]);
   const Json schema = object_schema({{"name", {{"type", "string"}}},
     {"count", {{"type", "integer"}}}, {"flags", {{"type", "array"}, {"items", {{"type", "boolean"}}},
       {"minItems", 1}, {"maxItems", 2}}}}, {"name", "flags"});
@@ -30,7 +132,7 @@ int main() try {
   for (const auto &text : {"[]", "{", "{}x", "{\"x\":01}", "{\"x\":NaN}", "{\"x\":\"\xc0\xaf\"}", R"({"x":"\uDC00"})"})
     check(!accepts(generic, text), "Malformed JSON accepted");
   for (const auto &invalid : std::vector<Json>{
-      {{"type", "string"}, {"pattern", ".*"}}, {{"type", "integer"}, {"minimum", 0}},
+      {{"type", "string"}, {"pattern", ".*"}}, {{"type", "integer"}, {"minimum", "0"}},
       {{"type", "object"}, {"properties", Json::object()}},
       {{"type", "array"}, {"items", {{"type", "boolean"}}}, {"maxItems", 65}},
       {{"type", "array"}, {"items", {{"type", "boolean"}}}, {"minItems", nullptr}},
